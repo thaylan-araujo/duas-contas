@@ -11,7 +11,10 @@ import { formatBRL, formatDate } from '@/lib/format'
 import { StatusPill } from './StatusPill'
 import { MarcarPagoDialog } from './MarcarPagoDialog'
 import { gerarContasDoMesAction } from '../_lib/actions'
-import type { LinhaContaFixa } from '../_lib/contas-fixas-bloco'
+import {
+  linhaProgressoParcela,
+  type LinhaContaFixa,
+} from '../_lib/contas-fixas-bloco'
 
 interface ContasFixasBlocoProps {
   month: string
@@ -106,6 +109,15 @@ export function ContasFixasBloco({
                 <p className="text-xs text-text-secondary">
                   {l.dueDate ? `Vence ${formatDate(l.dueDate)}` : 'Sem vencimento'}
                 </p>
+                {l.recorrencia === 'PARCELADA' &&
+                  linhaProgressoParcela(l) !== null && (
+                    <p className="text-xs text-text-secondary">
+                      {linhaProgressoParcela(l)}
+                    </p>
+                  )}
+                {l.local && (
+                  <p className="text-xs text-text-secondary">{l.local}</p>
+                )}
               </div>
 
               <div className="flex items-center gap-3">
