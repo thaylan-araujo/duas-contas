@@ -30,7 +30,7 @@ export function CategoriaTetoList({
         Por categoria
       </h2>
       <p className="mb-4 text-xs font-sans text-text-secondary">
-        Teto mensal é referência — nunca bloqueia um lançamento.
+        Limite mensal é referência — nunca bloqueia um lançamento.
       </p>
 
       {categorias.length === 0 ? (
@@ -56,6 +56,7 @@ export function CategoriaTetoList({
                     <InlineCategoriaTetoEditor
                       month={month}
                       categoryId={cat.categoryId}
+                      categoryName={cat.name}
                       limitCents={cat.limitCents}
                     />
                   )}
