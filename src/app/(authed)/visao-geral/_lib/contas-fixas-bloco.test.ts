@@ -7,7 +7,9 @@ import { describe, it, expect } from 'vitest'
 import {
   montarLinhasContasFixas,
   computeChipsContasFixas,
+  linhaProgressoParcela,
   type FixaTransacao,
+  type LinhaContaFixa,
 } from './contas-fixas-bloco'
 
 describe('montarLinhasContasFixas (centrado em transação)', () => {
@@ -98,5 +100,55 @@ describe('computeChipsContasFixas (WARNING 4)', () => {
       jaPagoCents: 50_000,
       variavelCents: 50_000,
     })
+  })
+})
+
+describe('linhaProgressoParcela (linha de apoio do parcelamento)', () => {
+  // Base PARCELADA: total 6, início '2026-11'. dueDate em jan/2027 → parcela 3.
+  // Convenção "faltam" (UI-SPEC): a parcela atual conta como ainda a pagar →
+  // faltam = total − n + 1. Parcela 3/6 → faltam 4 de 6. termina = mesFinal('2026-11',6)
+  // = '2027-04' → formatarMesAno → 'abr/2027'.
+  const base: LinhaContaFixa = {
+    transacaoId: 'tx-caldas',
+    nome: 'Caldas novas 3/6',
+    isVariableAmount: false,
+    status: 'EM_ABERTO',
+    amountCents: 20_000,
+    estimatedCents: null,
+    dueDate: new Date(2027, 0, 15), // janeiro/2027 → n=3
+    recorrencia: 'PARCELADA',
+    totalParcelas: 6,
+    parcelaInicioMonth: '2026-11',
+    local: 'cartão do sogro',
+  }
+
+  it('PARCELADA 3/6 → "faltam 4 de 6 · termina em abr/2027"', () => {
+    expect(linhaProgressoParcela(base)).toBe('faltam 4 de 6 · termina em abr/2027')
+  })
+
+  it('PARCELADA na 1ª parcela → faltam todas (6 de 6)', () => {
+    const l: LinhaContaFixa = { ...base, dueDate: new Date(2026, 10, 15) } // nov/2026 → n=1
+    expect(linhaProgressoParcela(l)).toBe('faltam 6 de 6 · termina em abr/2027')
+  })
+
+  it('PARCELADA na última parcela → faltam 1 de 6', () => {
+    const l: LinhaContaFixa = { ...base, dueDate: new Date(2027, 3, 15) } // abr/2027 → n=6
+    expect(linhaProgressoParcela(l)).toBe('faltam 1 de 6 · termina em abr/2027')
+  })
+
+  it('FIXA → null (sem linha de progresso)', () => {
+    const l: LinhaContaFixa = {
+      ...base,
+      recorrencia: 'FIXA',
+      totalParcelas: null,
+      parcelaInicioMonth: null,
+    }
+    expect(linhaProgressoParcela(l)).toBeNull()
+  })
+
+  it('PARCELADA com metadata ausente → null (defensivo)', () => {
+    expect(linhaProgressoParcela({ ...base, totalParcelas: null })).toBeNull()
+    expect(linhaProgressoParcela({ ...base, parcelaInicioMonth: null })).toBeNull()
+    expect(linhaProgressoParcela({ ...base, dueDate: null })).toBeNull()
   })
 })
