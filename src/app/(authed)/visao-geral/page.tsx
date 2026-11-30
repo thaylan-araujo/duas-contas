@@ -16,6 +16,8 @@ import { WeeklyBarChart } from './_components/WeeklyBarChart'
 import type { AcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader'
 // 🎯 Metas — goals carregadas pelo mesmo loader de /metas.
 import { loadContasFixasData } from '@/app/(authed)/contas-fixas/_lib/loader'
+// Seletor de mês (reaproveitado de Lançamentos) — preserva empresaId na URL.
+import { MonthSelector } from '@/app/(authed)/lancamentos/_components/MonthSelector'
 
 interface PageProps {
   searchParams: Promise<{ month?: string; empresaId?: string }>
@@ -92,6 +94,7 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-xl font-semibold text-text-primary">Visão Geral</h1>
+        <MonthSelector currentMonth={currentMonth} />
       </div>
 
       {isCasa && (

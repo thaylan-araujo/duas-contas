@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { addMonths, format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useContaStore } from '@/store/conta'
 
 interface MonthSelectorProps {
@@ -13,6 +13,9 @@ interface MonthSelectorProps {
 export function MonthSelector({ currentMonth }: MonthSelectorProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  // Navega na PRÓPRIA página (Lançamentos, Visão Geral…) preservando os outros
+  // params da URL (ex.: empresaId); não força mais /lancamentos.
+  const pathname = usePathname()
   const { setMesSelecionado } = useContaStore()
 
   function navigate(offset: number) {
@@ -21,7 +24,7 @@ export function MonthSelector({ currentMonth }: MonthSelectorProps) {
     setMesSelecionado(next)
     const params = new URLSearchParams(searchParams.toString())
     params.set('month', next)
-    router.push(`/lancamentos?${params.toString()}`)
+    router.push(`${pathname}?${params.toString()}`)
   }
 
   const displayLabel = format(parseISO(currentMonth + '-01'), 'MMMM yyyy', {
