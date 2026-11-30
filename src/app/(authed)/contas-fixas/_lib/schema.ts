@@ -2,9 +2,11 @@
 // Zod schemas only — no 'use server' or 'use client'
 import { z } from 'zod'
 
-// --- Conta fixa (FIXA-01) ---
+// --- Conta fixa (FIXA-01) + parcelamento (Fase 13, C1/C5) ---
 
-export const fixedAccountSchema = z.object({
+// Base object (sem refine) para o update poder .extend() antes de re-aplicar o
+// refine — um ZodEffects (pós-refine) não pode ser estendido. Mesmo padrão do goal.
+const fixedAccountBase = z.object({
   name: z.string().min(1, 'O nome é obrigatório.'),
   dueDay: z
     .number()
@@ -14,13 +16,54 @@ export const fixedAccountSchema = z.object({
   amountCents: z.number().int().positive('Digite um valor maior que zero.'),
   autoDebit: z.boolean(),
   isVariableAmount: z.boolean(),
+  // Parcelamento: FIXA = conta fixa normal; PARCELADA = compra parcelada.
+  // O form sempre envia 'FIXA' por default (defaultValues/reset); o Prisma model
+  // também tem @default(FIXA). Sem .default() aqui para o input/output do zod
+  // casarem com o Resolver do react-hook-form.
+  recorrencia: z.enum(['FIXA', 'PARCELADA']),
+  totalParcelas: z.number().int().positive().optional(),
+  parcelaInicioMonth: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/)
+    .optional(),
+  local: z.string().optional(),
 })
+
+// Quando PARCELADA, nº de parcelas E mês da 1ª parcela são obrigatórios.
+// Quando FIXA, ambos são ignorados (comportamento atual preservado).
+// Dois refines para apontar a mensagem no campo faltante correto.
+const parceladoTotalRefine = {
+  message: 'Informe o número de parcelas.',
+  path: ['totalParcelas'],
+}
+
+const parceladoInicioRefine = {
+  message: 'Informe o mês da 1ª parcela.',
+  path: ['parcelaInicioMonth'],
+}
+
+const requireTotalParcelas = (d: {
+  recorrencia: 'FIXA' | 'PARCELADA'
+  totalParcelas?: number
+}) => d.recorrencia !== 'PARCELADA' || (typeof d.totalParcelas === 'number' && d.totalParcelas >= 1)
+
+const requireParcelaInicio = (d: {
+  recorrencia: 'FIXA' | 'PARCELADA'
+  parcelaInicioMonth?: string
+}) =>
+  d.recorrencia !== 'PARCELADA' ||
+  (typeof d.parcelaInicioMonth === 'string' && d.parcelaInicioMonth.length > 0)
+
+export const fixedAccountSchema = fixedAccountBase
+  .refine(requireTotalParcelas, parceladoTotalRefine)
+  .refine(requireParcelaInicio, parceladoInicioRefine)
 
 export type FixedAccountFormData = z.infer<typeof fixedAccountSchema>
 
-export const updateFixedAccountSchema = fixedAccountSchema.extend({
-  id: z.string().min(1, 'ID obrigatório'),
-})
+export const updateFixedAccountSchema = fixedAccountBase
+  .extend({ id: z.string().min(1, 'ID obrigatório') })
+  .refine(requireTotalParcelas, parceladoTotalRefine)
+  .refine(requireParcelaInicio, parceladoInicioRefine)
 
 export type UpdateFixedAccountFormData = z.infer<typeof updateFixedAccountSchema>
 
