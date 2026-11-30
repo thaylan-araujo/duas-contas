@@ -15,7 +15,11 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { formatBRL } from '@/lib/format'
 import { parseBRLInput } from '../_lib/money'
-import { fixedAccountSchema, type FixedAccountFormData } from '../_lib/schema'
+import {
+  fixedAccountSchema,
+  type FixedAccountFormData,
+  type FixedAccountFormInput,
+} from '../_lib/schema'
 import {
   createFixedAccountAction,
   updateFixedAccountAction,
@@ -28,6 +32,17 @@ export interface ExistingFixedAccount {
   amountCents: number
   autoDebit: boolean
   isVariableAmount: boolean
+  recorrencia: 'FIXA' | 'PARCELADA'
+  totalParcelas: number | null
+  parcelaInicioMonth: string | null
+  local: string | null
+}
+
+/** Mês atual no formato 'YYYY-MM' (default do seletor de 1ª parcela). */
+function currentMonth(): string {
+  const now = new Date()
+  const mm = String(now.getMonth() + 1).padStart(2, '0')
+  return `${now.getFullYear()}-${mm}`
 }
 
 interface FixedAccountSheetProps {
@@ -53,7 +68,7 @@ export function FixedAccountSheet({
     setValue,
     formState: { errors },
     setError,
-  } = useForm<FixedAccountFormData>({
+  } = useForm<FixedAccountFormInput, unknown, FixedAccountFormData>({
     resolver: zodResolver(fixedAccountSchema),
     defaultValues: {
       name: '',
@@ -61,6 +76,10 @@ export function FixedAccountSheet({
       amountCents: 0,
       autoDebit: false,
       isVariableAmount: false,
+      recorrencia: 'FIXA',
+      totalParcelas: undefined,
+      parcelaInicioMonth: '',
+      local: '',
     },
   })
 
@@ -73,6 +92,10 @@ export function FixedAccountSheet({
           amountCents: account.amountCents,
           autoDebit: account.autoDebit,
           isVariableAmount: account.isVariableAmount,
+          recorrencia: account.recorrencia,
+          totalParcelas: account.totalParcelas ?? undefined,
+          parcelaInicioMonth: account.parcelaInicioMonth ?? '',
+          local: account.local ?? '',
         })
       } else {
         reset({
@@ -81,6 +104,10 @@ export function FixedAccountSheet({
           amountCents: 0,
           autoDebit: false,
           isVariableAmount: false,
+          recorrencia: 'FIXA',
+          totalParcelas: undefined,
+          parcelaInicioMonth: '',
+          local: '',
         })
       }
     }
@@ -88,13 +115,33 @@ export function FixedAccountSheet({
 
   const watchedAmount = watch('amountCents')
   const watchIsVariable = watch('isVariableAmount')
+  const watchParcelado = watch('recorrencia') === 'PARCELADA'
+  const watchTotalParcelas = watch('totalParcelas')
   const amountPreview = watchedAmount > 0 ? formatBRL(watchedAmount) : null
+  const totalParcelamento =
+    watchParcelado && watchedAmount > 0 && (watchTotalParcelas ?? 0) > 0
+      ? formatBRL(watchedAmount * (watchTotalParcelas ?? 0))
+      : null
 
   function onSubmit(data: FixedAccountFormData) {
+    // FIXA ignora os campos de parcela; strings vazias viram undefined para não
+    // gravar '' no banco (o Prisma trata undefined como "não setar").
+    const payload: FixedAccountFormData =
+      data.recorrencia === 'PARCELADA'
+        ? {
+            ...data,
+            local: data.local?.trim() ? data.local.trim() : undefined,
+          }
+        : {
+            ...data,
+            totalParcelas: undefined,
+            parcelaInicioMonth: undefined,
+            local: data.local?.trim() ? data.local.trim() : undefined,
+          }
     startTransition(async () => {
       const result = isEditing
-        ? await updateFixedAccountAction(null, { ...data, id: account!.id })
-        : await createFixedAccountAction(null, data)
+        ? await updateFixedAccountAction(null, { ...payload, id: account!.id })
+        : await createFixedAccountAction(null, payload)
       if (result.success) {
         onClose()
         reset()
@@ -137,7 +184,7 @@ export function FixedAccountSheet({
 
       <div className="space-y-1.5">
         <Label htmlFor="fa-amount" className="text-sm font-medium text-text-primary">
-          Valor
+          {watchParcelado ? 'Valor da parcela' : 'Valor'}
         </Label>
         <Input
           id="fa-amount"
@@ -155,6 +202,11 @@ export function FixedAccountSheet({
         {amountPreview && (
           <p className="text-sm font-mono text-text-secondary">{amountPreview}</p>
         )}
+        {totalParcelamento && (
+          <p className="text-sm font-mono text-text-secondary">
+            Total: {totalParcelamento} ({watchTotalParcelas} parcelas)
+          </p>
+        )}
         {watchIsVariable && (
           <p className="text-sm text-text-secondary">
             Luz/água: o valor é definido ao marcar pago.
@@ -163,6 +215,82 @@ export function FixedAccountSheet({
         {errors.amountCents && (
           <p className="text-sm text-destructive" role="alert">{errors.amountCents.message}</p>
         )}
+      </div>
+
+      {watchParcelado && (
+        <>
+          <div className="space-y-1.5">
+            <Label htmlFor="fa-totalParcelas" className="text-sm font-medium text-text-primary">
+              Nº de parcelas
+            </Label>
+            <Input
+              id="fa-totalParcelas"
+              type="number"
+              min={1}
+              className="min-h-[44px] font-mono"
+              {...register('totalParcelas', { valueAsNumber: true })}
+            />
+            {errors.totalParcelas && (
+              <p className="text-sm text-destructive" role="alert">{errors.totalParcelas.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="fa-parcelaInicio" className="text-sm font-medium text-text-primary">
+              Mês da 1ª parcela
+            </Label>
+            <Input
+              id="fa-parcelaInicio"
+              type="month"
+              className="min-h-[44px] font-mono"
+              {...register('parcelaInicioMonth')}
+            />
+            {errors.parcelaInicioMonth && (
+              <p className="text-sm text-destructive" role="alert">{errors.parcelaInicioMonth.message}</p>
+            )}
+          </div>
+        </>
+      )}
+
+      <div className="space-y-1.5">
+        <Label htmlFor="fa-local" className="text-sm font-medium text-text-primary">
+          Onde (opcional)
+        </Label>
+        <Input
+          id="fa-local"
+          type="text"
+          placeholder="ex.: cartão do sogro"
+          className="min-h-[44px]"
+          {...register('local')}
+        />
+        {errors.local && (
+          <p className="text-sm text-destructive" role="alert">{errors.local.message}</p>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between min-h-[44px]">
+        <Label htmlFor="fa-parcelado" className="text-sm font-medium text-text-primary">
+          É parcelado?
+        </Label>
+        <Controller
+          name="recorrencia"
+          control={control}
+          render={({ field }) => (
+            <span className="inline-flex min-h-[44px] items-center">
+              <Switch
+                id="fa-parcelado"
+                checked={field.value === 'PARCELADA'}
+                onCheckedChange={(v) => {
+                  field.onChange(v ? 'PARCELADA' : 'FIXA')
+                  // Ao ligar, pré-preenche o mês da 1ª parcela com o mês atual.
+                  if (v && !watch('parcelaInicioMonth')) {
+                    setValue('parcelaInicioMonth', currentMonth())
+                  }
+                }}
+              />
+            </span>
+          )}
+        />
       </div>
 
       <div className="flex items-center justify-between min-h-[44px]">

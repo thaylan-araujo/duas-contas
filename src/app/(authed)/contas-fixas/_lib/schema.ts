@@ -17,10 +17,10 @@ const fixedAccountBase = z.object({
   autoDebit: z.boolean(),
   isVariableAmount: z.boolean(),
   // Parcelamento: FIXA = conta fixa normal; PARCELADA = compra parcelada.
-  // O form sempre envia 'FIXA' por default (defaultValues/reset); o Prisma model
-  // também tem @default(FIXA). Sem .default() aqui para o input/output do zod
-  // casarem com o Resolver do react-hook-form.
-  recorrencia: z.enum(['FIXA', 'PARCELADA']),
+  // .default('FIXA') mantém a retrocompatibilidade: input sem recorrencia parseia
+  // como FIXA (comportamento atual). O form usa z.input/z.output no useForm para
+  // casar com o Resolver do react-hook-form.
+  recorrencia: z.enum(['FIXA', 'PARCELADA']).default('FIXA'),
   totalParcelas: z.number().int().positive().optional(),
   parcelaInicioMonth: z
     .string()
@@ -58,7 +58,10 @@ export const fixedAccountSchema = fixedAccountBase
   .refine(requireTotalParcelas, parceladoTotalRefine)
   .refine(requireParcelaInicio, parceladoInicioRefine)
 
+// Output (pós-parse: recorrencia sempre presente) — o que o action/service recebem.
 export type FixedAccountFormData = z.infer<typeof fixedAccountSchema>
+// Input (pré-parse: recorrencia opcional por causa do .default) — usado no useForm.
+export type FixedAccountFormInput = z.input<typeof fixedAccountSchema>
 
 export const updateFixedAccountSchema = fixedAccountBase
   .extend({ id: z.string().min(1, 'ID obrigatório') })

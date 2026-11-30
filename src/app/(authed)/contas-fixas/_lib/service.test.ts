@@ -153,6 +153,68 @@ describe('fixedAccountSchema', () => {
       expect(r.error.issues[0].message).toBe('Digite um valor maior que zero.')
     }
   })
+
+  // --- Parcelamento (Fase 13, C1): refine condicional ---
+
+  it('FIXA sem recorrencia explícita parseia como FIXA (default, retrocompat)', () => {
+    const r = fixedAccountSchema.safeParse(valid)
+    expect(r.success).toBe(true)
+    if (r.success) {
+      expect(r.data.recorrencia).toBe('FIXA')
+    }
+  })
+
+  it('FIXA não exige nº de parcelas nem mês da 1ª', () => {
+    const r = fixedAccountSchema.safeParse({ ...valid, recorrencia: 'FIXA' })
+    expect(r.success).toBe(true)
+  })
+
+  it('PARCELADA sem totalParcelas/parcelaInicioMonth é rejeitada', () => {
+    const r = fixedAccountSchema.safeParse({ ...valid, recorrencia: 'PARCELADA' })
+    expect(r.success).toBe(false)
+  })
+
+  it('PARCELADA exige a mensagem no campo totalParcelas quando ele falta', () => {
+    const r = fixedAccountSchema.safeParse({
+      ...valid,
+      recorrencia: 'PARCELADA',
+      parcelaInicioMonth: '2026-11',
+    })
+    expect(r.success).toBe(false)
+    if (!r.success) {
+      const issue = r.error.issues.find((i) => i.path[0] === 'totalParcelas')
+      expect(issue?.message).toBe('Informe o número de parcelas.')
+    }
+  })
+
+  it('PARCELADA exige a mensagem no campo parcelaInicioMonth quando ele falta', () => {
+    const r = fixedAccountSchema.safeParse({
+      ...valid,
+      recorrencia: 'PARCELADA',
+      totalParcelas: 6,
+    })
+    expect(r.success).toBe(false)
+    if (!r.success) {
+      const issue = r.error.issues.find((i) => i.path[0] === 'parcelaInicioMonth')
+      expect(issue?.message).toBe('Informe o mês da 1ª parcela.')
+    }
+  })
+
+  it('PARCELADA completa (nº + mês da 1ª + local opcional) é aceita', () => {
+    const r = fixedAccountSchema.safeParse({
+      ...valid,
+      recorrencia: 'PARCELADA',
+      totalParcelas: 6,
+      parcelaInicioMonth: '2026-11',
+      local: 'cartão do sogro',
+    })
+    expect(r.success).toBe(true)
+  })
+
+  it('local é opcional também para FIXA', () => {
+    const r = fixedAccountSchema.safeParse({ ...valid, local: 'débito em conta' })
+    expect(r.success).toBe(true)
+  })
 })
 
 describe('annualExpenseSchema', () => {
