@@ -21,6 +21,15 @@ enum CategoryKind {
   CUSTO
 }
 
+// Fase 12 — Casa em 3 blocos. Classifica as categorias DA CASA (empresaId null):
+// CONTA = obrigação (aluguel, luz, cartão, parcelas) — sem limite, aparece no bloco
+// Contas; VARIAVEL = gasto do dia a dia (mercado, lazer) — único lugar com limite.
+// Default VARIAVEL (categoria nova nasce flexível). Irrelevante para empresa.
+enum CategoriaTipo {
+  CONTA
+  VARIAVEL
+}
+
 enum TransactionType {
   ENTRADA
   SAIDA
@@ -85,6 +94,8 @@ model Category {
   empresa         Empresa?         @relation(fields: [empresaId], references: [id], onDelete: Restrict)
   empresaId       String? // null = Casa
   kind            CategoryKind? // null para Casa; RECEITA/CUSTO para empresa
+  // Fase 12: tipo da categoria da Casa (CONTA/VARIAVEL). Default VARIAVEL.
+  tipo            CategoriaTipo    @default(VARIAVEL)
   user            User             @relation(fields: [userId], references: [id])
   userId          String
   transactions    Transaction[]
