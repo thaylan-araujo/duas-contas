@@ -6,6 +6,11 @@
 // comprometido) opera sobre essas mesmas transações. Dinheiro = Int centavos.
 
 import type { EmAbertoLinha } from '@/app/(authed)/planejamento/_lib/comprometido'
+import {
+  formatarMesAno,
+  mesFinal,
+  parcelaNumero,
+} from './geracao-mensal'
 
 /**
  * Transaction da categoria "Contas fixas" no mês (shape mínimo p/ o bloco).
@@ -22,6 +27,11 @@ export interface FixaTransacao {
   dueDate: Date | null
   /** Da fixa vinculada (se houver); lançamento avulso → false. */
   isVariableAmount: boolean
+  /** Metadata de parcela da fixa vinculada (avulso/FIXA → FIXA/null). Fase 13. */
+  recorrencia: 'FIXA' | 'PARCELADA'
+  totalParcelas: number | null
+  parcelaInicioMonth: string | null
+  local: string | null
 }
 
 /** Uma linha do bloco: um lançamento da categoria "Contas fixas" do mês. */
@@ -33,6 +43,11 @@ export interface LinhaContaFixa {
   amountCents: number
   estimatedCents: number | null
   dueDate: Date | null
+  /** Pass-through da transação (Fase 13) — usado só no render do progresso/local. */
+  recorrencia: 'FIXA' | 'PARCELADA'
+  totalParcelas: number | null
+  parcelaInicioMonth: string | null
+  local: string | null
 }
 
 /**
@@ -51,6 +66,10 @@ export function montarLinhasContasFixas(
     amountCents: t.amountCents,
     estimatedCents: t.estimatedCents,
     dueDate: t.dueDate,
+    recorrencia: t.recorrencia,
+    totalParcelas: t.totalParcelas,
+    parcelaInicioMonth: t.parcelaInicioMonth,
+    local: t.local,
   }))
 
   const rank = (l: LinhaContaFixa): number => (l.status === 'EM_ABERTO' ? 0 : 1)
@@ -63,6 +82,40 @@ export function montarLinhasContasFixas(
     const db = b.dueDate ? b.dueDate.getTime() : Number.POSITIVE_INFINITY
     return da - db
   })
+}
+
+/**
+ * Linha de apoio do PARCELAMENTO (UI-SPEC §Bloco Contas): "faltam X de N ·
+ * termina em mmm/aaaa". Só para linhas PARCELADA — FIXA ou metadata ausente → null.
+ *
+ * Convenção "faltam" (UI-SPEC, exemplo canônico 3/6 → "faltam 4 de 6"): a parcela
+ * aberta do mês ainda conta como a pagar, logo X = total − n + 1, onde n é o número
+ * da parcela do mês (derivado do dueDate vs parcelaInicioMonth via o helper puro
+ * parcelaNumero da 13-01). O "termina em" usa mesFinal + formatarMesAno (date-fns
+ * MMM/yyyy ptBR — NUNCA toLocaleDateString). Função PURA (sem Prisma).
+ */
+export function linhaProgressoParcela(linha: LinhaContaFixa): string | null {
+  if (linha.recorrencia !== 'PARCELADA') return null
+  if (
+    linha.totalParcelas == null ||
+    linha.parcelaInicioMonth == null ||
+    linha.dueDate == null
+  ) {
+    return null
+  }
+
+  const total = linha.totalParcelas
+  const inicio = linha.parcelaInicioMonth
+
+  // mês ('yyyy-MM') do vencimento → nº da parcela via helper puro da 13-01.
+  const y = linha.dueDate.getFullYear()
+  const m = String(linha.dueDate.getMonth() + 1).padStart(2, '0')
+  const n = parcelaNumero(inicio, `${y}-${m}`)
+
+  // "faltam" conta a parcela atual (do mês) como ainda a pagar.
+  const faltam = total - n + 1
+  const termina = formatarMesAno(mesFinal(inicio, total))
+  return `faltam ${faltam} de ${total} · termina em ${termina}`
 }
 
 /**

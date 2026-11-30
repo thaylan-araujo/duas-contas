@@ -12,6 +12,14 @@ import {
   type LinhaContaFixa,
 } from './contas-fixas-bloco'
 
+/** Defaults FIXA p/ as fixtures existentes (os campos de parcela são Fase 13). */
+const FIXA_META = {
+  recorrencia: 'FIXA' as const,
+  totalParcelas: null,
+  parcelaInicioMonth: null,
+  local: null,
+}
+
 describe('montarLinhasContasFixas (centrado em transação)', () => {
   it('monta uma linha por lançamento, usando a descrição como rótulo', () => {
     const tx: FixaTransacao[] = [
@@ -23,6 +31,7 @@ describe('montarLinhasContasFixas (centrado em transação)', () => {
         estimatedCents: null,
         dueDate: new Date(2026, 10, 5),
         isVariableAmount: false,
+        ...FIXA_META,
       },
     ]
     const linhas = montarLinhasContasFixas(tx)
@@ -44,6 +53,7 @@ describe('montarLinhasContasFixas (centrado em transação)', () => {
         estimatedCents: null,
         dueDate: new Date(2026, 10, 10),
         isVariableAmount: false,
+        ...FIXA_META,
       },
     ]
     const linhas = montarLinhasContasFixas(tx)
@@ -56,9 +66,9 @@ describe('montarLinhasContasFixas (centrado em transação)', () => {
 
   it('ordena em aberto primeiro (por vencimento), depois pagas', () => {
     const tx: FixaTransacao[] = [
-      { id: 't-aluguel', descricao: 'Aluguel', status: 'PAGO', amountCents: 150_000, estimatedCents: null, dueDate: new Date(2026, 10, 5), isVariableAmount: false },
-      { id: 't-net', descricao: 'Internet', status: 'EM_ABERTO', amountCents: 10_000, estimatedCents: null, dueDate: new Date(2026, 10, 15), isVariableAmount: false },
-      { id: 't-luz', descricao: 'Luz', status: 'EM_ABERTO', amountCents: 0, estimatedCents: 18_000, dueDate: new Date(2026, 10, 10), isVariableAmount: true },
+      { id: 't-aluguel', descricao: 'Aluguel', status: 'PAGO', amountCents: 150_000, estimatedCents: null, dueDate: new Date(2026, 10, 5), isVariableAmount: false, ...FIXA_META },
+      { id: 't-net', descricao: 'Internet', status: 'EM_ABERTO', amountCents: 10_000, estimatedCents: null, dueDate: new Date(2026, 10, 15), isVariableAmount: false, ...FIXA_META },
+      { id: 't-luz', descricao: 'Luz', status: 'EM_ABERTO', amountCents: 0, estimatedCents: 18_000, dueDate: new Date(2026, 10, 10), isVariableAmount: true, ...FIXA_META },
     ]
     const ordem = montarLinhasContasFixas(tx).map((l) => l.transacaoId)
     // em aberto por vencimento (luz dia 10 → net dia 15) → paga (aluguel)
@@ -71,8 +81,8 @@ describe('computeChipsContasFixas (WARNING 4)', () => {
     // fixas: aluguel PAGO 150000; luz a definir EM_ABERTO estimativa 18000.
     // totalSpentPago = 170000 (aluguel 150000 + uma avulsa paga de 20000).
     const tx: FixaTransacao[] = [
-      { id: 't1', descricao: 'Aluguel', status: 'PAGO', amountCents: 150_000, estimatedCents: null, dueDate: null, isVariableAmount: false },
-      { id: 't2', descricao: 'Luz', status: 'EM_ABERTO', amountCents: 0, estimatedCents: 18_000, dueDate: null, isVariableAmount: true },
+      { id: 't1', descricao: 'Aluguel', status: 'PAGO', amountCents: 150_000, estimatedCents: null, dueDate: null, isVariableAmount: false, ...FIXA_META },
+      { id: 't2', descricao: 'Luz', status: 'EM_ABERTO', amountCents: 0, estimatedCents: 18_000, dueDate: null, isVariableAmount: true, ...FIXA_META },
     ]
     const chips = computeChipsContasFixas(170_000, tx)
     expect(chips.fixasPagasCents).toBe(150_000)
@@ -86,7 +96,7 @@ describe('computeChipsContasFixas (WARNING 4)', () => {
   it('Variável NUNCA negativo mesmo com fixasPagas > totalSpentPago', () => {
     // Defensivo: se totalSpentPago < soma das fixas pagas (inconsistência), clamp 0.
     const tx: FixaTransacao[] = [
-      { id: 't1', descricao: 'Aluguel', status: 'PAGO', amountCents: 150_000, estimatedCents: null, dueDate: null, isVariableAmount: false },
+      { id: 't1', descricao: 'Aluguel', status: 'PAGO', amountCents: 150_000, estimatedCents: null, dueDate: null, isVariableAmount: false, ...FIXA_META },
     ]
     const chips = computeChipsContasFixas(100_000, tx)
     expect(chips.variavelCents).toBe(0)
