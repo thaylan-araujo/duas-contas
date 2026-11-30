@@ -6,9 +6,16 @@ import {
   getRendaPorOrigem,
   getEmAbertoCasa,
   getContasFixasLancamentosMes,
+  getVariavelCategorySpending,
+  getContaCategorySpending,
 } from './service'
 import { getFixedAccounts } from '@/app/(authed)/contas-fixas/_lib/service'
-import { computeRestanteMes } from '@/app/(authed)/planejamento/_lib/acompanhamento'
+import {
+  computeRestanteMes,
+  computeCategoriaStatus,
+} from '@/app/(authed)/planejamento/_lib/acompanhamento'
+import { getCategoryBudgets } from '@/app/(authed)/planejamento/_lib/service'
+import type { CategoriaAcompanhamento } from '@/app/(authed)/planejamento/_lib/loader'
 import {
   computeComprometido,
   computePossoGastar,
@@ -16,7 +23,7 @@ import {
 } from '@/app/(authed)/planejamento/_lib/comprometido'
 import {
   montarLinhasContasFixas,
-  computeChipsContasFixas,
+  partition3Blocos,
   type LinhaContaFixa,
 } from './contas-fixas-bloco'
 import { getEmpresas } from '@/app/(authed)/empresas/_lib/loader'
@@ -64,30 +71,72 @@ export async function loadDashboardData(
   // mês para o bloco (UAT Fase 10: inclui fixas geradas E avulsos digitados à mão)
   // e a matemática correta dos chips (WARNING 4). As fixas cadastradas são lidas só
   // para decidir se mostramos o botão "gerar contas do mês".
-  const [emAbertoLinhas, fixedAccounts, contasFixasTx] = isCasa
+  // Ramo Casa: além do em-aberto e das fixas (bloco Contas), lemos as DUAS origens
+  // dedicadas da partição 3 blocos (12-01): Σ PAGO tipo=CONTA (contasPagoCents) e o
+  // leitor VARIAVEL (getVariavelCategorySpending) — FONTE ÚNICA do número Variável;
+  // a leitura de acompanhamento da Fase 11 (todas as categorias) NÃO é usada aqui.
+  // Também os tetos do mês, p/ dar status às categorias VARIAVEL no DISPLAY do bloco
+  // (Task 3), no MESMO molde de loadAcompanhamentoData (mas só VARIAVEL — a Fase 11
+  // continua listando todas as categorias, intacta).
+  const [
+    emAbertoLinhas,
+    fixedAccounts,
+    contasFixasTx,
+    contasPagoCents,
+    variavelSpending,
+    budgets,
+  ] = isCasa
     ? await Promise.all([
         getEmAbertoCasa(userId, month),
         getFixedAccounts(userId),
         getContasFixasLancamentosMes(userId, month),
+        getContaCategorySpending(userId, month),
+        getVariavelCategorySpending(userId, month),
+        getCategoryBudgets(userId, month),
       ])
-    : [[] as EmAbertoLinha[], [], []]
+    : [
+        [] as EmAbertoLinha[],
+        [],
+        [],
+        0,
+        [] as Array<{ categoryId: string; name: string; totalCents: number }>,
+        new Map<string, number>(),
+      ]
 
   // comprometido = gasto real PAGO (totalSpent) + em aberto (valor certo ou
   // estimativa). posso gastar = dinheiro do mês − comprometido (pode negativar).
+  // INALTERADO em relação à Fase 10: computeComprometido/computePossoGastar seguem
+  // sendo a fonte do total — só os CHIPS mudam de molde (partition3Blocos).
   const comprometidoCents = computeComprometido(totalSpentCents, emAbertoLinhas)
   const possoGastarCents = isCasa
     ? computePossoGastar(dinheiroMesCents, comprometidoCents)
     : 0
 
-  // Chips do hero (WARNING 4 — matemática real das fixas, não aproximação):
-  // Contas fixas = contribuição das fixas ao comprometido (PAGO=amountCents,
-  // EM_ABERTO=estimativa/valor); Já pago = totalSpent PAGO; Variável gasto =
-  // max(0, totalSpentPago − fixasPagas) (nunca negativo). No contexto empresa
-  // não há fixas → chips caem no gasto PAGO (comportamento 10-01 preservado).
+  // Chips do hero (Fase 12, ROADMAP-P12-C3): split EXATO por category.tipo via a
+  // função pura partition3Blocos — contasPagoCents (Σ PAGO tipo=CONTA) + em-aberto
+  // no bloco Contas; variavelPagoCents (Σ getVariavelCategorySpending) no bloco
+  // Variável. fixedAccountId NÃO entra na matemática. Por construção/teste (12-01),
+  // contasCents + variavelCents === comprometido → o total "posso gastar" é
+  // idêntico à Fase 10. jaPagoCents (chip "Já pago"/total PAGO) = contas + variável
+  // pagos. No contexto empresa não há fixas → chips caem no gasto PAGO (10-01).
+  const variavelPagoCents = variavelSpending.reduce(
+    (acc, c) => acc + c.totalCents,
+    0
+  )
   const chips = isCasa
-    ? computeChipsContasFixas(totalSpentCents, contasFixasTx)
+    ? (() => {
+        const { contasCents, variavelCents } = partition3Blocos(
+          contasPagoCents,
+          variavelPagoCents,
+          emAbertoLinhas
+        )
+        return {
+          contasFixasCents: contasCents,
+          variavelCents,
+          jaPagoCents: contasPagoCents + variavelPagoCents,
+        }
+      })()
     : {
-        fixasPagasCents: 0,
         contasFixasCents: comprometidoCents - totalSpentCents,
         jaPagoCents: totalSpentCents,
         variavelCents: totalSpentCents,
@@ -98,6 +147,25 @@ export async function loadDashboardData(
   const contasFixasLinhas: LinhaContaFixa[] = isCasa
     ? montarLinhasContasFixas(contasFixasTx)
     : []
+
+  // DISPLAY do bloco Variável (Task 3): só categorias tipo=VARIAVEL, com status vs.
+  // teto — MESMO molde de loadAcompanhamentoData, porém alimentado pelo leitor
+  // dedicado VARIAVEL (não pela leitura de acompanhamento da Fase 11, que continua
+  // listando todas as categorias, intacta).
+  const variavelCategorias: CategoriaAcompanhamento[] = variavelSpending.map(
+    (c) => {
+      const limitCents = budgets.has(c.categoryId)
+        ? budgets.get(c.categoryId)!
+        : null
+      return {
+        categoryId: c.categoryId,
+        name: c.name,
+        gastoCents: c.totalCents,
+        limitCents,
+        status: computeCategoriaStatus({ gastoCents: c.totalCents, limitCents }),
+      }
+    }
+  )
 
   // O botão "gerar contas do mês" só é útil quando o usuário tem fixas cadastradas.
   const temFixasCadastradas = isCasa && fixedAccounts.length > 0
@@ -117,6 +185,8 @@ export async function loadDashboardData(
     // Bloco "Contas fixas" (10-02 / UAT Fase 10).
     contasFixasLinhas,
     temFixasCadastradas,
+    // Bloco "Variável" (Fase 12): só categorias VARIAVEL com status vs. teto.
+    variavelCategorias,
   }
 }
 
