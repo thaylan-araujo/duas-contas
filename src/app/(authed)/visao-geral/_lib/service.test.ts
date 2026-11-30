@@ -31,6 +31,8 @@ import {
   getTotalEntradas,
   getRendaPorOrigem,
   getEmAbertoCasa,
+  getVariavelCategorySpending,
+  getContaCategorySpending,
 } from './service'
 
 const USER = 'user-1'
@@ -120,5 +122,62 @@ describe('getEmAbertoCasa (hero — Casa SAIDA EM_ABERTO)', () => {
       { amountCents: 15_000, estimatedCents: null, isVariableAmount: false },
       { amountCents: 0, estimatedCents: 8_000, isVariableAmount: true },
     ])
+  })
+})
+
+describe('getVariavelCategorySpending (Fase 12 — leitor dedicado tipo=VARIAVEL)', () => {
+  it('filtra Casa SAIDA PAGO + category.tipo=VARIAVEL no where', async () => {
+    await getVariavelCategorySpending(USER, MONTH)
+    expect(prismaMock.transaction.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          userId: USER,
+          empresaId: null,
+          type: 'SAIDA',
+          status: 'PAGO',
+          category: { is: { tipo: 'VARIAVEL' } },
+        }),
+      })
+    )
+  })
+
+  it('devolve { categoryId, name, totalCents } ordenado desc', async () => {
+    prismaMock.transaction.groupBy.mockResolvedValueOnce([
+      { categoryId: 'c-lazer', _sum: { amountCents: 5_000 } },
+      { categoryId: 'c-alim', _sum: { amountCents: 30_000 } },
+    ])
+    prismaMock.category.findMany.mockResolvedValueOnce([
+      { id: 'c-lazer', name: 'Lazer' },
+      { id: 'c-alim', name: 'Alimentação' },
+    ])
+    const r = await getVariavelCategorySpending(USER, MONTH)
+    expect(r).toEqual([
+      { categoryId: 'c-alim', name: 'Alimentação', totalCents: 30_000 },
+      { categoryId: 'c-lazer', name: 'Lazer', totalCents: 5_000 },
+    ])
+  })
+})
+
+describe('getContaCategorySpending (Fase 12 — Σ PAGO tipo=CONTA)', () => {
+  it('filtra Casa SAIDA PAGO + category.tipo=CONTA no where', async () => {
+    await getContaCategorySpending(USER, MONTH)
+    expect(prismaMock.transaction.aggregate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          userId: USER,
+          empresaId: null,
+          type: 'SAIDA',
+          status: 'PAGO',
+          category: { is: { tipo: 'CONTA' } },
+        }),
+      })
+    )
+  })
+
+  it('devolve o agregado em centavos (0 quando vazio)', async () => {
+    prismaMock.transaction.aggregate.mockResolvedValueOnce({
+      _sum: { amountCents: 150_000 },
+    })
+    expect(await getContaCategorySpending(USER, MONTH)).toBe(150_000)
   })
 })

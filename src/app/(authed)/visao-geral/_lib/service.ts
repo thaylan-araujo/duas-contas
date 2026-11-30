@@ -183,6 +183,87 @@ export async function getCategorySpending(
 }
 
 /**
+ * Leitor DEDICADO do gasto PAGO por categoria tipo=VARIAVEL da Casa no mês
+ * (Fase 12, ROADMAP-P12-C5). É a FONTE ÚNICA do número VARIAVEL do hero em 3
+ * blocos (12-02). NÃO filtrar getCasaCategorySpending (BLOCKER 2: aquela superfície
+ * é da Fase 11 e precisa continuar listando TODAS as categorias — filtrar na
+ * origem a quebraria silenciosamente). Espelha getCategorySpending (mesma janela
+ * de mês, userId + empresaId null + SAIDA + status PAGO), acrescentando o filtro
+ * `category: { is: { tipo: 'VARIAVEL' } }`. Escopado por userId (IDOR).
+ */
+export async function getVariavelCategorySpending(
+  userId: string,
+  month: string
+): Promise<Array<{ categoryId: string; name: string; totalCents: number }>> {
+  if (!monthRegex.test(month)) throw new Error('Formato de mês inválido')
+  const [year, monthNum] = month.split('-').map(Number)
+  const start = new Date(year, monthNum - 1, 1)
+  const end = new Date(year, monthNum, 0, 23, 59, 59, 999)
+
+  const grouped = await prisma.transaction.groupBy({
+    by: ['categoryId'],
+    where: {
+      userId,
+      empresaId: null, // Casa
+      type: 'SAIDA',
+      status: 'PAGO', // R-1: só o que foi pago
+      category: { is: { tipo: 'VARIAVEL' } }, // Fase 12: só categorias Variável
+      date: { gte: start, lte: end },
+    },
+    _sum: { amountCents: true },
+  })
+
+  if (grouped.length === 0) return []
+
+  const categoryIds = grouped.map((g) => g.categoryId)
+  const categories = await prisma.category.findMany({
+    where: { id: { in: categoryIds } },
+    select: { id: true, name: true },
+  })
+
+  const nameMap = new Map(categories.map((c) => [c.id, c.name]))
+
+  return grouped
+    .map((g) => ({
+      categoryId: g.categoryId,
+      name: nameMap.get(g.categoryId) ?? g.categoryId,
+      totalCents: g._sum.amountCents ?? 0,
+    }))
+    .sort((a, b) => b.totalCents - a.totalCents)
+}
+
+/**
+ * Σ PAGO das categorias tipo=CONTA da Casa no mês — a origem do `contasPagoCents`
+ * que o 12-02 passa a partition3Blocos (em par com getVariavelCategorySpending).
+ * Mesmo escopo/janela dos demais leitores R-1 (userId + empresaId null + SAIDA +
+ * PAGO), filtrando `category: { is: { tipo: 'CONTA' } }`. Devolve um agregado
+ * (centavos) — o bloco Contas também soma o em-aberto via partition3Blocos.
+ * Escopado por userId (IDOR). NÃO toca getTotalSpent (que não filtra tipo).
+ */
+export async function getContaCategorySpending(
+  userId: string,
+  month: string
+): Promise<number> {
+  if (!monthRegex.test(month)) throw new Error('Formato de mês inválido')
+  const [year, monthNum] = month.split('-').map(Number)
+  const start = new Date(year, monthNum - 1, 1)
+  const end = new Date(year, monthNum, 0, 23, 59, 59, 999)
+
+  const result = await prisma.transaction.aggregate({
+    _sum: { amountCents: true },
+    where: {
+      userId,
+      empresaId: null, // Casa
+      type: 'SAIDA',
+      status: 'PAGO', // R-1: só o que foi pago
+      category: { is: { tipo: 'CONTA' } }, // Fase 12: só categorias Conta
+      date: { gte: start, lte: end },
+    },
+  })
+  return result._sum.amountCents ?? 0
+}
+
+/**
  * Returns weekly spending buckets for CASA SAIDA transactions in a month.
  * Week buckets: day 1-7 → Sem 1, 8-14 → Sem 2, 15-21 → Sem 3, 22+ → Sem 4.
  */

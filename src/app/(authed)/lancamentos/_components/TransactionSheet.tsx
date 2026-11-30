@@ -252,6 +252,7 @@ export function TransactionSheet({
           name: newCategoryName.trim(),
           empresaId: empresaIdContexto,
           kind,
+          tipo: 'VARIAVEL', // Fase 12: categoria nova nasce VARIAVEL (default)
           userId: '',
           isDefault: false,
           createdAt: new Date(),

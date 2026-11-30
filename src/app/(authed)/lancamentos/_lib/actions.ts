@@ -12,7 +12,7 @@ import {
   type TransactionFormData,
   type UpdateTransactionFormData,
   type ProLaboreFormData,
-  type CategoryCreateData,
+  type CategoryCreateInput,
   type CategoryUpdateData,
 } from './schema'
 import {
@@ -168,7 +168,7 @@ export async function deleteProLaboreAction(
 
 export async function createCategoryAction(
   _prev: unknown,
-  data: CategoryCreateData
+  data: CategoryCreateInput
 ): Promise<{ success: boolean; categoryId?: string; error?: string }> {
   const parsed = categoryCreateSchema.safeParse(data)
   if (!parsed.success) {
@@ -202,8 +202,8 @@ export async function updateCategoryAction(
 
   try {
     const userId = await getUserId()
-    const { id, name } = parsed.data
-    await updateCategoryService(id, userId, name)
+    const { id, name, tipo } = parsed.data
+    await updateCategoryService(id, userId, name, tipo)
     revalidatePath('/lancamentos')
     return { success: true }
   } catch (err) {

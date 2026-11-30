@@ -253,6 +253,7 @@ export async function createCategoryService(
       name: data.name,
       empresaId: data.empresaId, // null = Casa
       kind: data.kind ?? null,
+      tipo: data.tipo ?? 'VARIAVEL', // Fase 12: default VARIAVEL
       userId: data.userId,
       isDefault: false,
     },
@@ -260,14 +261,18 @@ export async function createCategoryService(
 }
 
 /**
- * Updates the name of a user-created category.
- * T-02-12: throws if the category is a default category (isDefault: true).
- * T-02-13: findFirst with { id, userId } ensures ownership.
+ * Updates a user category.
+ * Fase 12 (PATTERNS §2): o `tipo` (CONTA|VARIAVEL) é reclassificável MESMO numa
+ * categoria padrão — só o `name` de uma padrão fica travado. Por isso o guard
+ * isDefault passou a valer SÓ sobre a renomeação: se o name mudar numa categoria
+ * padrão, bloqueia; mas reclassificar só o tipo é sempre permitido.
+ * T-02-13 / T-12-04 (IDOR): findFirst with { id, userId } ensures ownership.
  */
 export async function updateCategoryService(
   id: string,
   userId: string,
-  name: string
+  name: string,
+  tipo?: 'CONTA' | 'VARIAVEL'
 ) {
   const record = await prisma.category.findFirst({
     where: { id, userId },
@@ -277,13 +282,18 @@ export async function updateCategoryService(
     throw new Error('Categoria não encontrada.')
   }
 
-  if (record.isDefault) {
+  // Guard só sobre o name: renomear uma categoria padrão continua bloqueado;
+  // reclassificar o tipo (mesmo numa padrão) é permitido.
+  if (record.isDefault && name !== record.name) {
     throw new Error('Categorias padrão não podem ser editadas.')
   }
 
   return prisma.category.update({
     where: { id },
-    data: { name },
+    data: {
+      name,
+      ...(tipo !== undefined ? { tipo } : {}),
+    },
   })
 }
 

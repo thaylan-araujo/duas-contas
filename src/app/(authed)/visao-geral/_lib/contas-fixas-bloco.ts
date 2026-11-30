@@ -5,6 +5,8 @@
 // MATEMÁTICA DOS CHIPS do hero (WARNING 4 — nunca negativo, reconcilia com o
 // comprometido) opera sobre essas mesmas transações. Dinheiro = Int centavos.
 
+import type { EmAbertoLinha } from '@/app/(authed)/planejamento/_lib/comprometido'
+
 /**
  * Transaction da categoria "Contas fixas" no mês (shape mínimo p/ o bloco).
  * Pode ou não ter uma fixa vinculada: lançamentos avulsos têm
@@ -103,4 +105,49 @@ export function computeChipsContasFixas(
   const variavelCents = Math.max(0, totalSpentPagoCents - fixasPagasCents)
 
   return { fixasPagasCents, contasFixasCents, jaPagoCents, variavelCents }
+}
+
+/**
+ * Partição do hero da Casa em 3 blocos (Fase 12, ROADMAP-P12-C5). O split
+ * Contas vs Variável é EXATO por `category.tipo`: cada lançamento PAGO cai em UM
+ * e SÓ UM bloco (BLOCKER 1 — `fixedAccountId` NÃO entra na matemática do chip; o
+ * backfill já tornou a categoria "Contas fixas" tipo=CONTA, então as fixas
+ * geradas já caem em Contas via tipo). Função PURA (sem Prisma); Metas fica FORA
+ * (travado 30/11): não recebe nem subtrai metas.
+ *
+ * Entradas:
+ * - `contasPagoCents`: Σ PAGO das categorias tipo=CONTA (Casa, mês).
+ * - `variavelPagoCents`: Σ PAGO das categorias tipo=VARIAVEL (Casa, mês).
+ * - `emAberto`: as linhas EM_ABERTO da Casa (shape EmAbertoLinha), exatamente as
+ *   que `computeComprometido` consome (reaproveitar o leitor getEmAbertoCasa).
+ *
+ * Saídas:
+ * - `contasCents` = contasPagoCents + Σ em-aberto ("a definir"/isVariableAmount
+ *   usa estimatedCents ?? 0, senão amountCents — MESMA regra de computeComprometido).
+ * - `variavelCents` = variavelPagoCents.
+ *
+ * Identidade por construção: como todo PAGO tem exatamente um tipo,
+ * contasPagoCents + variavelPagoCents = totalSpentPago, logo
+ * contasCents + variavelCents = totalSpentPago + Σ emAberto =
+ * computeComprometido(totalSpentPago, emAberto). Sem overlap, sem dupla
+ * contagem, total idêntico à Fase 10.
+ */
+export function partition3Blocos(
+  contasPagoCents: number,
+  variavelPagoCents: number,
+  emAberto: EmAbertoLinha[]
+): { contasCents: number; variavelCents: number } {
+  // em-aberto entra só no bloco Contas, com a MESMA regra de computeComprometido:
+  // "a definir" usa a estimativa (null → 0, R-5); valor certo usa amountCents.
+  const emAbertoCents = emAberto.reduce((acc, linha) => {
+    const valor = linha.isVariableAmount
+      ? (linha.estimatedCents ?? 0)
+      : linha.amountCents
+    return acc + valor
+  }, 0)
+
+  return {
+    contasCents: contasPagoCents + emAbertoCents,
+    variavelCents: variavelPagoCents,
+  }
 }

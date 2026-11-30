@@ -47,13 +47,22 @@ export const categoryCreateSchema = z.object({
   name: z.string().min(1, 'Nome obrigatório').max(50, 'Máximo 50 caracteres'),
   empresaId: z.string().nullable(), // null = Casa
   kind: z.enum(['RECEITA', 'CUSTO']).nullable().optional(), // null para Casa
+  // Fase 12: tipo da categoria da Casa (CONTA|VARIAVEL). Default VARIAVEL —
+  // categorias de empresa recebem o default mas o campo é ignorado (12-03).
+  tipo: z.enum(['CONTA', 'VARIAVEL']).default('VARIAVEL'),
 })
 
 export type CategoryCreateData = z.infer<typeof categoryCreateSchema>
+// Input type (tipo opcional por causa do .default()). Usado pela Server Action,
+// para que callers que não enviam tipo continuem válidos (o parse aplica o default).
+export type CategoryCreateInput = z.input<typeof categoryCreateSchema>
 
 export const categoryUpdateSchema = z.object({
   id: z.string().min(1, 'ID obrigatório'),
   name: z.string().min(1, 'Nome obrigatório').max(50, 'Máximo 50 caracteres'),
+  // Fase 12: tipo reclassificável (UI em 12-03). Opcional — update de name puro
+  // continua válido sem enviar tipo.
+  tipo: z.enum(['CONTA', 'VARIAVEL']).optional(),
 })
 
 export type CategoryUpdateData = z.infer<typeof categoryUpdateSchema>
