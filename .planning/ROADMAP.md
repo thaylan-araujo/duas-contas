@@ -22,6 +22,7 @@
 - [ ] **Phase 10: Pago e A Pagar (status de pagamento)** — construído 27/11/2026 (aguardando teste real) — status por lançamento `pago`/`em aberto` + vencimento; contas fixas entram em aberto todo mês; hero "posso gastar ainda" conta as fixas (ver docs/superpowers/specs/2026-11-27-casa-pago-a-pagar-design.md)
 - [ ] **Phase 11: Reorganização da Casa (IA)** — Visão Geral só-leitura; editar tudo em Lançamentos (abas: Lançamentos · Contas fixas · Tetos); Metas vira item próprio; "Planejamento" sai do menu. Sem migração (ver docs/superpowers/specs/2026-11-27-casa-reorganizacao-ia-design.md)
 - [ ] **Phase 12: Casa em 3 blocos (Contas/Variável/Metas)** — separa obrigações (sem limite) de gasto variável (com limite) de metas; `Category.tipo` CONTA/VARIAVEL; limite só no Variável; Visão Geral limpa (remove "gastos por semana" duplicado). Migração aditiva de 1 campo (ver docs/superpowers/specs/2026-11-30-casa-3-blocos-design.md)
+- [ ] **Phase 13: Parcelamentos (conta fixa com fim)** — compra parcelada (N×) vira conta a pagar mensal rotulada "N/total", entra no "posso gastar", marca pago mês a mês e para na última; progresso "faltam X · termina em". Estende FixedAccount (migração aditiva) (ver docs/superpowers/specs/2026-11-30-parcelamentos-design.md)
 
 ---
 
@@ -399,6 +400,23 @@ Plans:
 - [ ] 12-02-PLAN.md — Visão Geral em 3 blocos (📄 Contas · 🛒 Variável · 🎯 Metas) só-leitura: hero via partition3Blocos, bloco Metas read-only, remover a duplicata "gastos por semana" (≤1 gráfico) [C3, C4]
 - [ ] 12-03-PLAN.md — Aba "Tetos & categorias" → "Limites" (value limites): lista só VARIAVEL, microcopy "Definir limite de <categoria>", toggle de tipo Conta/Variável por categoria da Casa em Gerenciar categorias [C2, C6]
 
+### Phase 13: Parcelamentos (conta fixa com fim)
+
+**Goal**: Permitir cadastrar uma compra parcelada (N parcelas) que se comporta como uma conta fixa COM FIM: cada mês gera a parcela como conta "a pagar" rotulada "Descrição N/total", entra no "posso gastar", marca pago mês a mês, e para sozinha após a última. Mostra progresso (faltam X de N · termina em mmm/aaaa). Reaproveita a geração mensal + bloco Contas (Fases 10/12).
+**Mode:** mvp
+**Depends on**: Phase 10 (geração mensal/marcar pago) + Phase 12 (tipo CONTA/bloco Contas)
+**Design**: `docs/superpowers/specs/2026-11-30-parcelamentos-design.md` (autoritativo)
+**Success Criteria** (what must be TRUE):
+
+  1. No cadastro de conta fixa há um "É parcelado?"; ligado, pede nº de parcelas e mês da 1ª; migração aditiva em FixedAccount (recorrencia FIXA/PARCELADA + totalParcelas + parcelaInicioMonth + local)
+  2. Um parcelamento gera a parcela do mês como conta "a pagar" rotulada "Descrição N/total", com vencimento, no bloco Contas, entrando no "posso gastar"
+  3. A geração para após a última parcela (nunca gera parcela > totalParcelas) e é idempotente (não duplica)
+  4. O usuário marca pago a parcela do mês (reusa o fluxo da Fase 10) e vê o progresso "faltam X de N · termina em mmm/aaaa"
+  5. Contas fixas "para sempre" (FIXA) seguem funcionando como hoje; campo opcional "Onde" (local) disponível
+  6. Lado Empresa e o cálculo "posso gastar" não mudam de mecânica (a parcela é só mais uma conta a pagar da Casa)
+
+**Plans**: TBD (a planejar — 1 fatia por vez)
+
 ---
 
 ## Progress
@@ -418,6 +436,7 @@ Plans:
 | 10. Pago e A Pagar (status de pagamento) | 3/3 | **Construído — aguardando teste real do usuário** | - |
 | 11. Reorganização da Casa (IA) | 0/3 | **Planejado (3 fatias — nav+/metas, abas em Lançamentos, Visão Geral só-leitura)** | - |
 | 12. Casa em 3 blocos (Contas/Variável/Metas) | 3/3 | **Construído — aguardando teste real** | - |
+| 13. Parcelamentos (conta fixa com fim) | 0/? | **Em planejamento (desenho aprovado 30/11)** | - |
 
 ---
 
