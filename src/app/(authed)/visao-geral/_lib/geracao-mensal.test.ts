@@ -10,6 +10,7 @@ import {
   parcelaNumero,
   mesFinal,
   formatarMesAno,
+  decidirLinhaDoMes,
 } from './geracao-mensal'
 
 describe('fixasFaltandoGerar (idempotência — quais fixas ainda não têm linha no mês)', () => {
@@ -152,5 +153,82 @@ describe('formatarMesAno (pt-BR "abr/2027", nunca toLocaleDateString)', () => {
 
   it("'2026-11' → 'nov/2026'", () => {
     expect(formatarMesAno('2026-11')).toBe('nov/2026')
+  })
+})
+
+describe('decidirLinhaDoMes (gate PARCELADA vs FIXA — STOP após a última, rótulo N/total)', () => {
+  // Parcelamento "Caldas novas", 6 parcelas, 1ª em 2026-11.
+  const parcelada = {
+    name: 'Caldas novas',
+    recorrencia: 'PARCELADA' as const,
+    totalParcelas: 6,
+    parcelaInicioMonth: '2026-11',
+  }
+
+  it('PARCELADA: no mês de início (2026-11) gera "Caldas novas 1/6"', () => {
+    expect(decidirLinhaDoMes(parcelada, '2026-11')).toEqual({
+      gera: true,
+      description: 'Caldas novas 1/6',
+    })
+  })
+
+  it('PARCELADA: na última parcela (2027-04) gera "Caldas novas 6/6"', () => {
+    expect(decidirLinhaDoMes(parcelada, '2027-04')).toEqual({
+      gera: true,
+      description: 'Caldas novas 6/6',
+    })
+  })
+
+  it('PARCELADA: parcelas 1..6 em 2026-11..2027-04 geram "N/6"', () => {
+    const meses = [
+      '2026-11',
+      '2026-12',
+      '2027-01',
+      '2027-02',
+      '2027-03',
+      '2027-04',
+    ]
+    expect(meses.map((m) => decidirLinhaDoMes(parcelada, m))).toEqual([
+      { gera: true, description: 'Caldas novas 1/6' },
+      { gera: true, description: 'Caldas novas 2/6' },
+      { gera: true, description: 'Caldas novas 3/6' },
+      { gera: true, description: 'Caldas novas 4/6' },
+      { gera: true, description: 'Caldas novas 5/6' },
+      { gera: true, description: 'Caldas novas 6/6' },
+    ])
+  })
+
+  it('PARCELADA: mês 7 (2027-05) NÃO gera nada — STOP após a última', () => {
+    expect(decidirLinhaDoMes(parcelada, '2027-05')).toEqual({ gera: false })
+  })
+
+  it('PARCELADA: mês antes do início (2026-10) NÃO gera (parcela < 1)', () => {
+    expect(decidirLinhaDoMes(parcelada, '2026-10')).toEqual({ gera: false })
+  })
+
+  it('PARCELADA sem totalParcelas (dado incompleto) → não gera', () => {
+    expect(
+      decidirLinhaDoMes(
+        { ...parcelada, totalParcelas: null, parcelaInicioMonth: '2026-11' },
+        '2026-11'
+      )
+    ).toEqual({ gera: false })
+  })
+
+  it('FIXA: gera todo mês com description = conta.name (inalterado)', () => {
+    const fixa = {
+      name: 'Aluguel',
+      recorrencia: 'FIXA' as const,
+      totalParcelas: null,
+      parcelaInicioMonth: null,
+    }
+    expect(decidirLinhaDoMes(fixa, '2026-11')).toEqual({
+      gera: true,
+      description: 'Aluguel',
+    })
+    expect(decidirLinhaDoMes(fixa, '2030-07')).toEqual({
+      gera: true,
+      description: 'Aluguel',
+    })
   })
 })
