@@ -388,7 +388,16 @@ Plans:
   5. "Posso gastar = Renda − Contas − Variável" (Metas NÃO descontam — só acompanhamento); o total não muda em relação à Fase 10
   6. A aba de edição "Tetos & categorias" vira "Limites", lista só categorias Variável, e permite marcar o tipo da categoria; nenhuma função das Fases 10/11 foi perdida
 
-**Plans**: TBD (a planejar — 1 fatia por vez)
+**Plans**: 3 plans (migração-primeiro; 1 fatia por plano)
+Plans:
+**Wave 0**
+
+- [ ] 12-01-PLAN.md — Núcleo: checkpoint de backup + migração aditiva Category.tipo (enum CONTA/VARIAVEL + default + backfill) + seed + tipo no CRUD de categoria + filtro VARIAVEL na origem (getCasaCategorySpending) + função pura partition3Blocos (dedup por transaction.id; total idêntico à Fase 10) + Vitest [C1, C5]
+
+**Wave 1** *(blocked on Wave 0 — depende da migração + partição)*
+
+- [ ] 12-02-PLAN.md — Visão Geral em 3 blocos (📄 Contas · 🛒 Variável · 🎯 Metas) só-leitura: hero via partition3Blocos, bloco Metas read-only, remover a duplicata "gastos por semana" (≤1 gráfico) [C3, C4]
+- [ ] 12-03-PLAN.md — Aba "Tetos & categorias" → "Limites" (value limites): lista só VARIAVEL, microcopy "Definir limite de <categoria>", toggle de tipo Conta/Variável por categoria da Casa em Gerenciar categorias [C2, C6]
 
 ---
 
