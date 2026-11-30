@@ -50,14 +50,18 @@ async function main() {
 
   // 2. Categorias padrão — Casa (empresaId: null). As categorias por empresa
   //    são semeadas por empresa no Plano 04-03 (não aqui).
-  const casaCategories = [
-    'Alimentação',
-    'Combustível',
-    'Lazer',
-    'Contas fixas',
-    'Outros',
+  // Fase 12 (ROADMAP-P12-C1): cada categoria da Casa nasce já classificada por
+  // tipo (CONTA/VARIAVEL), em consonância COM OS MESMOS NOMES do backfill da
+  // migração add_category_tipo ('Contas fixas' → CONTA; as demais VARIAVEL) — um
+  // seed novo não depende do @default(VARIAVEL) para ficar consistente.
+  const casaCategories: { name: string; tipo: 'CONTA' | 'VARIAVEL' }[] = [
+    { name: 'Alimentação', tipo: 'VARIAVEL' },
+    { name: 'Combustível', tipo: 'VARIAVEL' },
+    { name: 'Lazer', tipo: 'VARIAVEL' },
+    { name: 'Contas fixas', tipo: 'CONTA' },
+    { name: 'Outros', tipo: 'VARIAVEL' },
   ]
-  for (const name of casaCategories) {
+  for (const { name, tipo } of casaCategories) {
     // empresaId NULL (Casa): o where composto do Prisma não aceita null diretamente,
     // então usamos findFirst + create (idempotente — o índice NULLS NOT DISTINCT no
     // banco garante que não haja duplicata sob concorrência).
@@ -66,10 +70,10 @@ async function main() {
     })
     if (!existing) {
       await prisma.category.create({
-        data: { name, empresaId: null, userId: SUPABASE_USER_ID, isDefault: true },
+        data: { name, tipo, empresaId: null, userId: SUPABASE_USER_ID, isDefault: true },
       })
     }
-    console.log(`Categoria Casa criada/atualizada: ${name}`)
+    console.log(`Categoria Casa criada/atualizada: ${name} (${tipo})`)
   }
 
   // 3. Empresas iniciais (D-05) — idempotentes por @@unique([nome, userId]).
