@@ -32,6 +32,8 @@ export function ManageCategoriesSheet({
 
   const [isPending, startTransition] = useTransition()
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  // Categoria da Casa cujo tipo (Conta|Variável) está sendo persistido.
+  const [typingId, setTypingId] = useState<string | null>(null)
 
   const casaCategories = categories.filter((c) => c.empresaId === null)
   const empresaCategories = categories.filter((c) => c.empresaId !== null)
@@ -78,9 +80,35 @@ export function ManageCategoriesSheet({
     })
   }
 
-  function renderCategoryRow(cat: Category) {
+  // Reclassifica o tipo (Conta|Variável) de uma categoria da Casa — Fase 12
+  // (ROADMAP-P12-C6). Reusa updateCategoryAction (schema/service de 12-01 aceitam
+  // tipo, inclusive em categoria padrão) enviando o nome atual. Só é chamado pelo
+  // grupo Casa; o toggle nunca é renderizado para categorias de empresa.
+  function handleTipoChange(cat: Category, novoTipo: 'CONTA' | 'VARIAVEL') {
+    if (cat.tipo === novoTipo) return
+    setTypingId(cat.id)
+    setErrors((prev) => ({ ...prev, [cat.id]: '' }))
+
+    startTransition(async () => {
+      const result = await updateCategoryAction(null, {
+        id: cat.id,
+        name: cat.name,
+        tipo: novoTipo,
+      })
+      setTypingId(null)
+      if (!result.success) {
+        setErrors((prev) => ({
+          ...prev,
+          [cat.id]: result.error ?? 'Erro ao alterar o tipo.',
+        }))
+      }
+    })
+  }
+
+  function renderCategoryRow(cat: Category, isCasa: boolean) {
     const isEditingThis = editingId === cat.id
     const isDeletingThis = deletingId === cat.id
+    const isTypingThis = typingId === cat.id
     const error = errors[cat.id]
 
     return (
@@ -160,6 +188,37 @@ export function ManageCategoriesSheet({
           )}
         </div>
 
+        {/* Toggle de tipo Conta|Variável — Fase 12 (ROADMAP-P12-C6). SÓ no grupo
+            Casa (tipo é conceito da Casa); nunca para categorias de empresa. */}
+        {isCasa && !isEditingThis && (
+          <div
+            className="inline-flex gap-1 rounded-full border border-border bg-bg p-1"
+            role="group"
+            aria-label={`Tipo da categoria ${cat.name}`}
+          >
+            {(['CONTA', 'VARIAVEL'] as const).map((t) => {
+              const selected = cat.tipo === t
+              const label = t === 'CONTA' ? 'Conta' : 'Variável'
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => handleTipoChange(cat, t)}
+                  disabled={isPending}
+                  aria-pressed={selected}
+                  className={`min-h-[44px] rounded-full px-4 text-sm font-medium transition-colors ${
+                    selected
+                      ? 'bg-casa text-white'
+                      : 'bg-transparent text-text-secondary hover:text-text-primary'
+                  } ${isTypingThis ? 'opacity-70' : ''}`}
+                >
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
         {/* Inline error — shown below the row (D-08: no Dialog, error inline) */}
         {error && (
           <p className="text-xs text-destructive" role="alert">
@@ -183,7 +242,7 @@ export function ManageCategoriesSheet({
           </p>
         ) : (
           <div className="divide-y divide-border">
-            {casaCategories.map(renderCategoryRow)}
+            {casaCategories.map((cat) => renderCategoryRow(cat, true))}
           </div>
         )}
       </div>
@@ -199,7 +258,7 @@ export function ManageCategoriesSheet({
           </p>
         ) : (
           <div className="divide-y divide-border">
-            {empresaCategories.map(renderCategoryRow)}
+            {empresaCategories.map((cat) => renderCategoryRow(cat, false))}
           </div>
         )}
       </div>
