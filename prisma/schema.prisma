@@ -181,6 +181,13 @@ model CategoryBudget {
 // Conta fixa (FIXA-01). Entra automaticamente no plano do mês no grupo
 // "Contas fixas" como linha derivada em tempo de render (D-05) — não é
 // persistida como PlanItem.
+// Fase 13 — Parcelamentos. FIXA = conta que repete pra sempre (atual);
+// PARCELADA = compra em N parcelas (tem início e fim). Default FIXA preserva tudo.
+enum TipoRecorrencia {
+  FIXA
+  PARCELADA
+}
+
 model FixedAccount {
   id          String   @id @default(cuid())
   userId      String
@@ -192,6 +199,13 @@ model FixedAccount {
   // Fase 10: luz/água têm valor que muda → a geração mensal nasce "a definir"
   // (em aberto sem valor, usando estimativa do mês anterior só pro "posso gastar").
   isVariableAmount Boolean @default(false)
+  // Fase 13 — Parcelamento. recorrencia FIXA (default) ou PARCELADA; para a
+  // parcelada, totalParcelas = nº de vezes e parcelaInicioMonth = 'YYYY-MM' da 1ª.
+  // amountCents = valor DA PARCELA. local = onde é cobrado (ex.: "cartão do sogro").
+  recorrencia       TipoRecorrencia @default(FIXA)
+  totalParcelas     Int?
+  parcelaInicioMonth String? // 'YYYY-MM' da 1ª parcela (null para FIXA)
+  local             String?
   // Lançamentos gerados a partir desta fixa (SetNull ao apagar — preserva histórico).
   transactions Transaction[]
   createdAt   DateTime @default(now())
