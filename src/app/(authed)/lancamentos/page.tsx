@@ -1,8 +1,8 @@
 // src/app/(authed)/lancamentos/page.tsx
 // Server Component — no 'use client'
-// Hub de edição da Casa em abas (Fatia 2 / ROADMAP-P11-C2):
-//   Lançamentos (default) · Contas fixas · Tetos & categorias.
-// As abas Contas fixas / Tetos são conceitos da Casa — só aparecem no contexto
+// Hub de edição da Casa em abas (Fatia 2 / ROADMAP-P11-C2; Fase 12 renomeia Limites):
+//   Lançamentos (default) · Contas fixas · Limites.
+// As abas Contas fixas / Limites são conceitos da Casa — só aparecem no contexto
 // Casa (empresaIdContexto === null, espelhando o gate isCasa da Visão Geral).
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getTransactions, getCategories } from './_lib/loader'
@@ -84,7 +84,7 @@ export default async function LancamentosPage({ searchParams }: PageProps) {
             <ContasFixasTabContent userId={userId} currentMonth={currentMonth} />
           ) : null
         }
-        tetos={
+        limites={
           isCasa ? (
             <TetosTabContent userId={userId} currentMonth={currentMonth} />
           ) : null

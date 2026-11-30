@@ -13,6 +13,8 @@
 //   o conteúdo servidor da aba chamando `router.refresh()` no retorno de foco /
 //   visibilidade da janela (o fluxo típico: abrir o Sheet → confirmar → voltar o
 //   foco à página). É presentacional e dentro do escopo (não toca _lib/).
+// Fase 12: a aba "Tetos & categorias" foi renomeada para "Limites"
+//   (value/deep-link ?aba=limites).
 import { useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -23,14 +25,15 @@ interface LancamentosTabsProps {
   /** Conteúdo (carregado no servidor) de cada aba. */
   lancamentos: React.ReactNode
   contasFixas: React.ReactNode
-  tetos: React.ReactNode
+  /** Conteúdo da aba "Limites" (value/deep-link ?aba=limites). */
+  limites: React.ReactNode
 }
 
 export function LancamentosTabs({
   aba,
   lancamentos,
   contasFixas,
-  tetos,
+  limites,
 }: LancamentosTabsProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -60,7 +63,7 @@ export function LancamentosTabs({
     router.push(`/lancamentos?${params.toString()}`)
   }
 
-  const hasCasaTabs = contasFixas !== null && tetos !== null
+  const hasCasaTabs = contasFixas !== null && limites !== null
 
   return (
     <Tabs value={aba} onValueChange={handleChange} className="w-full">
@@ -73,8 +76,8 @@ export function LancamentosTabs({
             <TabsTrigger value="contas-fixas" className="min-h-[44px]">
               Contas fixas
             </TabsTrigger>
-            <TabsTrigger value="tetos" className="min-h-[44px]">
-              Tetos &amp; categorias
+            <TabsTrigger value="limites" className="min-h-[44px]">
+              Limites
             </TabsTrigger>
           </>
         )}
@@ -84,7 +87,7 @@ export function LancamentosTabs({
       {hasCasaTabs && (
         <>
           <TabsContent value="contas-fixas">{contasFixas}</TabsContent>
-          <TabsContent value="tetos">{tetos}</TabsContent>
+          <TabsContent value="limites">{limites}</TabsContent>
         </>
       )}
     </Tabs>
