@@ -21,6 +21,7 @@
 - [ ] **Phase 9: Assistente de WhatsApp (IA)** — **PRIORIDADE ATUAL** — lançar e consultar pelo WhatsApp via Evolution API + IA (ver docs/superpowers/specs/2026-11-26-whatsapp-assistant-design.md)
 - [ ] **Phase 10: Pago e A Pagar (status de pagamento)** — construído 27/11/2026 (aguardando teste real) — status por lançamento `pago`/`em aberto` + vencimento; contas fixas entram em aberto todo mês; hero "posso gastar ainda" conta as fixas (ver docs/superpowers/specs/2026-11-27-casa-pago-a-pagar-design.md)
 - [ ] **Phase 11: Reorganização da Casa (IA)** — Visão Geral só-leitura; editar tudo em Lançamentos (abas: Lançamentos · Contas fixas · Tetos); Metas vira item próprio; "Planejamento" sai do menu. Sem migração (ver docs/superpowers/specs/2026-11-27-casa-reorganizacao-ia-design.md)
+- [ ] **Phase 12: Casa em 3 blocos (Contas/Variável/Metas)** — separa obrigações (sem limite) de gasto variável (com limite) de metas; `Category.tipo` CONTA/VARIAVEL; limite só no Variável; Visão Geral limpa (remove "gastos por semana" duplicado). Migração aditiva de 1 campo (ver docs/superpowers/specs/2026-11-30-casa-3-blocos-design.md)
 
 ---
 
@@ -372,6 +373,23 @@ Plans:
 
 - [ ] 11-03-PLAN.md — Fatia 3: Visão Geral só-leitura (prop readOnly em ContasFixasBloco + CategoriaTetoList, sem botões de ação, link para a aba de edição); cálculo posso-gastar e serviços da Fase 10 inalterados (C1, C6)
 
+### Phase 12: Casa em 3 blocos (Contas/Variável/Metas)
+
+**Goal**: Reorganizar a Casa em três blocos conceituais claros — Contas (obrigações com vencimento, sem limite), Variável (gasto do dia a dia, único lugar com limite) e Metas (acompanhamento) — consertando a confusão de aplicar "teto" a tudo. Classificação por `Category.tipo` (CONTA/VARIAVEL); limite só em VARIAVEL; Visão Geral limpa. Mantém o cálculo "posso gastar" da Fase 10.
+**Mode:** mvp
+**Depends on**: Phase 10 (status/limites) + Phase 11 (abas de edição)
+**Design**: `docs/superpowers/specs/2026-11-30-casa-3-blocos-design.md` (autoritativo) + mockup aprovado `casa-3blocos.html`
+**Success Criteria** (what must be TRUE):
+
+  1. Cada categoria da Casa tem um tipo (Conta ou Variável); categorias novas nascem Variável; migração aditiva (Category.tipo) com backfill sensato
+  2. Definir "limite" só é possível em categoria Variável; nunca aparece "definir limite" numa categoria de Conta (conserta a confusão)
+  3. A Visão Geral mostra 3 blocos separados — 📄 Contas (status+vencimento, sem limite), 🛒 Variável (com limite/gasto), 🎯 Metas (progresso) — no formato do mockup
+  4. O "gastos por semana" duplicado foi removido da Visão Geral; no máximo 1 gráfico
+  5. "Posso gastar = Renda − Contas − Variável" (Metas NÃO descontam — só acompanhamento); o total não muda em relação à Fase 10
+  6. A aba de edição "Tetos & categorias" vira "Limites", lista só categorias Variável, e permite marcar o tipo da categoria; nenhuma função das Fases 10/11 foi perdida
+
+**Plans**: TBD (a planejar — 1 fatia por vez)
+
 ---
 
 ## Progress
@@ -390,6 +408,7 @@ Plans:
 | 9. Assistente de WhatsApp (IA) | 2/3 (Fatia 1) | **Em progresso — Ondas 1–2 completas; falta 09-03 (multi-turno + setup externo)** | - |
 | 10. Pago e A Pagar (status de pagamento) | 3/3 | **Construído — aguardando teste real do usuário** | - |
 | 11. Reorganização da Casa (IA) | 0/3 | **Planejado (3 fatias — nav+/metas, abas em Lançamentos, Visão Geral só-leitura)** | - |
+| 12. Casa em 3 blocos (Contas/Variável/Metas) | 0/? | **Em planejamento (desenho aprovado 30/11)** | - |
 
 ---
 
