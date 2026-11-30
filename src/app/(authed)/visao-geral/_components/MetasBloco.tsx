@@ -75,7 +75,7 @@ export function MetasBloco({ metas, verMetasHref }: MetasBlocoProps) {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label={`Progresso da meta ${meta.name}`}
-                  className={`h-2 w-full rounded-full bg-border ${
+                  className={`h-3 w-full overflow-hidden rounded-full bg-border ${
                     hasTarget
                       ? ''
                       : 'border border-dashed border-border bg-transparent'
