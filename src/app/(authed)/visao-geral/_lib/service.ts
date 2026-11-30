@@ -352,6 +352,11 @@ export interface ContaFixaLancamentoMes {
   estimatedCents: number | null
   dueDate: Date | null
   isVariableAmount: boolean
+  /** Metadata de parcela da fixa vinculada (avulso → FIXA/null). Fase 13. */
+  recorrencia: 'FIXA' | 'PARCELADA'
+  totalParcelas: number | null
+  parcelaInicioMonth: string | null
+  local: string | null
 }
 
 /**
@@ -392,7 +397,15 @@ export async function getContasFixasLancamentosMes(
       amountCents: true,
       estimatedCents: true,
       dueDate: true,
-      fixedAccount: { select: { isVariableAmount: true } },
+      fixedAccount: {
+        select: {
+          isVariableAmount: true,
+          recorrencia: true,
+          totalParcelas: true,
+          parcelaInicioMonth: true,
+          local: true,
+        },
+      },
     },
     orderBy: { dueDate: 'asc' },
   })
@@ -405,5 +418,9 @@ export async function getContasFixasLancamentosMes(
     estimatedCents: r.estimatedCents,
     dueDate: r.dueDate,
     isVariableAmount: r.fixedAccount?.isVariableAmount ?? false,
+    recorrencia: r.fixedAccount?.recorrencia ?? 'FIXA',
+    totalParcelas: r.fixedAccount?.totalParcelas ?? null,
+    parcelaInicioMonth: r.fixedAccount?.parcelaInicioMonth ?? null,
+    local: r.fixedAccount?.local ?? null,
   }))
 }
