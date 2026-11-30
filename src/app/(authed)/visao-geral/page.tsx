@@ -5,14 +5,17 @@ import { DashboardCards } from './_components/DashboardCards'
 import { HeroPossoGastar } from './_components/HeroPossoGastar'
 import { ContasFixasBloco } from './_components/ContasFixasBloco'
 import { CategorySpendingBars } from './_components/CategorySpendingBars'
-import { WeeklyBarChart } from './_components/WeeklyBarChart'
+import { MetasBloco } from './_components/MetasBloco'
 import { RendaFamiliarPorOrigem } from './_components/RendaFamiliarPorOrigem'
 import type { LinhaRendaPorOrigem } from './_lib/renda-familiar'
-// C6 — bloco "variável da semana com teto" (Fase 3.5) REUSADO INALTERADO.
+// 🛒 Variável — lista de categorias VARIAVEL (CategoriaTetoList readOnly) +
+// quebra semanal com teto (GastoSemanalAuto), REUSADOS INALTERADOS.
 import { loadAcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader'
 import { CategoriaTetoList } from '@/app/(authed)/planejamento/_components/CategoriaTetoList'
 import { GastoSemanalAuto } from '@/app/(authed)/planejamento/_components/GastoSemanalAuto'
 import type { AcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader'
+// 🎯 Metas — goals carregadas pelo mesmo loader de /metas.
+import { loadContasFixasData } from '@/app/(authed)/contas-fixas/_lib/loader'
 
 interface PageProps {
   searchParams: Promise<{ month?: string; empresaId?: string }>
@@ -43,7 +46,10 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
     ? `&${contextParams.toString()}`
     : ''
   const editarContasFixasHref = `/lancamentos?aba=contas-fixas${contextSuffix}`
-  const editarTetosHref = `/lancamentos?aba=tetos${contextSuffix}`
+  // Contrato de deep-link renomeado (UI-SPEC §3): a aba passa a se chamar
+  // "limites" em 12-03; ambos os planos usam a mesma string ?aba=limites.
+  const definirLimitesHref = `/lancamentos?aba=limites${contextSuffix}`
+  const verMetasHref = `/metas${contextSuffix ? `?${contextSuffix.slice(1)}` : ''}`
 
   // A renda familiar por origem é um conceito da Casa (D-04): só carrega e só
   // renderiza no contexto Casa; no contexto de empresa a Visão Geral mostra o
@@ -54,7 +60,6 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
       totalSpentCents,
       restanteCents,
       categorySpending,
-      weeklySpending,
       comprometidoCents,
       possoGastarCents,
       contasFixasCents,
@@ -62,18 +67,26 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
       jaPagoCents,
       contasFixasLinhas,
       temFixasCadastradas,
+      variavelCategorias,
     },
     rendaFamiliar,
     acompanhamento,
+    { goals },
   ] = await Promise.all([
     loadDashboardData(userId, currentMonth, empresaIdContexto),
     isCasa
       ? loadRendaFamiliar(userId, currentMonth)
       : Promise.resolve<LinhaRendaPorOrigem[]>([]),
-    // C6: dados do bloco "variável da semana com teto" (Fase 3.5) — só na Casa.
+    // Quebra semanal com teto (GastoSemanalAuto) do bloco Variável — só na Casa.
     isCasa
       ? loadAcompanhamentoData(userId, currentMonth)
       : Promise.resolve<AcompanhamentoData | null>(null),
+    // 🎯 Metas (mesmo loader de /metas) — só na Casa.
+    isCasa
+      ? loadContasFixasData(userId)
+      : Promise.resolve<{
+          goals: Awaited<ReturnType<typeof loadContasFixasData>>['goals']
+        }>({ goals: [] }),
   ])
 
   return (
@@ -93,7 +106,7 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
         />
       )}
 
-      {/* Bloco "Contas fixas" (10-02) — logo após o hero, só na Casa.
+      {/* 📄 Contas (UI-SPEC §2) — status + vencimento, SEM barra de limite.
           Modo leitura (readOnly): sem botões de ação; a edição fica em Lançamentos. */}
       {isCasa && (
         <div className="flex flex-col gap-2">
@@ -107,31 +120,36 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
             href={editarContasFixasHref}
             className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
           >
-            Editar/gerir contas fixas
+            Gerir contas →
           </Link>
         </div>
       )}
 
-      {/* C6 — bloco "variável da semana com teto" (Fase 3.5) REUSADO inalterado,
-          junto do hero + contas-fixas. Conta só o PAGO (R-1). */}
-      {isCasa && acompanhamento && (
-        <>
-          <div className="flex flex-col gap-2">
-            <CategoriaTetoList
-              month={currentMonth}
-              categorias={acompanhamento.categorias}
-              readOnly
-            />
-            <Link
-              href={editarTetosHref}
-              className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
-            >
-              Editar tetos
-            </Link>
-          </div>
-          <GastoSemanalAuto semanas={acompanhamento.semanas} />
-        </>
+      {/* 🛒 Variável (UI-SPEC §3) — SÓ categorias VARIAVEL (gasto/limite), vindas do
+          leitor dedicado getVariavelCategorySpending (variavelCategorias do loader),
+          NÃO de acompanhamento.categorias (que continua listando todas, Fase 11).
+          Inclui a quebra semanal com teto (GastoSemanalAuto, R-1). */}
+      {isCasa && (
+        <div className="flex flex-col gap-2">
+          <CategoriaTetoList
+            month={currentMonth}
+            categorias={variavelCategorias}
+            readOnly
+          />
+          <Link
+            href={definirLimitesHref}
+            className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
+          >
+            Definir limites →
+          </Link>
+          {acompanhamento && (
+            <GastoSemanalAuto semanas={acompanhamento.semanas} />
+          )}
+        </div>
       )}
+
+      {/* 🎯 Metas (UI-SPEC §4) — só acompanhamento, NÃO subtraído do posso gastar. */}
+      {isCasa && <MetasBloco metas={goals} verMetasHref={verMetasHref} />}
 
       <DashboardCards
         dinheiroMesCents={dinheiroMesCents}
@@ -142,9 +160,10 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
 
       {isCasa && <RendaFamiliarPorOrigem linhas={rendaFamiliar} />}
 
+      {/* Único gráfico (UI-SPEC §5): barras por categoria. O gráfico "Gastos por
+          semana" duplicado foi REMOVIDO (import + render) — a quebra semanal do
+          bloco Variável (GastoSemanalAuto) já cobre o semanal (ROADMAP-P12-C4). */}
       <CategorySpendingBars categorySpending={categorySpending} />
-
-      <WeeklyBarChart data={weeklySpending} />
     </div>
   )
 }
