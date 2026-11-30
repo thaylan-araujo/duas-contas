@@ -3,6 +3,13 @@
 // As decisões puras (quais fixas faltam gerar, montagem do valor da linha) são
 // extraídas como funções SEM Prisma para serem testadas (geracao-mensal.test.ts).
 // Dinheiro = Int centavos. Casa = empresaId null.
+import {
+  addMonths,
+  differenceInCalendarMonths,
+  format,
+  parse,
+} from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import { prisma } from '@/lib/prisma'
 
 /** Nome da categoria Casa onde as fixas geradas entram. */
@@ -55,6 +62,50 @@ export function dataVencimentoNoMes(month: string, dueDay: number): Date {
   const ultimoDia = new Date(year, monthNum, 0).getDate()
   const dia = Math.min(dueDay, ultimoDia)
   return new Date(year, monthNum - 1, dia)
+}
+
+// ---------------------------------------------------------------------------
+// Fase 13 — Parcelamento: helpers PUROS de mês/parcela (sem Prisma).
+// Usam date-fns parse('yyyy-MM') + differenceInCalendarMonths (igual a
+// computeGoalMonthly) para lidar com virada de ano SEM aritmética manual.
+// ---------------------------------------------------------------------------
+
+/**
+ * Diferença INTEIRA de meses entre dois 'YYYY-MM' (alvo − início).
+ * Ex.: mesesEntre('2026-12','2027-01') === 1 (nunca −11). Pode ser negativo
+ * se o alvo é anterior ao início. Usa differenceInCalendarMonths — jamais
+ * aritmética manual de mês (evita bug de virada de ano).
+ */
+export function mesesEntre(inicioYYYYMM: string, alvoYYYYMM: string): number {
+  const inicio = parse(inicioYYYYMM, 'yyyy-MM', new Date())
+  const alvo = parse(alvoYYYYMM, 'yyyy-MM', new Date())
+  return differenceInCalendarMonths(alvo, inicio)
+}
+
+/**
+ * Número da parcela no mês alvo: parcela 1 no mês de início.
+ * parcelaNumero(inicio, alvo) === mesesEntre(inicio, alvo) + 1.
+ * < 1 (antes do início) ou > totalParcelas (depois da última) = fora da faixa.
+ */
+export function parcelaNumero(inicioYYYYMM: string, alvoYYYYMM: string): number {
+  return mesesEntre(inicioYYYYMM, alvoYYYYMM) + 1
+}
+
+/**
+ * 'YYYY-MM' da última parcela = início + (total − 1) meses.
+ * Ex.: mesFinal('2026-11', 6) === '2027-04'. Usa addMonths (virada de ano OK).
+ */
+export function mesFinal(inicioYYYYMM: string, total: number): string {
+  const inicio = parse(inicioYYYYMM, 'yyyy-MM', new Date())
+  return format(addMonths(inicio, total - 1), 'yyyy-MM')
+}
+
+/**
+ * Formata 'YYYY-MM' como "abr/2027" em pt-BR. NUNCA toLocaleDateString.
+ */
+export function formatarMesAno(mesYYYYMM: string): string {
+  const date = parse(mesYYYYMM, 'yyyy-MM', new Date())
+  return format(date, 'MMM/yyyy', { locale: ptBR })
 }
 
 // ---------------------------------------------------------------------------
