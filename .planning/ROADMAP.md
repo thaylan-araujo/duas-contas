@@ -415,7 +415,12 @@ Plans:
   5. Contas fixas "para sempre" (FIXA) seguem funcionando como hoje; campo opcional "Onde" (local) disponível
   6. Lado Empresa e o cálculo "posso gastar" não mudam de mecânica (a parcela é só mais uma conta a pagar da Casa)
 
-**Plans**: TBD (a planejar — 1 fatia por vez)
+**Plans**: 3 plans
+
+Plans:
+- [ ] 13-01-PLAN.md — Migração aditiva (FixedAccount) + motor de geração PARCELADA (STOP após N, rótulo N/total, idempotente; FIXA inalterada) — C2, C3
+- [ ] 13-02-PLAN.md — Cadastro: toggle "É parcelado?" + nº/mês da 1ª/local no FixedAccountSheet + schema refine — C1, C5
+- [ ] 13-03-PLAN.md — Progresso no bloco 📄 Contas: "N/total" + "faltam X de N · termina em mmm/aaaa" + local; marcar pago reusado — C4, C6
 
 ---
 
@@ -436,7 +441,7 @@ Plans:
 | 10. Pago e A Pagar (status de pagamento) | 3/3 | **Construído — aguardando teste real do usuário** | - |
 | 11. Reorganização da Casa (IA) | 0/3 | **Planejado (3 fatias — nav+/metas, abas em Lançamentos, Visão Geral só-leitura)** | - |
 | 12. Casa em 3 blocos (Contas/Variável/Metas) | 3/3 | **Construído — aguardando teste real** | - |
-| 13. Parcelamentos (conta fixa com fim) | 0/? | **Em planejamento (desenho aprovado 30/11)** | - |
+| 13. Parcelamentos (conta fixa com fim) | 0/3 | **Planejado (3 fatias — migração+motor, cadastro, progresso)** | - |
 
 ---
 
