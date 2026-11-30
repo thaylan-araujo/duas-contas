@@ -108,6 +108,39 @@ export function formatarMesAno(mesYYYYMM: string): string {
   return format(date, 'MMM/yyyy', { locale: ptBR })
 }
 
+/**
+ * Decisão PURA (sem Prisma) de GERAR ou NÃO a linha de uma conta fixa num mês,
+ * e com qual `description`. É o coração da regra inviolável do parcelamento:
+ *  - FIXA (qualquer coisa ≠ 'PARCELADA'): gera todo mês, description = name
+ *    (byte-idêntico ao comportamento de hoje).
+ *  - PARCELADA: calcula n = parcelaNumero(parcelaInicioMonth, month). STOP se
+ *    totalParcelas/parcelaInicioMonth ausentes ou n fora de [1..totalParcelas] —
+ *    NUNCA gera parcela fora da faixa. Dentro da faixa: description = "name N/total".
+ */
+export function decidirLinhaDoMes(
+  conta: {
+    name: string
+    recorrencia: string
+    totalParcelas: number | null
+    parcelaInicioMonth: string | null
+  },
+  month: string
+): { gera: true; description: string } | { gera: false } {
+  if (conta.recorrencia !== 'PARCELADA') {
+    // FIXA — caminho atual, inalterado.
+    return { gera: true, description: conta.name }
+  }
+  // PARCELADA — STOP CONDITION.
+  if (conta.totalParcelas == null || conta.parcelaInicioMonth == null) {
+    return { gera: false }
+  }
+  const n = parcelaNumero(conta.parcelaInicioMonth, month)
+  if (n < 1 || n > conta.totalParcelas) {
+    return { gera: false }
+  }
+  return { gera: true, description: `${conta.name} ${n}/${conta.totalParcelas}` }
+}
+
 // ---------------------------------------------------------------------------
 // Acesso Prisma
 // ---------------------------------------------------------------------------
@@ -232,6 +265,12 @@ export async function gerarContasDoMesService(
   // um único $transaction porque a captura de P2002 por linha exige isolamento:
   // uma colisão numa fixa não deve abortar as demais.
   for (const conta of faltantes) {
+    // STOP CONDITION do parcelamento (e rótulo "N/total"). Decidido ANTES de
+    // qualquer trabalho no banco: uma PARCELADA fora da faixa [1..total] é
+    // pulada e NÃO vira linha. FIXA segue inalterada (description = name).
+    const decisao = decidirLinhaDoMes(conta, month)
+    if (!decisao.gera) continue
+
     const estimativaCents = conta.isVariableAmount
       ? await getEstimativaMesAnterior(userId, conta.id, month)
       : 0
@@ -247,7 +286,7 @@ export async function gerarContasDoMesService(
         data: {
           type: 'SAIDA',
           status: 'EM_ABERTO',
-          description: conta.name,
+          description: decisao.description,
           amountCents,
           estimatedCents,
           date: vencimento,
