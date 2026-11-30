@@ -4,15 +4,15 @@ import { loadDashboardData, loadRendaFamiliar } from './_lib/loader'
 import { DashboardCards } from './_components/DashboardCards'
 import { HeroPossoGastar } from './_components/HeroPossoGastar'
 import { ContasFixasBloco } from './_components/ContasFixasBloco'
-import { CategorySpendingBars } from './_components/CategorySpendingBars'
 import { MetasBloco } from './_components/MetasBloco'
 import { RendaFamiliarPorOrigem } from './_components/RendaFamiliarPorOrigem'
 import type { LinhaRendaPorOrigem } from './_lib/renda-familiar'
-// 🛒 Variável — lista de categorias VARIAVEL (CategoriaTetoList readOnly) +
-// quebra semanal com teto (GastoSemanalAuto), REUSADOS INALTERADOS.
+// 🛒 Variável — GRÁFICO de barras por categoria VARIAVEL (VariavelCategoryChart)
+// + GRÁFICO semanal (WeeklyBarChart, 4 semanas). Fase 12-04: os dois blocos de
+// texto (CategoriaTetoList / GastoSemanalAuto) viraram gráficos aqui.
 import { loadAcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader'
-import { CategoriaTetoList } from '@/app/(authed)/planejamento/_components/CategoriaTetoList'
-import { GastoSemanalAuto } from '@/app/(authed)/planejamento/_components/GastoSemanalAuto'
+import { VariavelCategoryChart } from './_components/VariavelCategoryChart'
+import { WeeklyBarChart } from './_components/WeeklyBarChart'
 import type { AcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader'
 // 🎯 Metas — goals carregadas pelo mesmo loader de /metas.
 import { loadContasFixasData } from '@/app/(authed)/contas-fixas/_lib/loader'
@@ -59,7 +59,6 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
       dinheiroMesCents,
       totalSpentCents,
       restanteCents,
-      categorySpending,
       comprometidoCents,
       possoGastarCents,
       contasFixasCents,
@@ -125,17 +124,15 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      {/* 🛒 Variável (UI-SPEC §3) — SÓ categorias VARIAVEL (gasto/limite), vindas do
-          leitor dedicado getVariavelCategorySpending (variavelCategorias do loader),
-          NÃO de acompanhamento.categorias (que continua listando todas, Fase 11).
-          Inclui a quebra semanal com teto (GastoSemanalAuto, R-1). */}
+      {/* 🛒 Variável (UI-SPEC §3) — GRÁFICO de barras por categoria VARIAVEL
+          (VariavelCategoryChart): gasto/limite com cor por ritmo (verde/âmbar/
+          vermelho), vindo do leitor dedicado getVariavelCategorySpending
+          (variavelCategorias do loader). Abaixo, o GRÁFICO semanal
+          (WeeklyBarChart, 4 semanas) — ÚNICA representação semanal da Visão Geral
+          (substitui a lista GastoSemanalAuto). Tudo só-leitura (Fase 11). */}
       {isCasa && (
         <div className="flex flex-col gap-2">
-          <CategoriaTetoList
-            month={currentMonth}
-            categorias={variavelCategorias}
-            readOnly
-          />
+          <VariavelCategoryChart categorias={variavelCategorias} />
           <Link
             href={definirLimitesHref}
             className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
@@ -143,7 +140,15 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
             Definir limites →
           </Link>
           {acompanhamento && (
-            <GastoSemanalAuto semanas={acompanhamento.semanas} />
+            <WeeklyBarChart
+              data={acompanhamento.semanas.map((semana) => ({
+                week: semana.label,
+                totalCents: semana.categorias.reduce(
+                  (sum, c) => sum + c.totalCents,
+                  0
+                ),
+              }))}
+            />
           )}
         </div>
       )}
@@ -160,10 +165,11 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
 
       {isCasa && <RendaFamiliarPorOrigem linhas={rendaFamiliar} />}
 
-      {/* Único gráfico (UI-SPEC §5): barras por categoria. O gráfico "Gastos por
-          semana" duplicado foi REMOVIDO (import + render) — a quebra semanal do
-          bloco Variável (GastoSemanalAuto) já cobre o semanal (ROADMAP-P12-C4). */}
-      <CategorySpendingBars categorySpending={categorySpending} />
+      {/* UI-SPEC §5: no máximo UM gráfico por categoria. O bloco 🛒 Variável já é
+          esse gráfico (VariavelCategoryChart), então o CategorySpendingBars do
+          rodapé (que duplicava a visão por categoria) foi REMOVIDO (12-04).
+          A única representação semanal é o WeeklyBarChart dentro do bloco
+          Variável — sem semanal duplicado. */}
     </div>
   )
 }
