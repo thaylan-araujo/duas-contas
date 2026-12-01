@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4 COMPLETE — multi-empresa (fundação + P&L + pró-labore→renda familiar + consolidado+projeção), human-verified
-last_updated: "2026-11-26T18:43:20.647Z"
+last_updated: "2026-12-01T17:15:32.218Z"
 progress:
-  total_phases: 9
-  completed_phases: 4
-  total_plans: 14
-  completed_plans: 14
-  percent: 44
+  total_phases: 15
+  completed_phases: 9
+  total_plans: 31
+  completed_plans: 31
+  percent: 60
 ---
 
 # Project State: Duas Contas
@@ -73,6 +73,8 @@ Progress: [██████████] 100% — [ Phase 1✓][ Phase 2✓ (a
 | loadDashboardData usa Promise.all | Fetches paralelos reduzem latência do dashboard 3x vs sequencial | Confirmed |
 | getOrCreateMonthlyBudget faz upsert no primeiro acesso | MonthlyBudget sempre existe quando DashboardCards renderiza (D-04 fallback chain) | Confirmed |
 | WeeklyBarChart exibe Skeleton quando todos os buckets são zero | Evita gráfico Recharts vazio em conta nova | Confirmed |
+| Fase 14-02: parcelaAtual é campo SÓ-formulário (useState), fora do Zod schema | Não vaza coluna inexistente ao Prisma (T-14-04); parcelaInicioMonth derivado no submit | Confirmed |
+| Fase 14-02: input "parcela atual (X)" → parcelaInicioMonth via inicioDaParcelaAtual (date-fns) | Elimina erro de digitar o mês da 1ª parcela; helper puro testado (virada de ano + identidade) | Confirmed |
 
 ### Architecture Notes
 
@@ -111,7 +113,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-11-26T18:43:20.634Z
+**Last session:** 2026-12-01T17:15:32.211Z
 **Stopped at:** Phase 4 COMPLETE — multi-empresa (fundação + P&L + pró-labore→renda familiar + consolidado+projeção), human-verified
 **Resume file:** .planning/phases/04d-consolidado-projecao/04d-04-SUMMARY.md
 

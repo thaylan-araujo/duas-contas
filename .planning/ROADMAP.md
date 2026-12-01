@@ -23,7 +23,7 @@
 - [ ] **Phase 11: Reorganização da Casa (IA)** — Visão Geral só-leitura; editar tudo em Lançamentos (abas: Lançamentos · Contas fixas · Tetos); Metas vira item próprio; "Planejamento" sai do menu. Sem migração (ver docs/superpowers/specs/2026-11-27-casa-reorganizacao-ia-design.md)
 - [ ] **Phase 12: Casa em 3 blocos (Contas/Variável/Metas)** — separa obrigações (sem limite) de gasto variável (com limite) de metas; `Category.tipo` CONTA/VARIAVEL; limite só no Variável; Visão Geral limpa (remove "gastos por semana" duplicado). Migração aditiva de 1 campo (ver docs/superpowers/specs/2026-11-30-casa-3-blocos-design.md)
 - [ ] **Phase 13: Parcelamentos (conta fixa com fim)** — compra parcelada (N×) vira conta a pagar mensal rotulada "N/total", entra no "posso gastar", marca pago mês a mês e para na última; progresso "faltam X · termina em". Estende FixedAccount (migração aditiva) (ver docs/superpowers/specs/2026-11-30-parcelamentos-design.md)
-- [ ] **Phase 14: Categoria na conta fixa + "parcela X de N"** — conta fixa ganha categoria própria (ex.: "Despesas mãe") e o bloco Contas passa a listar toda despesa tipo CONTA; no cadastro de parcelamento pede "parcela atual" em vez de "mês da 1ª". Migração aditiva de 1 campo (FixedAccount.categoryId)
+- [x] **Phase 14: Categoria na conta fixa + "parcela X de N"** — conta fixa ganha categoria própria (ex.: "Despesas mãe") e o bloco Contas passa a listar toda despesa tipo CONTA; no cadastro de parcelamento pede "parcela atual" em vez de "mês da 1ª". Migração aditiva de 1 campo (FixedAccount.categoryId) (completed 2026-12-01)
 
 ---
 
@@ -305,6 +305,7 @@ Plans:
   5. O pró-labore pelo WhatsApp cria o par atômico (saída da empresa + entrada na Casa) com confirmação reforçada
 
 **Fatias** (planejadas uma por vez):
+
 - **Fatia 1** — Texto → lançar simples (webhook + segurança + allowlist + idempotência + IA + regra de destino + multi-turno + criar lançamento + confirmação). *Pró-labore fora.*
 - **Fatia 2** — Pró-labore por chat (par atômico, confirmação reforçada)
 - **Fatia 3** — Relatórios por chat
@@ -312,9 +313,11 @@ Plans:
 - **Fatia 5** — Áudio (transcrição) — spike antes
 
 **Plans**: Fatia 1 — 3 plans (em waves 1→2→3)
+
 - [x] 09-01-PLAN.md — Fundação: migração aditiva (3 tabelas) + SDK Anthropic + exclusão de /api/whatsapp no middleware + funções puras parse/resolve/schema (Wave 0 RED) — completo 2026-11-27
 - [x] 09-02-PLAN.md — Caminho feliz ponta-a-ponta: webhook (segredo+allowlist+dedupe) → Claude Haiku → resolve → createTransactionService (reuso) → confirmação (C-1, C-3) — completo 2026-11-27
 - [ ] 09-03-PLAN.md — Multi-turno (pergunta quando incerto + completa na próxima msg, C-2) + setup externo (env/instância Evolution/allowlist) + verificação ponta-a-ponta real
+
 **UI hint**: no (canal é o WhatsApp; sem telas novas — só setup/env)
 
 ### Phase 10: Pago e A Pagar (status de pagamento)
@@ -419,6 +422,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
+
 - [ ] 13-01-PLAN.md — Migração aditiva (FixedAccount) + motor de geração PARCELADA (STOP após N, rótulo N/total, idempotente; FIXA inalterada) — C2, C3
 - [ ] 13-02-PLAN.md — Cadastro: toggle "É parcelado?" + nº/mês da 1ª/local no FixedAccountSheet + schema refine — C1, C5
 - [ ] 13-03-PLAN.md — Progresso no bloco 📄 Contas: "N/total" + "faltam X de N · termina em mmm/aaaa" + local; marcar pago reusado — C4, C6
@@ -437,10 +441,11 @@ Plans:
   5. As despesas da mãe ficam com categoria "Despesas mãe" e aparecem no bloco Contas
   6. FIXA, empresa e o cálculo "posso gastar" seguem intactos; nada de contagem dupla
 
-**Plans**: 2 plans
+**Plans**: 2/2 plans complete
 Plans:
-- [ ] 14-01-PLAN.md — Migração FixedAccount.categoryId + geração com fallback + leitor do bloco Contas por tipo=CONTA (C1, C2, C6)
-- [ ] 14-02-PLAN.md — Form: seletor de categoria + "parcela atual (X de N)" com inicioDaParcelaAtual (C3, C4)
+
+- [x] 14-01-PLAN.md — Migração FixedAccount.categoryId + geração com fallback + leitor do bloco Contas por tipo=CONTA (C1, C2, C6)
+- [x] 14-02-PLAN.md — Form: seletor de categoria + "parcela atual (X de N)" com inicioDaParcelaAtual (C3, C4)
 
 ---
 
