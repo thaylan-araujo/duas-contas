@@ -1,16 +1,19 @@
 ---
 gsd_state_version: 1.0
 milestone: v2.0
-milestone_name: Cara nova + usabilidade
+milestone_name: — Cara nova + usabilidade
+current_phase: 15
 status: roadmapped
-last_updated: "2026-12-01T21:10:00.000Z"
+stopped_at: 15-01 código pronto; aguardando checkpoint humano (verificação visual) na Task 4
+last_updated: "2026-12-01T21:15:27.343Z"
 last_activity: 2026-12-01
+last_activity_desc: Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
 progress:
-  total_phases: 12
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 27
+  completed_phases: 9
+  total_plans: 33
+  completed_plans: 32
+  percent: 33
 ---
 
 # Project State: Duas Contas
@@ -46,6 +49,7 @@ Last activity: 2026-12-01 — Roadmap do milestone v2.0 criado (Fases 15–26, 1
 
 | Phase 02-core-crud P04 | 35 min | 2 tasks | 10 files |
 | Phase 02-core-crud P03 | 32 min | 2 tasks | 8 files |
+| Phase 15 P01 | 3min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -105,9 +109,9 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-01T17:15:32.211Z
-**Stopped at:** Phase 4 COMPLETE — multi-empresa (fundação + P&L + pró-labore→renda familiar + consolidado+projeção), human-verified
-**Resume file:** .planning/phases/04d-consolidado-projecao/04d-04-SUMMARY.md
+**Last session:** 2026-12-01T21:15:27.242Z
+**Stopped at:** 15-01 código pronto; aguardando checkpoint humano (verificação visual) na Task 4
+**Resume file:** None
 
 **To resume this project:**
 

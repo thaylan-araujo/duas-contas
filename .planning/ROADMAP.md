@@ -492,11 +492,11 @@ Plans:
   3. Cartões não têm mais sombra — a separação vem do contraste entre fundo e cartão; bordas só em campos, botões de contorno e divisórias
   4. Botões e campos continuam com no mínimo 44px de altura no celular e o formato pt-BR (R$ 1.234,56, dd/mm/aaaa) permanece intacto
 
-**Plans**: 2 plans (fatias verticais; sem schema/lógica — só forma/layout)
+**Plans**: 1/2 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 15-01-PLAN.md — Fatia 1: tokens de forma no `@theme` (globals.css) + shell flutuante (menu lateral cartão sem `border-r`, barra superior em cartão sem `border-b`, conteúdo em largura máxima) + alinhar BottomNav (VIS-01, VIS-02)
+- [x] 15-01-PLAN.md — Fatia 1: tokens de forma no `@theme` (globals.css) + shell flutuante (menu lateral cartão sem `border-r`, barra superior em cartão sem `border-b`, conteúdo em largura máxima) + alinhar BottomNav (VIS-01, VIS-02)
 
 **Wave 2** *(blocked on Wave 1 — usa o utilitário `rounded-card` definido na Fatia 1)*
 
@@ -709,7 +709,7 @@ Plans:
 | 12. Casa em 3 blocos (Contas/Variável/Metas) | 3/3 | **Construído — aguardando teste real** | - |
 | 13. Parcelamentos (conta fixa com fim) | 0/3 | **Planejado (3 fatias — migração+motor, cadastro, progresso)** | - |
 | 14. Categoria na conta fixa + "parcela X de N" | 2/2 | Complete | 2026-12-01 |
-| 15. Tokens de forma + layout flutuante | 0/2 | **Planejado (2 fatias — tokens+shell, troca mecânica dos cartões)** | - |
+| 15. Tokens de forma + layout flutuante | 1/2 | In Progress|  |
 | 16. Componentes + microinterações | 0/? | Not started | - |
 | 17. Filtros, busca e rodapé Saldo×Previsto | 0/? | Not started | - |
 | 18. Lançamento rápido | 0/? | Not started | - |
