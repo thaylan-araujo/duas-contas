@@ -28,7 +28,10 @@ export async function getTransactions(
       date: { gte: start, lte: end },
       ...(empresaId !== undefined ? { empresaId } : {}),
     },
-    include: { category: true },
+    include: {
+      category: true,
+      fixedAccount: { select: { isVariableAmount: true } },
+    },
     orderBy: { date: 'desc' },
   })
 }

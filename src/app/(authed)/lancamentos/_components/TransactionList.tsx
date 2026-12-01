@@ -21,6 +21,10 @@ interface TransactionWithCategory {
   notes?: string | null
   pairId: string | null
   category: Category
+  status: 'PAGO' | 'EM_ABERTO'
+  dueDate: Date | null
+  estimatedCents: number | null
+  fixedAccount: { isVariableAmount: boolean } | null
 }
 
 interface TransactionListProps {
