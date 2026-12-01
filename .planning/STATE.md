@@ -134,6 +134,16 @@ None.
 
 *State initialized: 28/10/2026*
 
+## Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261201-mj6 | Marcar pago na lista de Lançamentos (selo em aberto + botão marcar pago) | 2026-12-01 | ed97916 | [261201-mj6-marcar-pago-na-lista-de-lan-amentos-selo](./quick/261201-mj6-marcar-pago-na-lista-de-lan-amentos-selo/) |
+
+*Last activity: 2026-12-01 - Completed quick task 261201-mj6: Marcar pago na lista de Lançamentos*
+
+---
+
 ## Decisions
 
 - [Phase ?]: PRO_LABORE_SENTINEL string in Tipo Select — avoids polluting Prisma TransactionType enum; pró-labore is a UI composite operation not a DB type
