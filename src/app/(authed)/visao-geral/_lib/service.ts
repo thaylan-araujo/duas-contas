@@ -360,18 +360,21 @@ export interface ContaFixaLancamentoMes {
 }
 
 /**
- * Lê TODOS os lançamentos Casa-SAIDA (empresaId null) do mês cuja CATEGORIA é
- * "Contas fixas" — centrado em transação (UAT Fase 10): inclui tanto as fixas
- * geradas (fixedAccountId != null) quanto as digitadas à mão (fixedAccountId
+ * Lê TODOS os lançamentos Casa-SAIDA (empresaId null) do mês cuja CATEGORIA é do
+ * tipo CONTA (Fase 14) — centrado em transação (UAT Fase 10): inclui tanto as
+ * fixas geradas (fixedAccountId != null) quanto as digitadas à mão (fixedAccountId
  * null). Traz status/valor/vencimento + descrição (rótulo da linha) e o
- * isVariableAmount da fixa vinculada quando houver (avulso → false). Alimenta o
- * bloco "Contas fixas" e a matemática dos chips do hero (WARNING 4). Escopado por
- * userId (IDOR). Reusa a janela de mês. NOTA: não filtra por status — traz PAGO e
- * EM_ABERTO (o bloco mostra os dois; os chips filtram por status na função pura).
+ * isVariableAmount da fixa vinculada quando houver (avulso → false). Alimenta SÓ a
+ * LISTA do bloco Contas (montarLinhasContasFixas); NÃO entra na matemática do hero
+ * — o total "posso gastar" vem de computeComprometido + partition3Blocos, que leem
+ * de getContaCategorySpending/getEmAbertoCasa, não deste leitor (14-PATTERNS Risk
+ * Verdict). Escopado por userId (IDOR). Reusa a janela de mês. NOTA: não filtra por
+ * status — traz PAGO e EM_ABERTO (o bloco mostra os dois).
  *
- * O match de categoria é pelo nome exato "Contas fixas" (categoria padrão da Casa
- * — CONTAS_FIXAS_CATEGORIA), escopado a empresaId null para não colidir com
- * categorias homônimas de empresa.
+ * Fase 14: o match passou do nome exato "Contas fixas" para o TIPO da categoria
+ * (CONTA), escopado a empresaId null (Casa) para não colidir com categorias de
+ * empresa. Assim, fixas com categoria própria (ex.: "Despesas mãe", tipo CONTA)
+ * aparecem na lista do bloco — antes sumiam porque o filtro era só pelo nome.
  */
 export async function getContasFixasLancamentosMes(
   userId: string,
@@ -387,7 +390,7 @@ export async function getContasFixasLancamentosMes(
       userId,
       empresaId: null, // Casa
       type: 'SAIDA',
-      category: { is: { name: 'Contas fixas', empresaId: null } },
+      category: { is: { tipo: 'CONTA', empresaId: null } }, // Fase 14: por tipo, não por nome
       date: { gte: start, lte: end },
     },
     select: {

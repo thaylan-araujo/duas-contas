@@ -100,6 +100,7 @@ model Category {
   userId          String
   transactions    Transaction[]
   categoryBudgets CategoryBudget[]
+  fixedAccounts   FixedAccount[] // Fase 14 — contas fixas desta categoria (Casa)
   isDefault       Boolean          @default(false)
   createdAt       DateTime         @default(now())
 
@@ -206,6 +207,10 @@ model FixedAccount {
   totalParcelas     Int?
   parcelaInicioMonth String? // 'YYYY-MM' da 1ª parcela (null para FIXA)
   local             String?
+  // Fase 14 — categoria da conta fixa (Casa). A geração mensal usa esta categoria
+  // (fallback "Contas fixas" quando null). SetNull: apagar a categoria não apaga a fixa.
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId  String?
   // Lançamentos gerados a partir desta fixa (SetNull ao apagar — preserva histórico).
   transactions Transaction[]
   createdAt   DateTime @default(now())

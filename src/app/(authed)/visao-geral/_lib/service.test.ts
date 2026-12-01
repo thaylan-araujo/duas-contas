@@ -33,6 +33,7 @@ import {
   getEmAbertoCasa,
   getVariavelCategorySpending,
   getContaCategorySpending,
+  getContasFixasLancamentosMes,
 } from './service'
 
 const USER = 'user-1'
@@ -179,5 +180,42 @@ describe('getContaCategorySpending (Fase 12 — Σ PAGO tipo=CONTA)', () => {
       _sum: { amountCents: 150_000 },
     })
     expect(await getContaCategorySpending(USER, MONTH)).toBe(150_000)
+  })
+})
+
+describe('getContasFixasLancamentosMes (Fase 14 — lista do bloco por tipo=CONTA)', () => {
+  it('filtra pela CATEGORIA tipo=CONTA (Casa), NÃO pelo nome "Contas fixas"', async () => {
+    await getContasFixasLancamentosMes(USER, MONTH)
+    const where = prismaMock.transaction.findMany.mock.calls[0][0].where
+    // Fase 14: o match passou de name → tipo. Assim fixas com categoria própria
+    // (ex.: "Despesas mãe", tipo CONTA) aparecem na lista; antes sumiam.
+    expect(where.category).toEqual({ is: { tipo: 'CONTA', empresaId: null } })
+    expect(JSON.stringify(where.category)).not.toContain('Contas fixas')
+  })
+
+  it('lê só linhas SAIDA da Casa (empresaId null) do mês, sem filtrar status', async () => {
+    await getContasFixasLancamentosMes(USER, MONTH)
+    const where = prismaMock.transaction.findMany.mock.calls[0][0].where
+    expect(where).toEqual(
+      expect.objectContaining({ userId: USER, empresaId: null, type: 'SAIDA' })
+    )
+    // o bloco mostra PAGO e EM_ABERTO → o leitor NÃO filtra status
+    expect(where).not.toHaveProperty('status')
+  })
+
+  // Integridade do total "posso gastar" (14-PATTERNS Risk Verdict / ROADMAP-P14-C6):
+  // este leitor alimenta SÓ a lista do bloco (montarLinhasContasFixas). A matemática
+  // do hero vem de getContaCategorySpending (tipo=CONTA) + getEmAbertoCasa via
+  // partition3Blocos — fontes DIFERENTES. Trocar o filtro name→tipo aqui muda QUAIS
+  // linhas renderizam, nunca a soma. Prova: os leitores da partição têm o próprio
+  // where, independente do where deste leitor (assertado nos describes acima).
+  it('a partição do hero (getContaCategorySpending) é independente deste leitor', async () => {
+    await getContasFixasLancamentosMes(USER, MONTH) // alimenta a LISTA
+    await getContaCategorySpending(USER, MONTH) // alimenta o TOTAL (chips)
+    const whereLista = prismaMock.transaction.findMany.mock.calls[0][0].where
+    const whereTotal = prismaMock.transaction.aggregate.mock.calls[0][0].where
+    // o total filtra status=PAGO; a lista não → são consultas distintas
+    expect(whereTotal.status).toBe('PAGO')
+    expect(whereLista).not.toHaveProperty('status')
   })
 })

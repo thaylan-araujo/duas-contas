@@ -292,7 +292,9 @@ export async function gerarContasDoMesService(
           date: vencimento,
           dueDate: vencimento,
           empresaId: null, // Casa
-          categoryId: categoria.id,
+          // Fase 14: usa a categoria própria da fixa quando houver; senão cai no
+          // fallback "Contas fixas". O ?? garante que a Transaction nunca nasce sem categoria.
+          categoryId: conta.categoryId ?? categoria.id,
           fixedAccountId: conta.id,
           userId,
         },
