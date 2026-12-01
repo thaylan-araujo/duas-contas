@@ -52,4 +52,13 @@
   /* Fonts wired from next/font CSS variables */
   --font-sans: var(--font-manrope);
   --font-mono: var(--font-ibm-plex-mono);
+
+  /* Tokens de forma (raios) do milestone v2.0 — só FORMA, nenhuma cor nova.
+     O namespace --radius-* do Tailwind v4 gera rounded-card/sidebar/item/
+     control/badge. Pílulas continuam com rounded-full (já existe). */
+  --radius-card: 24px;     /* cartões → rounded-card */
+  --radius-sidebar: 28px;  /* menu lateral flutuante → rounded-sidebar */
+  --radius-item: 14px;     /* item de menu / botão-ícone → rounded-item */
+  --radius-control: 12px;  /* botões e campos → rounded-control */
+  --radius-badge: 8px;     /* selos pequenos → rounded-badge */
 }
