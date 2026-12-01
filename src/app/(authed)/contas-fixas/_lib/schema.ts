@@ -22,9 +22,12 @@ const fixedAccountBase = z.object({
   // casar com o Resolver do react-hook-form.
   recorrencia: z.enum(['FIXA', 'PARCELADA']).default('FIXA'),
   totalParcelas: z.number().int().positive().optional(),
+  // O formulário manda "" quando a conta é FIXA (campo do mês escondido/zerado).
+  // `.optional()` só perdoa `undefined`, então aceitamos "" explicitamente
+  // (literal) — senão a conta FIXA não salva. O refine abaixo ainda exige um
+  // mês válido quando a conta é PARCELADA (length > 0).
   parcelaInicioMonth: z
-    .string()
-    .regex(/^\d{4}-\d{2}$/)
+    .union([z.literal(''), z.string().regex(/^\d{4}-\d{2}$/)])
     .optional(),
   local: z.string().optional(),
 })

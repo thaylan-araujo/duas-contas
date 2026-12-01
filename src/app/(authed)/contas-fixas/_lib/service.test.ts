@@ -130,6 +130,18 @@ describe('fixedAccountSchema', () => {
     expect(fixedAccountSchema.safeParse(valid).success).toBe(true)
   })
 
+  it('FIXA salva mesmo com os campos de parcela vazios do formulário (regressão)', () => {
+    // O form envia parcelaInicioMonth: "" e local: "" numa conta FIXA (campos
+    // escondidos). Antes, "" caía no regex e bloqueava o salvar silenciosamente.
+    const r = fixedAccountSchema.safeParse({
+      ...valid,
+      recorrencia: 'FIXA',
+      parcelaInicioMonth: '',
+      local: '',
+    })
+    expect(r.success).toBe(true)
+  })
+
   it('rejeita dueDay 0 com a mensagem exata', () => {
     const r = fixedAccountSchema.safeParse({ ...valid, dueDay: 0 })
     expect(r.success).toBe(false)
