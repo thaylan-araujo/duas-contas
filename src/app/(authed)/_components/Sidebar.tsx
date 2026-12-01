@@ -65,12 +65,12 @@ export function Sidebar() {
   function getItemClasses(href: string): string {
     const isActive = pathname.startsWith(href)
     if (!isActive) {
-      return 'flex items-center gap-3 min-h-[44px] px-4 rounded-lg text-text-primary hover:bg-bg transition-colors'
+      return 'flex items-center gap-3 min-h-[44px] px-4 rounded-item text-text-primary hover:bg-bg transition-colors'
     }
     if (isEmpresaRoute(href)) {
-      return 'flex items-center gap-3 min-h-[44px] px-4 rounded-lg bg-empresa-light text-empresa transition-colors'
+      return 'flex items-center gap-3 min-h-[44px] px-4 rounded-item bg-empresa-light text-empresa transition-colors'
     }
-    return 'flex items-center gap-3 min-h-[44px] px-4 rounded-lg bg-casa-light text-casa transition-colors'
+    return 'flex items-center gap-3 min-h-[44px] px-4 rounded-item bg-casa-light text-casa transition-colors'
   }
 
   const ungroupedItems = navItems.filter((i) => i.group === 'ungrouped' && showInContext(i))
@@ -95,7 +95,7 @@ export function Sidebar() {
 
   return (
     <nav
-      className="hidden lg:flex flex-col w-60 bg-card border-r border-border h-screen sticky top-0 overflow-y-auto shrink-0"
+      className="hidden lg:flex flex-col w-60 bg-card rounded-sidebar m-3 h-[calc(100vh-1.5rem)] sticky top-3 overflow-y-auto shrink-0"
       aria-label="Navegação principal"
     >
       {/* App name */}

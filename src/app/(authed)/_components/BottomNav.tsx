@@ -128,7 +128,7 @@ export function BottomNav() {
                   key={item.href}
                   href={hrefWith(item.href)}
                   onClick={() => setSheetOpen(false)}
-                  className={`flex items-center gap-3 min-h-[44px] px-4 rounded-lg transition-colors ${
+                  className={`flex items-center gap-3 min-h-[44px] px-4 rounded-item transition-colors ${
                     isActive
                       ? item.isEmpresa || isEmpresaRoute(item.href)
                         ? 'bg-empresa-light text-empresa'
