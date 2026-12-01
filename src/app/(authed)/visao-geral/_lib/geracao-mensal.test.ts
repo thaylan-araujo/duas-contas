@@ -10,6 +10,7 @@ import {
   parcelaNumero,
   mesFinal,
   formatarMesAno,
+  inicioDaParcelaAtual,
   decidirLinhaDoMes,
 } from './geracao-mensal'
 
@@ -153,6 +154,33 @@ describe('formatarMesAno (pt-BR "abr/2027", nunca toLocaleDateString)', () => {
 
   it("'2026-11' → 'nov/2026'", () => {
     expect(formatarMesAno('2026-11')).toBe('nov/2026')
+  })
+})
+
+describe('inicioDaParcelaAtual — inverso de parcelaNumero', () => {
+  it('parcela atual 1 → o início é o próprio mês atual', () => {
+    expect(inicioDaParcelaAtual('2026-12', 1)).toBe('2026-12')
+  })
+
+  it('parcela atual 3 → início = mês atual − 2 (mesmo ano)', () => {
+    expect(inicioDaParcelaAtual('2026-12', 3)).toBe('2026-10')
+  })
+
+  it('virada de ano: parcela atual 3 em 2026-01 → 2025-11', () => {
+    expect(inicioDaParcelaAtual('2026-01', 3)).toBe('2025-11')
+  })
+
+  it('identidade: parcelaNumero(inicioDaParcelaAtual(m, x), m) === x', () => {
+    const casos: Array<[string, number]> = [
+      ['2026-12', 1],
+      ['2026-12', 3],
+      ['2026-01', 3],
+      ['2027-06', 12],
+      ['2026-03', 6],
+    ]
+    for (const [m, x] of casos) {
+      expect(parcelaNumero(inicioDaParcelaAtual(m, x), m)).toBe(x)
+    }
   })
 })
 

@@ -101,6 +101,20 @@ export function mesFinal(inicioYYYYMM: string, total: number): string {
 }
 
 /**
+ * Inverso de `parcelaNumero`: dado o mês atual ('YYYY-MM') e em qual parcela o
+ * usuário está (X), devolve o 'YYYY-MM' da 1ª parcela = mês atual − (X − 1).
+ * Identidade garantida: parcelaNumero(inicioDaParcelaAtual(m, x), m) === x.
+ * Usa addMonths (virada de ano OK) — jamais aritmética manual de mês.
+ */
+export function inicioDaParcelaAtual(
+  mesAtualYYYYMM: string,
+  parcelaAtual: number
+): string {
+  const mesAtual = parse(mesAtualYYYYMM, 'yyyy-MM', new Date())
+  return format(addMonths(mesAtual, -(parcelaAtual - 1)), 'yyyy-MM')
+}
+
+/**
  * Formata 'YYYY-MM' como "abr/2027" em pt-BR. NUNCA toLocaleDateString.
  */
 export function formatarMesAno(mesYYYYMM: string): string {
