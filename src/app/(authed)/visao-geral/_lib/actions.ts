@@ -85,6 +85,7 @@ export async function marcarPagoAction(
     await markTransacaoPagaService(id, userId, valorCents)
     revalidatePath('/visao-geral')
     revalidatePath('/planejamento')
+    revalidatePath('/lancamentos')
     return { success: true }
   } catch (err) {
     if (
