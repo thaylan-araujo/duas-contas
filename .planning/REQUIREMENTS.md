@@ -252,13 +252,30 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 | IMP-04 | Fase 7 | Pendente |
 | IMP-05 | Fase 7 | Pendente |
 | IMP-06 | Fase 7 | Pendente |
+| VIS-01 | Fase 15 | Pendente |
+| VIS-02 | Fase 15 | Pendente |
+| VIS-03 | Fase 16 | Pendente |
+| VIS-04 | Fase 16 | Pendente |
+| USO-01 | Fase 17 | Pendente |
+| USO-02 | Fase 17 | Pendente |
+| USO-03 | Fase 18 | Pendente |
+| USO-04 | Fase 19 | Pendente |
+| USO-05 | Fase 19 | Pendente |
+| NEG-01 | Fase 20 | Pendente |
+| NEG-02 | Fase 21 | Pendente |
+| NEG-03 | Fase 21 | Pendente |
+| GER-01 | Fase 22 | Pendente |
+| GER-02 | Fase 23 | Pendente |
+| GER-03 | Fase 24 | Pendente |
+| GER-04 | Fase 25 | Pendente |
+| GER-05 | Fase 26 | Pendente |
 
 **Coverage:**
 
-- v1 requirements: 48 total
-- Mapeados para fases: 48
+- v1 requirements: 48 total → mapeados para fases 1–8: 48 ✓
+- v2.0 requirements: 17 total (VIS 4 · USO 5 · NEG 3 · GER 5) → mapeados para fases 15–26: 17 ✓
 - Não mapeados: 0 ✓
 
 ---
 *Requirements defined: 28/10/2026*
-*Last updated: 28/10/2026 — traceability confirmada contra ROADMAP.md (48/48 requisitos mapeados)*
+*Last updated: 01/12/2026 — milestone v2.0 adicionado à traceability: VIS→Fases 15–16, USO→17–19, NEG→20–21, GER→22–26 (17/17 mapeados, trilhas A→B→C→D)*

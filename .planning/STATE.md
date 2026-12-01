@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Cara nova + usabilidade
-status: planning
-last_updated: "2026-12-01T20:41:08.571Z"
+status: roadmapped
+last_updated: "2026-12-01T21:10:00.000Z"
 last_activity: 2026-12-01
 progress:
-  total_phases: 0
+  total_phases: 12
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -24,16 +24,16 @@ progress:
 
 **Core Value:** A Casa e a Empresa nunca se misturam — dinheiro só passa de uma para outra como pró-labore, registrado como transferência explícita.
 
-**Current Focus:** Phase 4 — Empresas (multi) e Renda Familiar
+**Current Focus:** Milestone v2.0 — Cara nova + usabilidade (roadmap criado: Fases 15–26, trilhas A→B→C→D). Próximo: Phase 15 — Tokens de forma + layout flutuante.
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 15 — Tokens de forma + layout flutuante (not started)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-01 — Milestone v2.0 started
+Status: Roadmap do v2.0 criado (12 fases: 15–26) — aguardando planejamento da Fase 15
+Last activity: 2026-12-01 — Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
 
 ## Performance Metrics
 

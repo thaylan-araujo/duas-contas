@@ -27,6 +27,36 @@
 
 ---
 
+## Milestone v2.0 — Cara nova + usabilidade
+
+> Fases 15+ do milestone v2.0 (Organizze como referência, não cópia). Ordem obrigatória por trilha: **A Visual (VIS) → B Usabilidade Casa (USO) → C Empresa (NEG) → D Transversais (GER)**. Cores e fontes NÃO mudam; diferenciais (Casa/Empresa, pró-labore atômico, DAS, consolidado, Contas/Variável/Metas, "posso gastar") permanecem intactos. Base: `docs/research/2026-12-01-organizze-mapeamento/ANALISE-LACUNAS-E-REPLANEJAMENTO.md` + `GUIA-VISUAL-UI.md`.
+
+### Trilha A — Linguagem visual (forma, não cor)
+
+- [ ] **Phase 15: Tokens de forma + layout flutuante** — cantos novos (cartão 24 / menu 28 / item 14 / botões-campos 12 / pílula), espaçamento generoso, menu lateral em cartão flutuante, barra superior em cartão, cartões sem sombra. Zero risco de dados — entrega a "cara nova" cedo.
+- [ ] **Phase 16: Componentes + microinterações** — lista em cartão único com rodapé Saldo×Previsto e ícone redondo de categoria, modais com segmented control, botões/campos/chips/selos no novo padrão (≥44px); destaque do item novo, transições de hover/foco, tooltips em botões só-ícone.
+
+### Trilha B — Usabilidade de lançar e gerenciar (Casa)
+
+- [ ] **Phase 17: Filtros, busca e rodapé Saldo×Previsto** — filtrar a lista por tipo/categoria/status + busca por texto com total filtrado e limpar; rodapé saldo (realizado) × previsto (inclui em aberto) e agrupamento por data com "Hoje" destacado.
+- [ ] **Phase 18: Lançamento rápido** — FAB, foco no valor, só valor+categoria obrigatórios, defaults (data=hoje, última conta/contexto, categoria provável por histórico do estabelecimento), "salvar e criar outra" e atalhos de teclado no desktop.
+- [ ] **Phase 19: Seleção em massa + drawer de detalhes** — selecionar vários lançamentos e agir em lote (marcar pago, recategorizar, excluir) por barra flutuante com a soma selecionada; painel lateral (drawer) de detalhes com navegador de parcelas.
+
+### Trilha C — Empresa (Simples Nacional)
+
+- [ ] **Phase 20: Contas a pagar/receber da Empresa** — gerenciar contas a pagar e a receber da Empresa (pago/em aberto/vencido, marcar baixa) e ver previsto × realizado lado a lado.
+- [ ] **Phase 21: DAS real + margem por canal** — DAS realista (faixas/anexos do Simples, RBT12, alíquota efetiva, Fator R) com previsão e lembrete de vencimento; margem por canal (lucro por venda após taxas do marketplace + impostos).
+
+### Trilha D — Transversais e módulos novos
+
+- [ ] **Phase 22: Toasts, ocultar valores e tooltips** — toasts de sucesso no canto, botão olho para ocultar todos os valores e tooltips nos botões só-ícone.
+- [ ] **Phase 23: Modo escuro** — alternar o app inteiro para tema escuro mantendo a semântica das cores de contexto (Casa/Empresa).
+- [ ] **Phase 24: Relatórios dedicados da Casa** — relatórios de gastos por categoria e entradas × saídas por período.
+- [ ] **Phase 25: Agenda/calendário de vencimentos** — agenda de contas a pagar e receitas previstas com marcar pago no próprio item.
+- [ ] **Phase 26: Import CSV/OFX + tags/subcategorias + audit log** — importar extratos CSV/OFX, usar tags/subcategorias nos lançamentos e consultar um registro de atividades (audit log) com o que mudou.
+
+---
+
 ## Phase Details
 
 ### Phase 1: Foundation
@@ -447,6 +477,208 @@ Plans:
 - [x] 14-01-PLAN.md — Migração FixedAccount.categoryId + geração com fallback + leitor do bloco Contas por tipo=CONTA (C1, C2, C6)
 - [x] 14-02-PLAN.md — Form: seletor de categoria + "parcela atual (X de N)" com inicioDaParcelaAtual (C3, C4)
 
+### Phase 15: Tokens de forma + layout flutuante
+
+**Goal**: Usuário vê o app com a "cara nova" — cantos maiores, cartões sem sombra, mais respiro e o menu/barra em cartões flutuantes — usando só os tokens de cor e fontes que já existem.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 14 (estado atual do app)
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/GUIA-VISUAL-UI.md` (seção 6 — de-para de tokens; autoritativo para forma)
+**Requirements**: VIS-01, VIS-02
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário vê os cartões com cantos de 24px, menu 28px, itens 14px e botões/campos 12px, pílulas totalmente arredondadas e espaçamento mais generoso, sem nenhuma cor ou fonte nova
+  2. Usuário vê o menu lateral como cartão flutuante (margem da borda, altura total) e a barra superior em cartão, com o conteúdo em largura máxima centralizada
+  3. Cartões não têm mais sombra — a separação vem do contraste entre fundo e cartão; bordas só em campos, botões de contorno e divisórias
+  4. Botões e campos continuam com no mínimo 44px de altura no celular e o formato pt-BR (R$ 1.234,56, dd/mm/aaaa) permanece intacto
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 16: Componentes + microinterações
+
+**Goal**: Usuário vê os componentes-chave (lista, modais, botões, campos, chips, selos) no novo padrão de forma e percebe microinterações sutis que confirmam suas ações, sem cor nova.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 15 (tokens de forma e layout flutuante já aplicados)
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/GUIA-VISUAL-UI.md` (seção 4 — componentes e microinterações)
+**Requirements**: VIS-03, VIS-04
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário vê a lista de lançamentos em um cartão único (cabeçalho, grupos por data, rodapé de totais) com ícone redondo de categoria
+  2. Usuário vê os modais com abas em segmented control e botões/campos/chips/selos no novo padrão de forma, mantendo ≥44px de toque
+  3. Ao criar um lançamento, o item recém-criado ganha um destaque temporário na cor-clara do contexto (Casa/Empresa), sem introduzir cor nova
+  4. Usuário vê transições suaves de hover/foco e tooltips nos botões que só têm ícone
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 17: Filtros, busca e rodapé Saldo×Previsto
+
+**Goal**: Usuário consegue achar lançamentos rapidamente (filtros + busca) e bater o olho no realizado versus o previsto do mês, com a lista agrupada por dia.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 16 (lista em cartão único já construída)
+**Requirements**: USO-01, USO-02
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário pode filtrar a lista de lançamentos por tipo, categoria e status e buscar por texto na descrição
+  2. Com um filtro ativo, usuário vê o total filtrado e um botão "limpar" que remove os filtros
+  3. Usuário vê o rodapé da lista com o saldo (realizado/pago) e o previsto (inclui em aberto) no mesmo cartão
+  4. Usuário vê os lançamentos agrupados por data com cabeçalhos de dia e "Hoje" destacado
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 18: Lançamento rápido
+
+**Goal**: Usuário registra um lançamento em segundos — abre pelo FAB, digita só o valor e a categoria, aproveita defaults inteligentes e pode encadear vários com "salvar e criar outra".
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 17 (lista com filtros/totais) + reusa TransactionSheet existente
+**Requirements**: USO-03
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário abre o lançamento rápido por um FAB, o foco já está no valor e só valor + categoria são obrigatórios
+  2. O formulário vem com defaults: data = hoje, última conta/contexto usado e categoria provável pelo histórico do estabelecimento (sem IA)
+  3. Usuário pode usar "salvar e criar outra" e lançar vários seguidos sem fechar o formulário; a categoria não é herdada indevidamente entre lançamentos
+  4. No desktop, usuário dispara o lançamento rápido e navega os campos por atalhos de teclado
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 19: Seleção em massa + drawer de detalhes
+
+**Goal**: Usuário gerencia muitos lançamentos de uma vez (ações em lote) e inspeciona um lançamento em um painel lateral — incluindo o navegador de parcelas — sem trocar de página.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 17 (lista com filtros) + Phase 13 (parcelamentos, para o navegador de parcelas)
+**Requirements**: USO-04, USO-05
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário pode selecionar vários lançamentos e uma barra flutuante aparece mostrando a soma dos selecionados
+  2. Pela barra de lote, usuário pode marcar pago, recategorizar e excluir vários lançamentos de uma vez
+  3. Usuário abre um painel lateral (drawer) de detalhes do lançamento em vez de trocar de página
+  4. Quando o lançamento é parcelado, o drawer mostra um navegador de parcelas (parcela atual, faltam X de N, quando termina)
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 20: Contas a pagar/receber da Empresa
+
+**Goal**: A Empresa ganha o mesmo controle de pago/em aberto/vencido que a Casa já tem — contas a pagar e a receber com baixa — e o usuário vê previsto × realizado lado a lado por empresa.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 10 (status/dueDate em Transaction, reusado no contexto empresa) + Phase 4 (P&L por empresa)
+**Requirements**: NEG-01
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário cadastra contas a pagar e a receber da Empresa com status pago / em aberto / vencido
+  2. Usuário pode marcar a baixa de uma conta a pagar ou receber da Empresa (reusando o fluxo "marcar pago" da Casa)
+  3. Usuário vê, por empresa, o previsto e o realizado lado a lado no mês
+  4. A separação Casa/Empresa permanece intacta — as contas da Empresa não afetam o "posso gastar" da Casa
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 21: DAS real + margem por canal
+
+**Goal**: Usuário vê o DAS do Simples calculado de forma realista (faixas/anexos, RBT12, alíquota efetiva, Fator R) com previsão e lembrete, e enxerga a margem real por canal após taxas de marketplace e impostos.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 4 (DAS estimado por empresa, aliquotaDasPercent) + Phase 20 (contas a pagar da Empresa)
+**Requirements**: NEG-02, NEG-03
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário vê o DAS calculado pelas faixas/anexos do Simples com RBT12 e alíquota efetiva (não só percentual fixo), incluindo o Fator R quando aplicável
+  2. Usuário vê a previsão do DAS do mês e recebe um lembrete do vencimento
+  3. Usuário vê a margem por canal: lucro por venda após as taxas do marketplace e os impostos
+  4. O consolidado e a projeção multi-empresa continuam coerentes com o DAS real
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 22: Toasts, ocultar valores e tooltips
+
+**Goal**: Pequenos ajustes transversais de alto retorno diário — confirmação por toast no canto, um botão olho para ocultar todos os valores e tooltips nos botões só-ícone.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 16 (padrão de componentes/tooltips já definido)
+**Requirements**: GER-01
+**Success Criteria** (what must be TRUE):
+
+  1. Ao concluir uma ação (criar, marcar pago, excluir), usuário vê um toast de sucesso no canto que some sozinho
+  2. Usuário pode clicar no olho e ocultar todos os valores em R$ da tela, e revelá-los de novo
+  3. Todos os botões que só têm ícone exibem tooltip ao passar o mouse / foco
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 23: Modo escuro
+
+**Goal**: Usuário pode usar o app inteiro em modo escuro, mantendo a legibilidade dos valores e a semântica das cores de contexto (Casa/Empresa).
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 15 (tokens) + Phase 16 (componentes) — o tema escuro recai sobre o sistema de tokens
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/GUIA-VISUAL-UI.md` (seção 5 — modo escuro estimado)
+**Requirements**: GER-02
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário alterna entre claro e escuro e a preferência persiste entre sessões
+  2. No escuro, fundo, cartões, texto e bordas trocam para a paleta escura mantendo contraste legível
+  3. As cores de contexto Casa (azul) e Empresa (laranja) e as semânticas (positivo/atenção/despesa) continuam distinguíveis no escuro
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 24: Relatórios dedicados da Casa
+
+**Goal**: Usuário vê relatórios próprios da Casa — gastos por categoria e entradas × saídas por período — substituindo o placeholder de `/relatorio`.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 12 (categorias Conta/Variável) + Phase 17 (filtros/período)
+**Requirements**: GER-03
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário escolhe um período e vê os gastos da Casa por categoria
+  2. Usuário vê entradas × saídas da Casa no período escolhido
+  3. Os relatórios respeitam a separação Casa/Empresa e usam as cores já existentes (barras, não rosca — conforme benchmark)
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 25: Agenda/calendário de vencimentos
+
+**Goal**: Usuário vê uma agenda/calendário dos compromissos — contas a pagar e receitas previstas — e pode marcar pago direto no item, substituindo o placeholder de `/calendario`.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 10 (status/vencimento) + Phase 20 (contas a pagar/receber da Empresa)
+**Requirements**: GER-04
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário vê um calendário/agenda com as contas a pagar e as receitas previstas de Casa e Empresa nos seus dias de vencimento
+  2. Casa e Empresa aparecem em cores distintas (azul/laranja) na agenda
+  3. Usuário pode marcar pago direto no item da agenda, reusando o fluxo de baixa existente
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 26: Import CSV/OFX + tags/subcategorias + audit log
+
+**Goal**: Usuário importa extratos CSV/OFX com revisão e proteção de duplicados, enriquece lançamentos com tags/subcategorias e consulta um registro de atividades que mostra o que mudou.
+**Mode:** mvp
+**Milestone:** v2.0
+**Depends on**: Phase 12 (categorias) + Phase 17 (filtros/busca) — import e tags alimentam a lista
+**Requirements**: GER-05
+**Success Criteria** (what must be TRUE):
+
+  1. Usuário envia um arquivo CSV ou OFX, escolhe Casa ou Empresa e revisa a prévia antes de salvar, sem importar duplicados
+  2. Usuário pode adicionar tags e subcategorias aos lançamentos e filtrá-los por elas
+  3. Usuário consulta um registro de atividades (audit log) que mostra o que mudou (antes/depois) nos lançamentos
+
+**Plans**: TBD
+**UI hint**: yes
+
 ---
 
 ## Progress
@@ -467,6 +699,19 @@ Plans:
 | 11. Reorganização da Casa (IA) | 0/3 | **Planejado (3 fatias — nav+/metas, abas em Lançamentos, Visão Geral só-leitura)** | - |
 | 12. Casa em 3 blocos (Contas/Variável/Metas) | 3/3 | **Construído — aguardando teste real** | - |
 | 13. Parcelamentos (conta fixa com fim) | 0/3 | **Planejado (3 fatias — migração+motor, cadastro, progresso)** | - |
+| 14. Categoria na conta fixa + "parcela X de N" | 2/2 | Complete | 2026-12-01 |
+| 15. Tokens de forma + layout flutuante | 0/? | Not started | - |
+| 16. Componentes + microinterações | 0/? | Not started | - |
+| 17. Filtros, busca e rodapé Saldo×Previsto | 0/? | Not started | - |
+| 18. Lançamento rápido | 0/? | Not started | - |
+| 19. Seleção em massa + drawer de detalhes | 0/? | Not started | - |
+| 20. Contas a pagar/receber da Empresa | 0/? | Not started | - |
+| 21. DAS real + margem por canal | 0/? | Not started | - |
+| 22. Toasts, ocultar valores e tooltips | 0/? | Not started | - |
+| 23. Modo escuro | 0/? | Not started | - |
+| 24. Relatórios dedicados da Casa | 0/? | Not started | - |
+| 25. Agenda/calendário de vencimentos | 0/? | Not started | - |
+| 26. Import CSV/OFX + tags/subcategorias + audit log | 0/? | Not started | - |
 
 ---
 
@@ -529,7 +774,31 @@ Plans:
 | IMP-05 | Phase 7 |
 | IMP-06 | Phase 7 |
 
+**v2.0 requirements:** 17 total
+**Mapped:** 17/17
+**Orphans:** 0
+
+| Requirement | Phase | Trilha |
+|-------------|-------|--------|
+| VIS-01 | Phase 15 | A — Visual |
+| VIS-02 | Phase 15 | A — Visual |
+| VIS-03 | Phase 16 | A — Visual |
+| VIS-04 | Phase 16 | A — Visual |
+| USO-01 | Phase 17 | B — Usabilidade Casa |
+| USO-02 | Phase 17 | B — Usabilidade Casa |
+| USO-03 | Phase 18 | B — Usabilidade Casa |
+| USO-04 | Phase 19 | B — Usabilidade Casa |
+| USO-05 | Phase 19 | B — Usabilidade Casa |
+| NEG-01 | Phase 20 | C — Empresa |
+| NEG-02 | Phase 21 | C — Empresa |
+| NEG-03 | Phase 21 | C — Empresa |
+| GER-01 | Phase 22 | D — Transversais |
+| GER-02 | Phase 23 | D — Transversais |
+| GER-03 | Phase 24 | D — Transversais |
+| GER-04 | Phase 25 | D — Transversais |
+| GER-05 | Phase 26 | D — Transversais |
+
 ---
 
 *Created: 28/10/2026*
-*Last updated: 28/10/2026 — initial roadmap*
+*Last updated: 01/12/2026 — milestone v2.0 (Cara nova + usabilidade) adicionado: Fases 15–26, trilhas A→B→C→D, 17/17 requisitos v2.0 mapeados*
