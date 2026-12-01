@@ -20,7 +20,7 @@ interface RendaFamiliarPorOrigemProps {
  */
 export function RendaFamiliarPorOrigem({ linhas }: RendaFamiliarPorOrigemProps) {
   return (
-    <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+    <div className="rounded-card shadow-sm border border-border p-6 bg-card">
       <h2 className="text-xl font-semibold text-text-primary mb-4">
         Renda familiar por origem
       </h2>

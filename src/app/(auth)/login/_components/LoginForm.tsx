@@ -90,7 +90,7 @@ export function LoginForm() {
     : serverError
 
   return (
-    <div className="bg-card rounded-2xl px-8 py-12 max-w-sm w-full shadow-sm">
+    <div className="bg-card rounded-card px-8 py-12 max-w-sm w-full shadow-sm">
       <div className="mb-6">
         <h1 className="text-[28px] font-semibold text-text-primary leading-tight">
           Duas Contas

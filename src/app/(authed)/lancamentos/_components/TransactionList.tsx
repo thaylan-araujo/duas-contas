@@ -96,7 +96,7 @@ export function TransactionList({
   return (
     <>
       {/* Mobile: stacked card list */}
-      <div className="lg:hidden bg-card rounded-2xl border border-border overflow-hidden">
+      <div className="lg:hidden bg-card rounded-card border border-border overflow-hidden">
         {transactions.map((t) => (
           <TransactionRow
             key={t.id}
@@ -108,7 +108,7 @@ export function TransactionList({
       </div>
 
       {/* Desktop: table */}
-      <div className="hidden lg:block bg-card rounded-2xl border border-border overflow-hidden overflow-x-auto">
+      <div className="hidden lg:block bg-card rounded-card border border-border overflow-hidden overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border bg-bg">

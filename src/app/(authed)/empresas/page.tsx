@@ -31,7 +31,7 @@ export default async function EmpresasPage() {
       </div>
 
       {empresas.length === 0 ? (
-        <section className="rounded-2xl border border-border bg-card p-8 text-center">
+        <section className="rounded-card border border-border bg-card p-8 text-center">
           <h2 className="text-base font-semibold text-text-primary">
             Nenhuma empresa cadastrada
           </h2>

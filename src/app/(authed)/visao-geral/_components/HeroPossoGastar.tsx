@@ -51,7 +51,7 @@ export function HeroPossoGastar({
   return (
     <section
       aria-label="Posso gastar ainda"
-      className="rounded-2xl shadow-sm p-6 bg-casa text-white"
+      className="rounded-card shadow-sm p-6 bg-casa text-white"
       style={{
         backgroundImage:
           'linear-gradient(135deg, var(--color-casa) 0%, #1736A8 100%)',

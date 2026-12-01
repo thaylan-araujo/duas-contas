@@ -27,7 +27,7 @@ export function DashboardCards({
   if (isEmpresa) {
     return (
       <div className="grid grid-cols-1 gap-4">
-        <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+        <div className="rounded-card shadow-sm border border-border p-6 bg-card">
           <p className="text-sm text-text-secondary font-sans mb-2">
             Gasto até hoje
           </p>
@@ -45,7 +45,7 @@ export function DashboardCards({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       {/* Card 1 — Dinheiro do mês = soma das ENTRADAS da Casa no mês (calculado, não editável — D-06) */}
-      <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Dinheiro do mês
         </p>
@@ -55,7 +55,7 @@ export function DashboardCards({
       </div>
 
       {/* Card 2 — Restante do mês = dinheiro do mês − despesas da Casa no mês (D-06) */}
-      <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Restante do mês
         </p>
@@ -71,7 +71,7 @@ export function DashboardCards({
       </div>
 
       {/* Card 3 — Gasto até hoje */}
-      <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Gasto até hoje
         </p>

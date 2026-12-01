@@ -32,7 +32,7 @@ export function NewEmpresaAddCard() {
         type="button"
         aria-label="Nova empresa"
         onClick={() => setOpen(true)}
-        className="flex min-h-[160px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-4 text-text-secondary transition-colors hover:bg-bg/60"
+        className="flex min-h-[160px] w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border p-4 text-text-secondary transition-colors hover:bg-bg/60"
       >
         <Plus size={20} aria-hidden="true" />
         <span className="text-sm font-medium">+ Nova empresa</span>

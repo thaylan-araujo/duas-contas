@@ -15,7 +15,7 @@ interface PnlCardsProps {
 
 /**
  * Quatro cards do P&L da empresa ativa — Faturamento bruto, Faturamento líquido,
- * Lucro e DAS estimado — no mesmo estilo de DashboardCards (rounded-2xl, bg-card,
+ * Lucro e DAS estimado — no mesmo estilo de DashboardCards (rounded-card, bg-card,
  * font-mono, formatBRL). O lucro usa text-positive quando ≥ 0 e text-warning
  * quando negativo. O DAS estimado (D-03) mostra "não definido" quando a empresa
  * ainda não tem alíquota — nunca R$ 0,00 silencioso —, para o usuário saber que
@@ -33,7 +33,7 @@ export function PnlCards({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* Card 1 — Faturamento bruto = soma das ENTRADAS da empresa no mês (PNL-02) */}
-      <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Faturamento bruto
         </p>
@@ -43,7 +43,7 @@ export function PnlCards({
       </div>
 
       {/* Card 2 — Faturamento líquido = bruto − impostos (PNL-03) */}
-      <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Faturamento líquido
         </p>
@@ -53,7 +53,7 @@ export function PnlCards({
       </div>
 
       {/* Card 3 — Lucro = receitas − todos os custos (PNL-04) */}
-      <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">Lucro</p>
         {lucroPositive ? (
           <span className="text-2xl font-semibold font-mono text-positive">
@@ -68,7 +68,7 @@ export function PnlCards({
 
       {/* Card 4 — DAS estimado = alíquota × faturamento bruto (CONS-02 / D-03).
           Sem alíquota definida → "não definido" (não R$ 0,00 silencioso). */}
-      <div className="rounded-2xl shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">DAS estimado</p>
         {aliquotaDefinida ? (
           <span className="text-2xl font-semibold font-mono text-text-primary">

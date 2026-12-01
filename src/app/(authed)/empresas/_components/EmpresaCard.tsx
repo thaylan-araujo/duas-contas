@@ -38,7 +38,7 @@ export function EmpresaCard({ empresa, categoriasSlot }: EmpresaCardProps) {
   const tipoLabel = EMPRESA_TIPO_LABEL[empresa.tipo] ?? empresa.tipo
 
   return (
-    <div className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-bg/60">
+    <div className="group flex flex-col gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:bg-bg/60">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <span

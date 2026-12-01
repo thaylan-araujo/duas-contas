@@ -28,7 +28,7 @@ export default async function MetasPage() {
       </div>
 
       {/* Metas e reserva */}
-      <section className="rounded-2xl border border-border bg-card p-6">
+      <section className="rounded-card border border-border bg-card p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-xl font-semibold text-text-primary">Metas e reserva</h2>
           <p className="text-sm text-text-secondary">

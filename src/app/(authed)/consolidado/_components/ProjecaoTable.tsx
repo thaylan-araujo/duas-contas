@@ -25,13 +25,13 @@ interface ProjecaoTableProps {
  *
  * Mostra um rótulo explícito e visível de que é ESTIMATIVA baseada na média dos
  * últimos meses (D-04) — a projeção não é cumulativa (cada mês é independente, não
- * rastreamos saldo de caixa). Estilo rounded-2xl/bg-card consistente com os demais
+ * rastreamos saldo de caixa). Estilo rounded-card/bg-card consistente com os demais
  * componentes; rola na horizontal no mobile (overflow-auto do próprio Table). Sem
  * histórico → sobras zeradas com o rótulo de estimativa (não quebra).
  */
 export function ProjecaoTable({ titulo, meses }: ProjecaoTableProps) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div className="rounded-card border border-border bg-card p-4">
       <h3 className="mb-1 text-base font-semibold text-text-primary">
         {titulo}
       </h3>

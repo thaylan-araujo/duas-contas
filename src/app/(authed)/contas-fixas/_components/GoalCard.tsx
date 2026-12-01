@@ -37,7 +37,7 @@ export function GoalCard({ goal }: GoalCardProps) {
 
   return (
     <>
-      <div className="group relative flex min-h-[160px] flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <div className="group relative flex min-h-[160px] flex-col gap-3 rounded-card border border-border bg-card p-4">
         {/* Header: name + actions */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">

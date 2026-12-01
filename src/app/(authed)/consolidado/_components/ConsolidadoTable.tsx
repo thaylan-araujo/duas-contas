@@ -30,7 +30,7 @@ interface ConsolidadoTableProps {
  */
 export function ConsolidadoTable({ linhas, totais }: ConsolidadoTableProps) {
   return (
-    <div className="rounded-2xl border border-border bg-card overflow-hidden">
+    <div className="rounded-card border border-border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>

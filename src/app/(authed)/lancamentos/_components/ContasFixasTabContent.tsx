@@ -46,7 +46,7 @@ export async function ContasFixasTabContent({
       />
 
       {/* 3.1 Contas fixas e assinaturas */}
-      <section className="rounded-2xl border border-border bg-card p-6">
+      <section className="rounded-card border border-border bg-card p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-semibold text-text-primary">
@@ -62,7 +62,7 @@ export async function ContasFixasTabContent({
       </section>
 
       {/* 3.2 Gastos do ano, divididos em 12 */}
-      <section className="rounded-2xl border border-border bg-card p-6">
+      <section className="rounded-card border border-border bg-card p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-semibold text-text-primary">
