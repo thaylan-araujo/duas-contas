@@ -14,12 +14,14 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { formatBRL } from '@/lib/format'
 import { FixedAccountSheet, type ExistingFixedAccount } from './FixedAccountSheet'
 import { DeleteEntityDialog } from './DeleteEntityDialog'
+import type { CasaCategory } from '../_lib/loader'
 
 interface FixedAccountTableProps {
   accounts: ExistingFixedAccount[]
+  categories: CasaCategory[]
 }
 
-export function FixedAccountTable({ accounts }: FixedAccountTableProps) {
+export function FixedAccountTable({ accounts, categories }: FixedAccountTableProps) {
   const [editing, setEditing] = useState<ExistingFixedAccount | null>(null)
   const [deleting, setDeleting] = useState<ExistingFixedAccount | null>(null)
 
@@ -138,6 +140,7 @@ export function FixedAccountTable({ accounts }: FixedAccountTableProps) {
           open={!!editing}
           onClose={() => setEditing(null)}
           account={editing}
+          categories={categories}
         />
       )}
       {deleting && (

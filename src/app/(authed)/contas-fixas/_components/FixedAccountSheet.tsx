@@ -1,6 +1,6 @@
 'use client'
 // src/app/(authed)/contas-fixas/_components/FixedAccountSheet.tsx
-import { useEffect, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -9,6 +9,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -24,6 +31,11 @@ import {
   createFixedAccountAction,
   updateFixedAccountAction,
 } from '../_lib/actions'
+import type { CasaCategory } from '../_lib/loader'
+import {
+  inicioDaParcelaAtual,
+  parcelaNumero,
+} from '@/app/(authed)/visao-geral/_lib/geracao-mensal'
 
 export interface ExistingFixedAccount {
   id: string
@@ -36,7 +48,11 @@ export interface ExistingFixedAccount {
   totalParcelas: number | null
   parcelaInicioMonth: string | null
   local: string | null
+  categoryId: string | null
 }
+
+/** Nome da categoria Casa usada como padrão no seletor (14-01 / UI-SPEC). */
+const CONTAS_FIXAS_CATEGORIA = 'Contas fixas'
 
 /** Mês atual no formato 'YYYY-MM' (default do seletor de 1ª parcela). */
 function currentMonth(): string {
@@ -49,15 +65,25 @@ interface FixedAccountSheetProps {
   open: boolean
   onClose: () => void
   account?: ExistingFixedAccount
+  categories: CasaCategory[]
 }
 
 export function FixedAccountSheet({
   open,
   onClose,
   account,
+  categories,
 }: FixedAccountSheetProps) {
   const isEditing = !!account
   const [isPending, startTransition] = useTransition()
+  // id da categoria "Contas fixas" (padrão na criação), se existir na Casa.
+  const defaultCategoryId = categories.find(
+    (c) => c.name === CONTAS_FIXAS_CATEGORIA
+  )?.id
+  // parcelaAtual (X) é campo SÓ de formulário (não está no schema): estado local.
+  // parcelaInicioMonth (persistido) é derivado dele no submit via inicioDaParcelaAtual.
+  const [parcelaAtual, setParcelaAtual] = useState<number | undefined>(undefined)
+  const [parcelaAtualErro, setParcelaAtualErro] = useState<string | null>(null)
 
   const {
     register,
@@ -80,11 +106,13 @@ export function FixedAccountSheet({
       totalParcelas: undefined,
       parcelaInicioMonth: '',
       local: '',
+      categoryId: undefined,
     },
   })
 
   useEffect(() => {
     if (open) {
+      setParcelaAtualErro(null)
       if (account) {
         reset({
           name: account.name,
@@ -96,7 +124,15 @@ export function FixedAccountSheet({
           totalParcelas: account.totalParcelas ?? undefined,
           parcelaInicioMonth: account.parcelaInicioMonth ?? '',
           local: account.local ?? '',
+          categoryId: account.categoryId ?? undefined,
         })
+        // Edição de parcelamento: deriva a parcela atual já calculada para exibir
+        // (UI-SPEC "na edição mostra a parcela atual já calculada").
+        if (account.recorrencia === 'PARCELADA' && account.parcelaInicioMonth) {
+          setParcelaAtual(parcelaNumero(account.parcelaInicioMonth, currentMonth()))
+        } else {
+          setParcelaAtual(undefined)
+        }
       } else {
         reset({
           name: '',
@@ -108,10 +144,12 @@ export function FixedAccountSheet({
           totalParcelas: undefined,
           parcelaInicioMonth: '',
           local: '',
+          categoryId: defaultCategoryId,
         })
+        setParcelaAtual(undefined)
       }
     }
-  }, [open, account, reset])
+  }, [open, account, reset, defaultCategoryId])
 
   const watchedAmount = watch('amountCents')
   const watchIsVariable = watch('isVariableAmount')
@@ -126,18 +164,34 @@ export function FixedAccountSheet({
   function onSubmit(data: FixedAccountFormData) {
     // FIXA ignora os campos de parcela; strings vazias viram undefined para não
     // gravar '' no banco (o Prisma trata undefined como "não setar").
-    const payload: FixedAccountFormData =
-      data.recorrencia === 'PARCELADA'
-        ? {
-            ...data,
-            local: data.local?.trim() ? data.local.trim() : undefined,
-          }
-        : {
-            ...data,
-            totalParcelas: undefined,
-            parcelaInicioMonth: undefined,
-            local: data.local?.trim() ? data.local.trim() : undefined,
-          }
+    let payload: FixedAccountFormData
+    if (data.recorrencia === 'PARCELADA') {
+      // parcelaAtual é SÓ-formulário: valida aqui (inteiro ≥ 1) e deriva o campo
+      // persistido parcelaInicioMonth = inicioDaParcelaAtual(mês atual, X). O
+      // payload NUNCA leva parcelaAtual (T-14-04: não vaza coluna ao Prisma).
+      if (
+        parcelaAtual === undefined ||
+        !Number.isInteger(parcelaAtual) ||
+        parcelaAtual < 1
+      ) {
+        setParcelaAtualErro('Informe em qual parcela você está')
+        return
+      }
+      setParcelaAtualErro(null)
+      const parcelaInicioMonth = inicioDaParcelaAtual(currentMonth(), parcelaAtual)
+      payload = {
+        ...data,
+        parcelaInicioMonth,
+        local: data.local?.trim() ? data.local.trim() : undefined,
+      }
+    } else {
+      payload = {
+        ...data,
+        totalParcelas: undefined,
+        parcelaInicioMonth: undefined,
+        local: data.local?.trim() ? data.local.trim() : undefined,
+      }
+    }
     startTransition(async () => {
       const result = isEditing
         ? await updateFixedAccountAction(null, { ...payload, id: account!.id })
@@ -163,6 +217,33 @@ export function FixedAccountSheet({
         {errors.name && (
           <p className="text-sm text-destructive" role="alert">{errors.name.message}</p>
         )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="fa-categoryId" className="text-sm font-medium text-text-primary">
+          Categoria
+        </Label>
+        <Controller
+          name="categoryId"
+          control={control}
+          render={({ field }) => (
+            <Select
+              value={field.value || undefined}
+              onValueChange={field.onChange}
+            >
+              <SelectTrigger id="fa-categoryId" className="min-h-[44px]">
+                <SelectValue placeholder="Selecione uma categoria" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
       </div>
 
       <div className="space-y-1.5">
@@ -236,17 +317,31 @@ export function FixedAccountSheet({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="fa-parcelaInicio" className="text-sm font-medium text-text-primary">
-              Mês da 1ª parcela
+            <Label htmlFor="fa-parcelaAtual" className="text-sm font-medium text-text-primary">
+              Em qual parcela você está?
             </Label>
             <Input
-              id="fa-parcelaInicio"
-              type="month"
+              id="fa-parcelaAtual"
+              type="number"
+              min={1}
               className="min-h-[44px] font-mono"
-              {...register('parcelaInicioMonth')}
+              value={parcelaAtual ?? ''}
+              onChange={(e) => {
+                const v = e.target.value
+                setParcelaAtual(v === '' ? undefined : Number(v))
+                if (parcelaAtualErro) setParcelaAtualErro(null)
+              }}
             />
-            {errors.parcelaInicioMonth && (
-              <p className="text-sm text-destructive" role="alert">{errors.parcelaInicioMonth.message}</p>
+            <p className="text-sm text-text-secondary">o app calcula o resto</p>
+            {parcelaAtual !== undefined &&
+              parcelaAtual >= 1 &&
+              (watchTotalParcelas ?? 0) > 0 && (
+                <p className="text-sm font-mono text-text-secondary">
+                  parcela {parcelaAtual} de {watchTotalParcelas}
+                </p>
+              )}
+            {parcelaAtualErro && (
+              <p className="text-sm text-destructive" role="alert">{parcelaAtualErro}</p>
             )}
           </div>
         </>
@@ -282,9 +377,11 @@ export function FixedAccountSheet({
                 checked={field.value === 'PARCELADA'}
                 onCheckedChange={(v) => {
                   field.onChange(v ? 'PARCELADA' : 'FIXA')
-                  // Ao ligar, pré-preenche o mês da 1ª parcela com o mês atual.
-                  if (v && !watch('parcelaInicioMonth')) {
-                    setValue('parcelaInicioMonth', currentMonth())
+                  // Ao ligar, inicializa a parcela atual com 1 (o mês da 1ª parcela
+                  // é derivado só no submit via inicioDaParcelaAtual — não setamos
+                  // mais parcelaInicioMonth diretamente aqui).
+                  if (v && parcelaAtual === undefined) {
+                    setParcelaAtual(1)
                   }
                 }}
               />

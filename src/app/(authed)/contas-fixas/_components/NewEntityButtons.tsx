@@ -8,8 +8,13 @@ import { Button } from '@/components/ui/button'
 import { FixedAccountSheet } from './FixedAccountSheet'
 import { AnnualExpenseSheet } from './AnnualExpenseSheet'
 import { GoalSheet } from './GoalSheet'
+import type { CasaCategory } from '../_lib/loader'
 
-export function NewFixedAccountButton() {
+export function NewFixedAccountButton({
+  categories,
+}: {
+  categories: CasaCategory[]
+}) {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -17,7 +22,11 @@ export function NewFixedAccountButton() {
         <Plus size={16} className="mr-2" aria-hidden="true" />
         Nova conta fixa
       </Button>
-      <FixedAccountSheet open={open} onClose={() => setOpen(false)} />
+      <FixedAccountSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        categories={categories}
+      />
     </>
   )
 }

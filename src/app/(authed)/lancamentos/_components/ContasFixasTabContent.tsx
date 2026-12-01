@@ -34,7 +34,7 @@ export async function ContasFixasTabContent({
   ])
 
   const { contasFixasLinhas, temFixasCadastradas } = dashboard
-  const { fixedAccounts, annualExpenses } = contasFixasData
+  const { fixedAccounts, annualExpenses, categories } = contasFixasData
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,9 +56,9 @@ export async function ContasFixasTabContent({
               Entram sozinhas no planejamento todo mês
             </p>
           </div>
-          <NewFixedAccountButton />
+          <NewFixedAccountButton categories={categories} />
         </div>
-        <FixedAccountTable accounts={fixedAccounts} />
+        <FixedAccountTable accounts={fixedAccounts} categories={categories} />
       </section>
 
       {/* 3.2 Gastos do ano, divididos em 12 */}

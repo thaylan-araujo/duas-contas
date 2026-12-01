@@ -16,6 +16,11 @@ const fixedAccountBase = z.object({
   amountCents: z.number().int().positive('Digite um valor maior que zero.'),
   autoDebit: z.boolean(),
   isVariableAmount: z.boolean(),
+  // Categoria da Casa onde a fixa gerada entra (14-02, C3). Opcional: vazio →
+  // fallback "Contas fixas" na geração mensal (14-01). Flui sozinho pelo service
+  // (spread `data`) e pelo action (`...parsed.data`). NÃO adicione `parcelaAtual`
+  // aqui: é campo SÓ de formulário — se entrar, vazaria coluna inexistente ao Prisma.
+  categoryId: z.string().optional(),
   // Parcelamento: FIXA = conta fixa normal; PARCELADA = compra parcelada.
   // .default('FIXA') mantém a retrocompatibilidade: input sem recorrencia parseia
   // como FIXA (comportamento atual). O form usa z.input/z.output no useForm para
