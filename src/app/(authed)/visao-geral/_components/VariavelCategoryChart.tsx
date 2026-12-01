@@ -65,7 +65,7 @@ export function VariavelCategoryChart({
   const chartHeight = Math.max(rows.length * 56, 120)
 
   return (
-    <section className="rounded-card border border-border bg-card p-6 shadow-sm">
+    <section className="rounded-card border border-border bg-card p-6">
       <h2 className="mb-1 text-base font-semibold text-text-primary">
         Por categoria
       </h2>

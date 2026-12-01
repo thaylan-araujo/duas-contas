@@ -27,7 +27,7 @@ export function CategoryBreakdownList({
   const barColor = tom === 'receita' ? 'bg-positive' : 'bg-casa'
 
   return (
-    <div className="rounded-card shadow-sm border border-border p-6 bg-card">
+    <div className="rounded-card border border-border p-6 bg-card">
       <h2 className="text-xl font-semibold text-text-primary mb-4">{titulo}</h2>
 
       {itens.length === 0 ? (

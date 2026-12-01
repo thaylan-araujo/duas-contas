@@ -28,7 +28,7 @@ interface MetasBlocoProps {
 
 export function MetasBloco({ metas, verMetasHref }: MetasBlocoProps) {
   return (
-    <section className="rounded-card border border-border bg-card p-6 shadow-sm">
+    <section className="rounded-card border border-border bg-card p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-text-primary">🎯 Metas</h2>
         <Link

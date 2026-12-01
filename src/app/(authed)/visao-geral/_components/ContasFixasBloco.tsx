@@ -58,7 +58,7 @@ export function ContasFixasBloco({
   }
 
   return (
-    <section className="rounded-card border border-border bg-card p-6 shadow-sm">
+    <section className="rounded-card border border-border bg-card p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold text-text-primary">Contas fixas</h2>

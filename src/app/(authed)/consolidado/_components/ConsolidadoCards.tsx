@@ -18,7 +18,7 @@ export function ConsolidadoCards({ totais }: ConsolidadoCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       {/* Faturamento bruto total — soma do bruto de todas as empresas (PNL-02) */}
-      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Faturamento bruto
         </p>
@@ -28,7 +28,7 @@ export function ConsolidadoCards({ totais }: ConsolidadoCardsProps) {
       </div>
 
       {/* Faturamento líquido total (PNL-03) */}
-      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Faturamento líquido
         </p>
@@ -38,7 +38,7 @@ export function ConsolidadoCards({ totais }: ConsolidadoCardsProps) {
       </div>
 
       {/* Lucro total (PNL-04) */}
-      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">Lucro</p>
         {lucroPositive ? (
           <span className="text-2xl font-semibold font-mono text-positive">
@@ -52,7 +52,7 @@ export function ConsolidadoCards({ totais }: ConsolidadoCardsProps) {
       </div>
 
       {/* DAS estimado total — soma do DAS estimado de cada empresa (CONS-02/D-03) */}
-      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           DAS estimado
         </p>
@@ -62,7 +62,7 @@ export function ConsolidadoCards({ totais }: ConsolidadoCardsProps) {
       </div>
 
       {/* Pró-labore total — é o que vira renda familiar na Casa (04c) */}
-      <div className="rounded-card shadow-sm border border-border p-6 bg-card">
+      <div className="rounded-card border border-border p-6 bg-card">
         <p className="text-sm text-text-secondary font-sans mb-2">
           Pró-labore (renda familiar)
         </p>

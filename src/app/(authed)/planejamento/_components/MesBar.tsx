@@ -25,7 +25,7 @@ export function MesBar({
   const estourou = restanteCents < 0
 
   return (
-    <section className="rounded-card border border-border bg-card p-6 shadow-sm">
+    <section className="rounded-card border border-border bg-card p-6">
       <p className="mb-2 text-sm font-sans text-text-secondary">Dinheiro do mês</p>
 
       <div className="flex flex-wrap items-end justify-between gap-3">

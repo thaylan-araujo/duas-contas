@@ -24,7 +24,7 @@ export function WeeklyBarChart({ data }: WeeklyBarChartProps) {
   const hasData = data.length > 0 && data.some((d) => d.totalCents > 0)
 
   return (
-    <div className="rounded-card shadow-sm border border-border p-6 bg-card">
+    <div className="rounded-card border border-border p-6 bg-card">
       <h2 className="text-xl font-semibold text-text-primary mb-4">Gastos por semana</h2>
 
       {!hasData ? (
