@@ -28,6 +28,18 @@ A Casa e a Empresa nunca se misturam — dinheiro só passa de uma para outra co
 - **Mobile**: PWA instalável; botões com no mínimo 44 px de altura.
 - **Separação de contas**: regra de negócio inviolável — Casa e Empresa nunca se misturam diretamente.
 
+## Current Milestone: v2.0 — Cara nova + usabilidade
+
+**Goal:** Renovar o visual e a usabilidade do Duas Contas usando o Organizze como referência (não cópia), sem mudar cores nem fontes, mantendo os diferenciais (separação Casa/Empresa, pró-labore atômico, DAS, consolidado, orçamento Contas/Variável/Metas, "posso gastar").
+
+**Target features (4 trilhas, ordem A→B→C→D):**
+- **VIS (Visual):** tokens de forma (cantos 24/28/14/12, pílulas, espaçamento); menu lateral flutuante + barra em cartão; cartões sem sombra; lista em cartão único com rodapé Saldo×Previsto; modal com segmented control; microinterações (destaque do item novo, transições, tooltips).
+- **USO (Usabilidade Casa):** filtros + busca na lista; saldo×previsto + agrupamento por data; lançamento rápido (FAB, defaults, "salvar e criar outra", memória por estabelecimento, atalhos); seleção em massa + barra de lote; drawer de detalhes + navegador de parcelas.
+- **NEG (Empresa):** contas a pagar/receber da empresa + previsto×realizado; DAS real (faixas/anexos, RBT12, Fator R) + lembrete; margem por canal.
+- **GER (Transversais):** toasts + ocultar valores + tooltips; modo escuro; relatórios dedicados; agenda/calendário de vencimentos; import CSV/OFX + tags/subcategorias + audit log.
+
+**Base da análise:** `docs/research/2026-12-01-organizze-mapeamento/ANALISE-LACUNAS-E-REPLANEJAMENTO.md` + `GUIA-VISUAL-UI.md` + benchmark de 28/11.
+
 ## Requirements
 
 ### Validated

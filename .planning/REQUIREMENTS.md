@@ -148,6 +148,39 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 
 - **INT-01**: Open Finance (depois de MPV validado — requer certificação Bacen)
 
+## v2.0 Milestone — Cara nova + usabilidade (Organizze como referência, não cópia)
+
+> Base: `docs/research/2026-12-01-organizze-mapeamento/ANALISE-LACUNAS-E-REPLANEJAMENTO.md`. Cores e fontes NÃO mudam. Diferenciais (Casa/Empresa, pró-labore, DAS, consolidado, Contas/Variável/Metas, "posso gastar") permanecem intactos. Absorve e detalha os itens v1 adiados CAL-*/REL-*/IMP-* e o UX-01/UX-02.
+
+### VIS — Linguagem visual (forma, não cor)
+
+- [ ] **VIS-01**: Usuário vê o app com tokens de forma novos — cantos maiores (cartões 24px, menu 28px, item 14px, botões/campos 12px), pílulas totalmente arredondadas e espaçamento mais generoso, usando só os tokens de cor existentes.
+- [ ] **VIS-02**: Usuário vê o menu lateral como cartão flutuante (margem da borda, altura total) e a barra superior em cartão, com conteúdo em largura máxima; cartões sem sombra (separação pelo contraste fundo×cartão).
+- [ ] **VIS-03**: Usuário vê a lista de lançamentos em um cartão único (cabeçalho, grupos por data, rodapé de totais) com ícone redondo de categoria, e os modais com segmented control nas abas; botões, campos, chips e selos no novo padrão de forma (≥44px mantidos).
+- [ ] **VIS-04**: Usuário percebe microinterações — destaque temporário do item recém-criado (na cor-clara do contexto, sem cor nova), transições suaves de hover/foco e tooltips nos botões que só têm ícone.
+
+### USO — Usabilidade de lançar e gerenciar (Casa)
+
+- [ ] **USO-01**: Usuário pode filtrar a lista de lançamentos por tipo, categoria e status, e buscar por texto na descrição; com filtro ativo, vê o total filtrado e um botão limpar.
+- [ ] **USO-02**: Usuário vê o rodapé da lista com saldo (realizado/pago) e previsto (inclui em aberto) e os lançamentos agrupados por data, com "Hoje" destacado.
+- [ ] **USO-03**: Usuário pode registrar um lançamento rápido (FAB, foco no valor, só valor+categoria obrigatórios) com defaults (data=hoje, última conta/contexto, categoria provável por histórico do estabelecimento) e "salvar e criar outra"; atalhos de teclado no desktop.
+- [ ] **USO-04**: Usuário pode selecionar vários lançamentos e agir em lote (marcar pago, recategorizar, excluir) por uma barra flutuante que mostra a soma selecionada.
+- [ ] **USO-05**: Usuário pode abrir um painel lateral (drawer) de detalhes do lançamento, com navegador de parcelas quando for parcelado, em vez de trocar de página.
+
+### NEG — Empresa (Simples Nacional)
+
+- [ ] **NEG-01**: Usuário pode gerenciar contas a pagar e a receber da Empresa (status pago/em aberto/vencido, marcar baixa) e ver previsto × realizado lado a lado.
+- [ ] **NEG-02**: Usuário vê o DAS calculado de forma realista (faixas/anexos do Simples, RBT12, alíquota efetiva, Fator R) com previsão e lembrete de vencimento.
+- [ ] **NEG-03**: Usuário vê a margem por canal (lucro por venda após taxas do marketplace + impostos).
+
+### GER — Transversais e módulos
+
+- [ ] **GER-01**: Usuário recebe toasts de sucesso no canto, pode ocultar todos os valores (olho) e vê tooltips nos botões só-ícone.
+- [ ] **GER-02**: Usuário pode usar o app em modo escuro.
+- [ ] **GER-03**: Usuário pode ver relatórios dedicados da Casa (gastos por categoria e entradas × saídas por período).
+- [ ] **GER-04**: Usuário pode ver uma agenda/calendário de vencimentos (contas a pagar e receitas previstas) com marcar pago no item.
+- [ ] **GER-05**: Usuário pode importar extratos CSV/OFX, usar tags/subcategorias nos lançamentos e consultar um registro de atividades (audit log) com o que mudou.
+
 ## Out of Scope
 
 | Feature | Motivo |

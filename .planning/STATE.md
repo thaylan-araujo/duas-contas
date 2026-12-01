@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: executing
-stopped_at: Phase 4 COMPLETE — multi-empresa (fundação + P&L + pró-labore→renda familiar + consolidado+projeção), human-verified
-last_updated: "2026-12-01T17:15:32.218Z"
+milestone: v2.0
+milestone_name: Cara nova + usabilidade
+status: planning
+last_updated: "2026-12-01T20:41:08.571Z"
+last_activity: 2026-12-01
 progress:
-  total_phases: 15
-  completed_phases: 9
-  total_plans: 31
-  completed_plans: 31
-  percent: 60
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Duas Contas
@@ -30,18 +30,10 @@ progress:
 
 ## Current Position
 
-**Active Phase:** Phase 2 — Core CRUD (complete)
-**Active Plan:** All 4 plans complete
-**Status:** Executing Phase 4
-
-```
-Progress: [██████████] 100% — [ Phase 1✓][ Phase 2✓ (all plans)][ Phase 3 ][ Phase 4 ][ Phase 5 ][ Phase 6 ][ Phase 7 ][ Phase 8 ]
-```
-
-**Plans complete (Phase 2):** 02-01 ✓, 02-02 ✓, 02-03 ✓, 02-04 ✓
-**Requirements delivered:** LANC-01 ✓, LANC-02 ✓, LANC-03 ✓, LANC-04 ✓, LANC-05 ✓, LANC-06 ✓, DASH-01 ✓, DASH-02 ✓ (AUTH-01, AUTH-02 previously)
-
----
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-01 — Milestone v2.0 started
 
 ## Performance Metrics
 
