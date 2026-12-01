@@ -1,12 +1,15 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionRow.tsx
 // Note: 'use client' is needed because this component handles click events (edit/delete triggers)
-import { useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { useState, useTransition } from 'react'
+import { Check, Pencil, Trash2 } from 'lucide-react'
 import { formatBRL, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { TransactionSheet } from './TransactionSheet'
 import { DeleteDialog } from './DeleteDialog'
+import { seloEmAberto } from '../_lib/selo'
+import { marcarPagoAction } from '@/app/(authed)/visao-geral/_lib/actions'
+import { MarcarPagoDialog } from '@/app/(authed)/visao-geral/_components/MarcarPagoDialog'
 import type { Category } from '@prisma/client'
 
 interface TransactionWithCategory {
@@ -20,6 +23,10 @@ interface TransactionWithCategory {
   notes?: string | null
   pairId: string | null
   category: Category
+  status: 'PAGO' | 'EM_ABERTO'
+  dueDate: Date | null
+  estimatedCents: number | null
+  fixedAccount: { isVariableAmount: boolean } | null
 }
 
 interface TransactionRowProps {
@@ -36,8 +43,37 @@ export function TransactionRow({
 }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [marcarOpen, setMarcarOpen] = useState(false)
+  const [pending, startTransition] = useTransition()
 
   const isEntrada = transaction.type === 'ENTRADA'
+  const emAberto = transaction.status === 'EM_ABERTO'
+  const ehADefinir = emAberto && (transaction.fixedAccount?.isVariableAmount ?? false)
+
+  // Um toque: "a definir" abre o dialog que pede o valor real; o comum quita direto.
+  function handleMarcarPago() {
+    if (ehADefinir) {
+      setMarcarOpen(true)
+    } else {
+      startTransition(async () => {
+        await marcarPagoAction(transaction.id)
+      })
+    }
+  }
+
+  // Pílula âmbar do selo por TIPO (mesmo visual do EM_ABERTO do StatusPill).
+  const selo = emAberto ? (
+    <span className="inline-flex items-center rounded-full bg-[var(--color-empresa-ambar-light)] px-2 py-0.5 text-xs font-semibold text-warning shrink-0">
+      {seloEmAberto(transaction.type)}
+    </span>
+  ) : null
+
+  const vencimento =
+    emAberto && transaction.dueDate ? (
+      <span className="text-xs text-text-secondary font-sans">
+        Vence {formatDate(transaction.dueDate)}
+      </span>
+    ) : null
 
   return (
     <>
@@ -82,15 +118,39 @@ export function TransactionRow({
               {transaction.empresaId === null ? 'Casa' : 'Empresa'}
             </span>
           </div>
-        </div>
-        <span
-          className={cn(
-            'font-mono text-sm font-medium shrink-0 ml-3',
-            isEntrada ? 'text-positive' : 'text-red-600'
+          {emAberto && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {selo}
+              {vencimento}
+            </div>
           )}
-        >
-          {formatBRL(transaction.amountCents)}
-        </span>
+        </div>
+        <div className="flex flex-col items-end gap-2 shrink-0 ml-3">
+          <span
+            className={cn(
+              'font-mono text-sm font-medium',
+              isEntrada ? 'text-positive' : 'text-red-600'
+            )}
+          >
+            {formatBRL(transaction.amountCents)}
+          </span>
+          {emAberto && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                handleMarcarPago()
+              }}
+              disabled={pending}
+              aria-busy={pending}
+              aria-label={`Marcar pago: ${transaction.description}`}
+              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive hover:bg-positive/20 transition-colors disabled:opacity-60"
+            >
+              <Check size={16} aria-hidden="true" />
+              Marcar pago
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Desktop layout: table row */}
@@ -110,8 +170,14 @@ export function TransactionRow({
         <td className="px-4 py-3 text-sm text-text-secondary font-sans whitespace-nowrap">
           {formatDate(transaction.date)}
         </td>
-        <td className="px-4 py-3 text-base text-text-primary max-w-[240px] truncate">
-          {transaction.description}
+        <td className="px-4 py-3 text-base text-text-primary max-w-[240px]">
+          <span className="block truncate">{transaction.description}</span>
+          {emAberto && (
+            <span className="mt-1 flex items-center gap-2 flex-wrap">
+              {selo}
+              {vencimento}
+            </span>
+          )}
         </td>
         <td className="px-4 py-3 text-sm text-text-secondary">
           {transaction.category.name}
@@ -140,6 +206,22 @@ export function TransactionRow({
         </td>
         <td className="px-4 py-3">
           <div className="flex items-center gap-1 justify-end">
+            {emAberto && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleMarcarPago()
+                }}
+                disabled={pending}
+                aria-busy={pending}
+                aria-label={`Marcar pago: ${transaction.description}`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive hover:bg-positive/20 transition-colors disabled:opacity-60"
+              >
+                <Check size={16} aria-hidden="true" />
+                Marcar pago
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
@@ -181,6 +263,21 @@ export function TransactionRow({
           pairId: transaction.pairId,
         }}
       />
+
+      {/* "Marcar pago" para linhas "a definir" (fixa isVariableAmount): reusa o
+          dialog da Fase 10, que pede o valor real e chama marcarPagoAction. */}
+      {marcarOpen && (
+        <MarcarPagoDialog
+          open={marcarOpen}
+          onClose={() => setMarcarOpen(false)}
+          transacao={{
+            id: transaction.id,
+            descricao: transaction.description,
+            isVariableAmount: transaction.fixedAccount?.isVariableAmount ?? false,
+            estimatedCents: transaction.estimatedCents,
+          }}
+        />
+      )}
     </>
   )
 }
