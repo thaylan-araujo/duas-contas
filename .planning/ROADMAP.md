@@ -437,7 +437,10 @@ Plans:
   5. As despesas da mãe ficam com categoria "Despesas mãe" e aparecem no bloco Contas
   6. FIXA, empresa e o cálculo "posso gastar" seguem intactos; nada de contagem dupla
 
-**Plans**: TBD (a planejar)
+**Plans**: 2 plans
+Plans:
+- [ ] 14-01-PLAN.md — Migração FixedAccount.categoryId + geração com fallback + leitor do bloco Contas por tipo=CONTA (C1, C2, C6)
+- [ ] 14-02-PLAN.md — Form: seletor de categoria + "parcela atual (X de N)" com inicioDaParcelaAtual (C3, C4)
 
 ---
 
