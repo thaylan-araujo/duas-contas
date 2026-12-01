@@ -198,7 +198,7 @@ O visual é limpo, com fundo cinza-claro, cartões brancos e números em fonte m
 | Elemento | Valor |
 | --- | --- |
 | Fundo da página | #F3F5F7 |
-| Cartões | #FFFFFF, cantos arredondados de 16 px |
+| Cartões | #FFFFFF, cantos arredondados de 24 px, sem sombra (separação pelo contraste fundo cinza × cartão branco) |
 | Texto principal e menu lateral | #0F1B2D |
 | Texto secundário | #5B6675 |
 | Bordas e trilhos de barra | #E3E7EC |
@@ -211,6 +211,11 @@ O visual é limpo, com fundo cinza-claro, cartões brancos e números em fonte m
 
 - Todo valor em dinheiro usa a fonte monoespaçada e o formato R$ 1.234,56.
 - Botões e campos com no mínimo 44 px de altura, para facilitar no celular.
+- Cartões sem sombra: a separação vem do contraste entre o fundo cinza e o cartão branco.
+- Menu lateral e barra superior aparecem como cartões flutuantes (margem ao redor, sem borda colada), com o conteúdo centralizado numa largura máxima.
+- Botões e campos têm cantos de 12 px, mantendo os 44 px de altura mínima.
+- Itens do menu lateral têm cantos de 14 px.
+- Pílulas, chips e toggles continuam totalmente arredondados.
 - Responsivo: no celular, os cartões ficam empilhados e as tabelas rolam na horizontal.
 - Modo escuro é opcional, pode ficar para uma etapa futura.
 
