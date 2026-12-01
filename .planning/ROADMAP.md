@@ -23,6 +23,7 @@
 - [ ] **Phase 11: Reorganização da Casa (IA)** — Visão Geral só-leitura; editar tudo em Lançamentos (abas: Lançamentos · Contas fixas · Tetos); Metas vira item próprio; "Planejamento" sai do menu. Sem migração (ver docs/superpowers/specs/2026-11-27-casa-reorganizacao-ia-design.md)
 - [ ] **Phase 12: Casa em 3 blocos (Contas/Variável/Metas)** — separa obrigações (sem limite) de gasto variável (com limite) de metas; `Category.tipo` CONTA/VARIAVEL; limite só no Variável; Visão Geral limpa (remove "gastos por semana" duplicado). Migração aditiva de 1 campo (ver docs/superpowers/specs/2026-11-30-casa-3-blocos-design.md)
 - [ ] **Phase 13: Parcelamentos (conta fixa com fim)** — compra parcelada (N×) vira conta a pagar mensal rotulada "N/total", entra no "posso gastar", marca pago mês a mês e para na última; progresso "faltam X · termina em". Estende FixedAccount (migração aditiva) (ver docs/superpowers/specs/2026-11-30-parcelamentos-design.md)
+- [ ] **Phase 14: Categoria na conta fixa + "parcela X de N"** — conta fixa ganha categoria própria (ex.: "Despesas mãe") e o bloco Contas passa a listar toda despesa tipo CONTA; no cadastro de parcelamento pede "parcela atual" em vez de "mês da 1ª". Migração aditiva de 1 campo (FixedAccount.categoryId)
 
 ---
 
@@ -421,6 +422,22 @@ Plans:
 - [ ] 13-01-PLAN.md — Migração aditiva (FixedAccount) + motor de geração PARCELADA (STOP após N, rótulo N/total, idempotente; FIXA inalterada) — C2, C3
 - [ ] 13-02-PLAN.md — Cadastro: toggle "É parcelado?" + nº/mês da 1ª/local no FixedAccountSheet + schema refine — C1, C5
 - [ ] 13-03-PLAN.md — Progresso no bloco 📄 Contas: "N/total" + "faltam X de N · termina em mmm/aaaa" + local; marcar pago reusado — C4, C6
+
+### Phase 14: Categoria na conta fixa + "parcela X de N"
+
+**Goal**: (a) Conta fixa pode ter categoria própria (não cair tudo em "Contas fixas") — ex.: tagar as despesas da mãe como "Despesas mãe" — e o bloco Contas passa a listar toda despesa tipo CONTA; (b) no cadastro de parcelamento, pedir "parcela atual (X de N)" em vez de "mês da 1ª parcela", calculando o início sozinho (evita o erro de número).
+**Mode:** mvp
+**Depends on**: Phase 10 (geração) + Phase 12 (tipo/bloco Contas) + Phase 13 (parcelamento)
+**Success Criteria** (what must be TRUE):
+
+  1. `FixedAccount.categoryId` (opcional, categoria da Casa) — migração aditiva; a geração mensal usa essa categoria (fallback "Contas fixas" quando vazio)
+  2. O bloco 📄 Contas passa a listar toda despesa da Casa com categoria tipo=CONTA (não só a categoria "Contas fixas"), para que fixas etiquetadas (ex.: "Despesas mãe") apareçam; o total "posso gastar" não muda
+  3. O formulário da conta fixa tem um seletor de categoria (categorias da Casa)
+  4. No cadastro de parcelamento, o campo é "parcela atual (X de N)"; o app calcula `parcelaInicioMonth` = mês atual − (X−1); editar/criar funciona
+  5. As despesas da mãe ficam com categoria "Despesas mãe" e aparecem no bloco Contas
+  6. FIXA, empresa e o cálculo "posso gastar" seguem intactos; nada de contagem dupla
+
+**Plans**: TBD (a planejar)
 
 ---
 
