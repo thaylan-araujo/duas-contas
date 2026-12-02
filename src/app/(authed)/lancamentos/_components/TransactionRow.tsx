@@ -7,6 +7,7 @@ import { formatBRL, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { TransactionSheet } from './TransactionSheet'
 import { DeleteDialog } from './DeleteDialog'
+import { CategoriaIcone } from './CategoriaIcone'
 import { seloEmAberto } from '../_lib/selo'
 import { marcarPagoAction } from '@/app/(authed)/visao-geral/_lib/actions'
 import { MarcarPagoDialog } from '@/app/(authed)/visao-geral/_components/MarcarPagoDialog'
@@ -86,7 +87,11 @@ export function TransactionRow({
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSheetOpen(true) }}
         aria-label={`Editar lançamento: ${transaction.description}`}
       >
-        <div className="flex flex-col gap-1 flex-1 min-w-0">
+        <CategoriaIcone
+          categoryId={transaction.categoryId}
+          nome={transaction.category.name}
+        />
+        <div className="flex flex-col gap-1 flex-1 min-w-0 ml-3">
           <div className="flex items-center gap-2">
             <span
               className={cn(
@@ -180,7 +185,13 @@ export function TransactionRow({
           )}
         </td>
         <td className="px-4 py-3 text-sm text-text-secondary">
-          {transaction.category.name}
+          <span className="inline-flex items-center gap-2">
+            <CategoriaIcone
+              categoryId={transaction.categoryId}
+              nome={transaction.category.name}
+            />
+            {transaction.category.name}
+          </span>
         </td>
         <td className="px-4 py-3">
           <span

@@ -6,8 +6,10 @@ import { ArrowLeftRight, Plus } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
+import { formatBRL, formatDate } from '@/lib/format'
 import { TransactionRow } from './TransactionRow'
 import { TransactionSheet } from './TransactionSheet'
+import { agruparPorData, calcularTotais, ehHoje } from '../_lib/lista-visual'
 import type { Category } from '@prisma/client'
 
 interface TransactionWithCategory {
@@ -48,6 +50,12 @@ export function TransactionList({
   const monthLabel = format(parseISO(currentMonth + '-01'), 'MMM/yyyy', {
     locale: ptBR,
   })
+
+  // Visual-only: agrupamento por data, totais e "hoje" derivam SÓ dos lançamentos
+  // já carregados (funções puras testadas) — sem query, serviço ou cálculo novo.
+  const grupos = agruparPorData(transactions)
+  const { saldoCents, previstoCents } = calcularTotais(transactions)
+  const hoje = new Date()
 
   function handleNewTransaction() {
     if (onNewTransaction) {
@@ -93,22 +101,74 @@ export function TransactionList({
     )
   }
 
+  // Rodapé de totais do cartão (Σ pago × Σ tudo). Fase 17 só acrescenta filtros
+  // ACIMA da lista — esta seção fica isolada e pronta pra isso.
+  const rodapeTotais = (
+    <div className="flex flex-col items-end gap-1 border-t border-border bg-bg px-4 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-8">
+      <div className="flex items-baseline gap-2">
+        <span className="text-sm text-text-secondary">Saldo</span>
+        <span className="font-mono text-base font-semibold text-text-primary">
+          {formatBRL(saldoCents)}
+        </span>
+      </div>
+      <div className="flex items-baseline gap-2">
+        <span className="text-sm text-text-secondary">Previsto</span>
+        <span className="font-mono text-base font-semibold text-text-primary">
+          {formatBRL(previstoCents)}
+        </span>
+      </div>
+    </div>
+  )
+
+  // Subcabeçalho fino de um grupo de dia; "Hoje" destacado.
+  function SubcabecalhoDia({ dateKey }: { dateKey: string }) {
+    const data = parseISO(dateKey)
+    const hojeMarcado = ehHoje(data, hoje)
+    return (
+      <div className="border-b border-border bg-bg px-4 py-2">
+        {hojeMarcado ? (
+          <span className="text-sm font-semibold text-text-primary">Hoje</span>
+        ) : (
+          <span className="text-sm text-text-secondary font-sans">
+            {formatDate(data)}
+          </span>
+        )}
+      </div>
+    )
+  }
+
   return (
     <>
-      {/* Mobile: stacked card list */}
+      {/* Mobile: cartão único — cabeçalho + grupos por data + rodapé de totais */}
       <div className="lg:hidden bg-card rounded-card border border-border overflow-hidden">
-        {transactions.map((t) => (
-          <TransactionRow
-            key={t.id}
-            transaction={t}
-            categories={categories}
-            empresaIdContexto={empresaIdContexto}
-          />
+        <div className="border-b border-border px-4 py-3">
+          <h2 className="text-sm font-semibold text-text-primary">
+            Lançamentos de {monthLabel}
+          </h2>
+        </div>
+        {grupos.map((grupo) => (
+          <div key={grupo.dateKey}>
+            <SubcabecalhoDia dateKey={grupo.dateKey} />
+            {grupo.items.map((t) => (
+              <TransactionRow
+                key={t.id}
+                transaction={t}
+                categories={categories}
+                empresaIdContexto={empresaIdContexto}
+              />
+            ))}
+          </div>
         ))}
+        {rodapeTotais}
       </div>
 
-      {/* Desktop: table */}
+      {/* Desktop: cartão único com tabela agrupada por data + rodapé de totais */}
       <div className="hidden lg:block bg-card rounded-card border border-border overflow-hidden overflow-x-auto">
+        <div className="border-b border-border px-4 py-3">
+          <h2 className="text-sm font-semibold text-text-primary">
+            Lançamentos de {monthLabel}
+          </h2>
+        </div>
         <table className="w-full">
           <thead>
             <tr className="border-b border-border bg-bg">
@@ -135,17 +195,37 @@ export function TransactionList({
               </th>
             </tr>
           </thead>
-          <tbody>
-            {transactions.map((t) => (
-              <TransactionRow
-                key={t.id}
-                transaction={t}
-                categories={categories}
-                empresaIdContexto={empresaIdContexto}
-              />
-            ))}
-          </tbody>
+          {grupos.map((grupo) => {
+            const data = parseISO(grupo.dateKey)
+            const hojeMarcado = ehHoje(data, hoje)
+            return (
+              <tbody key={grupo.dateKey}>
+                <tr className="border-b border-border bg-bg">
+                  <td colSpan={7} className="px-4 py-2">
+                    {hojeMarcado ? (
+                      <span className="text-sm font-semibold text-text-primary">
+                        Hoje
+                      </span>
+                    ) : (
+                      <span className="text-sm text-text-secondary font-sans">
+                        {formatDate(data)}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+                {grupo.items.map((t) => (
+                  <TransactionRow
+                    key={t.id}
+                    transaction={t}
+                    categories={categories}
+                    empresaIdContexto={empresaIdContexto}
+                  />
+                ))}
+              </tbody>
+            )
+          })}
         </table>
+        {rodapeTotais}
       </div>
 
       <TransactionSheet
