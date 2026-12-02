@@ -34,7 +34,7 @@
 ### Trilha A — Linguagem visual (forma, não cor)
 
 - [ ] **Phase 15: Tokens de forma + layout flutuante** — cantos novos (cartão 24 / menu 28 / item 14 / botões-campos 12 / pílula), espaçamento generoso, menu lateral em cartão flutuante, barra superior em cartão, cartões sem sombra. Zero risco de dados — entrega a "cara nova" cedo.
-- [ ] **Phase 16: Componentes + microinterações** — lista em cartão único com rodapé Saldo×Previsto e ícone redondo de categoria, modais com segmented control, botões/campos/chips/selos no novo padrão (≥44px); destaque do item novo, transições de hover/foco, tooltips em botões só-ícone.
+- [x] **Phase 16: Componentes + microinterações** — lista em cartão único com rodapé Saldo×Previsto e ícone redondo de categoria, modais com segmented control, botões/campos/chips/selos no novo padrão (≥44px); destaque do item novo, transições de hover/foco, tooltips em botões só-ícone. (completed 2026-12-02)
 
 ### Trilha B — Usabilidade de lançar e gerenciar (Casa)
 
@@ -519,7 +519,12 @@ Plans:
   3. Ao criar um lançamento, o item recém-criado ganha um destaque temporário na cor-clara do contexto (Casa/Empresa), sem introduzir cor nova
   4. Usuário vê transições suaves de hover/foco e tooltips nos botões que só têm ícone
 
-**Plans**: TBD
+**Plans**: 3/3 plans complete
+
+- [x] 16-01-PLAN.md
+- [x] 16-02-PLAN.md
+- [x] 16-03-PLAN.md
+
 **UI hint**: yes
 
 ### Phase 17: Filtros, busca e rodapé Saldo×Previsto
@@ -710,7 +715,7 @@ Plans:
 | 13. Parcelamentos (conta fixa com fim) | 0/3 | **Planejado (3 fatias — migração+motor, cadastro, progresso)** | - |
 | 14. Categoria na conta fixa + "parcela X de N" | 2/2 | Complete | 2026-12-01 |
 | 15. Tokens de forma + layout flutuante | 1/2 | In Progress|  |
-| 16. Componentes + microinterações | 0/? | Not started | - |
+| 16. Componentes + microinterações | 3/3 | Complete   | 2026-12-02 |
 | 17. Filtros, busca e rodapé Saldo×Previsto | 0/? | Not started | - |
 | 18. Lançamento rápido | 0/? | Not started | - |
 | 19. Seleção em massa + drawer de detalhes | 0/? | Not started | - |

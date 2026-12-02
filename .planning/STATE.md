@@ -3,17 +3,17 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: — Cara nova + usabilidade
 current_phase: 15
-status: roadmapped
-stopped_at: 15-01 código pronto; aguardando checkpoint humano (verificação visual) na Task 4
-last_updated: "2026-12-01T21:15:27.343Z"
+status: in_progress
+stopped_at: Completed 16-02-PLAN.md (segmented control + botões/campos/selos no novo padrão de forma)
+last_updated: "2026-12-02T10:52:44.138Z"
 last_activity: 2026-12-01
 last_activity_desc: Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
 progress:
   total_phases: 27
-  completed_phases: 9
-  total_plans: 33
-  completed_plans: 32
-  percent: 33
+  completed_phases: 11
+  total_plans: 36
+  completed_plans: 36
+  percent: 41
 ---
 
 # Project State: Duas Contas
@@ -109,7 +109,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-01T21:15:27.242Z
+**Last session:** 2026-12-02T10:52:44.123Z
 **Stopped at:** 15-01 código pronto; aguardando checkpoint humano (verificação visual) na Task 4
 **Resume file:** None
 

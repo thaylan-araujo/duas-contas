@@ -156,8 +156,8 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 
 - [ ] **VIS-01**: Usuário vê o app com tokens de forma novos — cantos maiores (cartões 24px, menu 28px, item 14px, botões/campos 12px), pílulas totalmente arredondadas e espaçamento mais generoso, usando só os tokens de cor existentes.
 - [ ] **VIS-02**: Usuário vê o menu lateral como cartão flutuante (margem da borda, altura total) e a barra superior em cartão, com conteúdo em largura máxima; cartões sem sombra (separação pelo contraste fundo×cartão).
-- [ ] **VIS-03**: Usuário vê a lista de lançamentos em um cartão único (cabeçalho, grupos por data, rodapé de totais) com ícone redondo de categoria, e os modais com segmented control nas abas; botões, campos, chips e selos no novo padrão de forma (≥44px mantidos).
-- [ ] **VIS-04**: Usuário percebe microinterações — destaque temporário do item recém-criado (na cor-clara do contexto, sem cor nova), transições suaves de hover/foco e tooltips nos botões que só têm ícone.
+- [x] **VIS-03**: Usuário vê a lista de lançamentos em um cartão único (cabeçalho, grupos por data, rodapé de totais) com ícone redondo de categoria, e os modais com segmented control nas abas; botões, campos, chips e selos no novo padrão de forma (≥44px mantidos).
+- [x] **VIS-04**: Usuário percebe microinterações — destaque temporário do item recém-criado (na cor-clara do contexto, sem cor nova), transições suaves de hover/foco e tooltips nos botões que só têm ícone.
 
 ### USO — Usabilidade de lançar e gerenciar (Casa)
 
