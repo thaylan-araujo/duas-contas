@@ -5,6 +5,12 @@ import { useState, useTransition } from 'react'
 import { Check, Pencil, Trash2 } from 'lucide-react'
 import { formatBRL, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  TooltipProvider,
+} from '@/components/ui/tooltip'
 import { TransactionSheet } from './TransactionSheet'
 import { DeleteDialog } from './DeleteDialog'
 import { CategoriaIcone } from './CategoriaIcone'
@@ -216,40 +222,52 @@ export function TransactionRow({
           </span>
         </td>
         <td className="px-4 py-3">
-          <div className="flex items-center gap-1 justify-end">
-            {emAberto && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleMarcarPago()
-                }}
-                disabled={pending}
-                aria-busy={pending}
-                aria-label={`Marcar pago: ${transaction.description}`}
-                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive hover:bg-positive/20 transition-colors disabled:opacity-60"
-              >
-                <Check size={16} aria-hidden="true" />
-                Marcar pago
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              aria-label={`Editar ${transaction.description}`}
-              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-bg text-text-secondary hover:text-text-primary transition-colors"
-            >
-              <Pencil size={16} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setDeleteOpen(true)}
-              aria-label={`Excluir ${transaction.description}`}
-              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-red-50 text-red-600 transition-colors"
-            >
-              <Trash2 size={16} aria-hidden="true" />
-            </button>
-          </div>
+          <TooltipProvider delayDuration={200}>
+            <div className="flex items-center gap-1 justify-end">
+              {emAberto && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleMarcarPago()
+                  }}
+                  disabled={pending}
+                  aria-busy={pending}
+                  aria-label={`Marcar pago: ${transaction.description}`}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive hover:bg-positive/20 transition-colors disabled:opacity-60"
+                >
+                  <Check size={16} aria-hidden="true" />
+                  Marcar pago
+                </button>
+              )}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setSheetOpen(true)}
+                    aria-label={`Editar ${transaction.description}`}
+                    className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-bg text-text-secondary hover:text-text-primary transition-colors"
+                  >
+                    <Pencil size={16} aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Editar</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteOpen(true)}
+                    aria-label={`Excluir ${transaction.description}`}
+                    className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-red-50 text-red-600 transition-colors"
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Excluir</TooltipContent>
+              </Tooltip>
+            </div>
+          </TooltipProvider>
         </td>
       </tr>
 
