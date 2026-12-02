@@ -1,7 +1,8 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionList.tsx
 // 'use client' needed because it contains TransactionRow which requires client-side interactions
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { ArrowLeftRight, Plus } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -46,6 +47,24 @@ export function TransactionList({
   empresaIdContexto = null,
 }: TransactionListProps) {
   const [createSheetOpen, setCreateSheetOpen] = useState(false)
+
+  // Destaque da linha recém-criada: lê ?novo=<id> uma única vez, guarda o id em
+  // estado efêmero e limpa o param da URL para não repetir no refresh. Não toca
+  // nos deep-links ?aba/?month/?empresaId.
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const pathname = usePathname()
+  const [novoId, setNovoId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const novo = searchParams.get('novo')
+    if (!novo) return
+    setNovoId(novo)
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete('novo')
+    const qs = params.toString()
+    router.replace(qs ? `${pathname}?${qs}` : pathname)
+  }, [searchParams, pathname, router])
 
   const monthLabel = format(parseISO(currentMonth + '-01'), 'MMM/yyyy', {
     locale: ptBR,
@@ -155,6 +174,7 @@ export function TransactionList({
                 transaction={t}
                 categories={categories}
                 empresaIdContexto={empresaIdContexto}
+                destacar={t.id === novoId}
               />
             ))}
           </div>
@@ -219,6 +239,7 @@ export function TransactionList({
                     transaction={t}
                     categories={categories}
                     empresaIdContexto={empresaIdContexto}
+                    destacar={t.id === novoId}
                   />
                 ))}
               </tbody>

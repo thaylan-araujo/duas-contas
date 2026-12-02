@@ -1,6 +1,7 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionSheet.tsx
 import { useEffect, useState, useTransition } from 'react'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -94,6 +95,12 @@ export function TransactionSheet({
 }: TransactionSheetProps) {
   const isEditing = !!transaction
   const isPaired = transaction?.pairId !== null && transaction?.pairId !== undefined
+
+  // Preserva os deep-links existentes (?aba/?month/?empresaId) ao marcar o ?novo=<id>
+  // que dispara o destaque transitório da linha recém-criada.
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const pathname = usePathname()
 
   const [isPending, startTransition] = useTransition()
 
@@ -293,16 +300,28 @@ export function TransactionSheet({
     }
 
     startTransition(async () => {
-      let result
+      // id da linha recém-criada — só no caminho de criação (destaque visual).
+      let novoCriadoId: string | undefined
+
+      let result: { success: boolean; error?: string }
       if (isEditing && transaction) {
         result = await updateTransactionAction(null, { ...data, id: transaction.id })
       } else {
-        result = await createTransactionAction(null, data)
+        const criada = await createTransactionAction(null, data)
+        result = criada
+        novoCriadoId = criada.id
       }
 
       if (result.success) {
         onClose()
         reset()
+        // Destaque da linha recém-criada: só na CRIAÇÃO e quando há id novo.
+        // Marca ?novo=<id> preservando os demais params (aba/month/empresaId).
+        if (!isEditing && novoCriadoId) {
+          const params = new URLSearchParams(searchParams.toString())
+          params.set('novo', novoCriadoId)
+          router.push(`${pathname}?${params.toString()}`)
+        }
       } else {
         setError('root', { message: result.error ?? 'Erro desconhecido.' })
       }

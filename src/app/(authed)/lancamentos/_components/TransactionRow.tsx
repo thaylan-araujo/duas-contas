@@ -1,7 +1,7 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionRow.tsx
 // Note: 'use client' is needed because this component handles click events (edit/delete triggers)
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { Check, Pencil, Trash2 } from 'lucide-react'
 import { formatBRL, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -41,17 +41,38 @@ interface TransactionRowProps {
   categories: Category[]
   // empresaId do contexto ativo (null = Casa) — contexto da tela de lançamentos.
   empresaIdContexto?: string | null
+  // true quando esta é a linha recém-criada (?novo=<id>) — pisca ~1,5s na
+  // cor-clara do contexto e volta ao normal. Sem cor nova.
+  destacar?: boolean
 }
 
 export function TransactionRow({
   transaction,
   categories,
   empresaIdContexto = null,
+  destacar = false,
 }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [marcarOpen, setMarcarOpen] = useState(false)
   const [pending, startTransition] = useTransition()
+
+  // Destaque transitório: liga quando `destacar` chega true e desliga após ~1,5s.
+  const [piscando, setPiscando] = useState(false)
+  useEffect(() => {
+    if (!destacar) return
+    setPiscando(true)
+    const t = setTimeout(() => setPiscando(false), 1500)
+    return () => clearTimeout(t)
+  }, [destacar])
+
+  // Tinta-clara pelo contexto da linha (sem cor nova): Casa = azul-claro,
+  // Empresa = laranja-claro. Só cor de fundo + transição suave (não move layout).
+  const destaqueClasse = piscando
+    ? transaction.empresaId === null
+      ? 'bg-casa-light'
+      : 'bg-empresa-light'
+    : ''
 
   const isEntrada = transaction.type === 'ENTRADA'
   const emAberto = transaction.status === 'EM_ABERTO'
@@ -86,7 +107,10 @@ export function TransactionRow({
     <>
       {/* Mobile layout: stacked card row */}
       <div
-        className="lg:hidden flex items-start justify-between p-4 border-b border-border last:border-0 hover:bg-bg/60 cursor-pointer"
+        className={cn(
+          'lg:hidden flex items-start justify-between p-4 border-b border-border last:border-0 hover:bg-bg/60 cursor-pointer transition-colors duration-500',
+          destaqueClasse
+        )}
         onClick={() => setSheetOpen(true)}
         role="button"
         tabIndex={0}
@@ -165,7 +189,12 @@ export function TransactionRow({
       </div>
 
       {/* Desktop layout: table row */}
-      <tr className="hidden lg:table-row hover:bg-bg/60 border-b border-border last:border-0">
+      <tr
+        className={cn(
+          'hidden lg:table-row hover:bg-bg/60 border-b border-border last:border-0 transition-colors duration-500',
+          destaqueClasse
+        )}
+      >
         <td className="px-4 py-3">
           <span
             className={cn(

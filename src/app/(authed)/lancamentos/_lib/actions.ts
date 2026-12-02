@@ -41,7 +41,7 @@ async function getUserId(): Promise<string> {
 export async function createTransactionAction(
   _prev: unknown,
   data: TransactionFormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; id?: string }> {
   const parsed = transactionSchema.safeParse(data)
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0].message }
@@ -49,10 +49,12 @@ export async function createTransactionAction(
 
   try {
     const userId = await getUserId()
-    await createTransactionService({ ...parsed.data, userId })
+    // O id só alimenta o destaque visual da linha recém-criada (?novo=<id>).
+    // Nenhuma regra/cálculo muda — apenas deixamos de descartar o retorno do service.
+    const criada = await createTransactionService({ ...parsed.data, userId })
     revalidatePath('/lancamentos')
     revalidatePath('/visao-geral')
-    return { success: true }
+    return { success: true, id: criada.id }
   } catch {
     return {
       success: false,
