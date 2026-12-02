@@ -1,0 +1,125 @@
+// src/app/(authed)/lancamentos/_lib/lista-visual.ts
+// Funções PURAS da lista de lançamentos em cartão único (Fase 16, Fatia 1).
+// Derivam só dos lançamentos já carregados — sem query, sem serviço, sem Prisma,
+// sem schema. Nenhuma regra de "posso gastar"/teto: Saldo e Previsto são meras
+// somas dos itens exibidos. As classes de cor são ESTÁTICAS e completas (nunca
+// interpoladas), como em src/lib/empresa-cores.ts, para o JIT do Tailwind v4.
+
+/**
+ * Shape mínimo consumido pelas funções desta lib. Definido localmente para não
+ * acoplar ao Prisma — qualquer objeto com estes campos serve.
+ */
+export interface LinhaLista {
+  id: string
+  date: Date
+  type: 'ENTRADA' | 'SAIDA'
+  status: 'PAGO' | 'EM_ABERTO'
+  amountCents: number
+  categoryId: string
+}
+
+/** Grupo de um dia: chave YYYY-MM-DD + itens na ordem de entrada. */
+export interface GrupoDia<T extends { date: Date }> {
+  dateKey: string
+  items: T[]
+}
+
+/** Descritor de cor do ícone de categoria — classes estáticas da paleta. */
+export interface CorCategoria {
+  bgLight: string
+  text: string
+}
+
+/** Zero-padding local (evita dependência de locale/timezone). */
+function pad2(n: number): string {
+  return n < 10 ? `0${n}` : String(n)
+}
+
+/** Chave de dia local (YYYY-MM-DD) — não usa UTC para casar com o fuso do usuário. */
+function chaveDia(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
+}
+
+/**
+ * Agrupa os lançamentos por dia (data local), com os grupos ordenados do mais
+ * recente para o mais antigo. A ordem dos itens DENTRO de cada grupo é a ordem
+ * de entrada (preservada). Pura: não muta o array recebido.
+ */
+export function agruparPorData<T extends { date: Date }>(
+  transactions: T[]
+): GrupoDia<T>[] {
+  const mapa = new Map<string, T[]>()
+  for (const t of transactions) {
+    const key = chaveDia(t.date)
+    const bucket = mapa.get(key)
+    if (bucket) {
+      bucket.push(t)
+    } else {
+      mapa.set(key, [t])
+    }
+  }
+  return Array.from(mapa.entries())
+    .map(([dateKey, items]) => ({ dateKey, items }))
+    .sort((a, b) => (a.dateKey < b.dateKey ? 1 : a.dateKey > b.dateKey ? -1 : 0))
+}
+
+/**
+ * Verdadeiro se `date` cai no mesmo dia local que `hoje`. A data de referência
+ * é injetável para os testes não dependerem do relógio.
+ */
+export function ehHoje(date: Date, hoje: Date): boolean {
+  return (
+    date.getFullYear() === hoje.getFullYear() &&
+    date.getMonth() === hoje.getMonth() &&
+    date.getDate() === hoje.getDate()
+  )
+}
+
+/** Sinal do valor por tipo: ENTRADA soma, SAIDA subtrai. */
+function sinal(t: Pick<LinhaLista, 'type' | 'amountCents'>): number {
+  return t.type === 'ENTRADA' ? t.amountCents : -t.amountCents
+}
+
+/**
+ * Totais do rodapé do cartão:
+ * - saldoCents    = Σ dos lançamentos PAGO (ENTRADA soma, SAIDA subtrai)
+ * - previstoCents = Σ de TODOS (PAGO + EM_ABERTO), mesmo sinal por tipo
+ * Mera soma dos itens já carregados — sem regra de negócio.
+ */
+export function calcularTotais(
+  transactions: Pick<LinhaLista, 'type' | 'status' | 'amountCents'>[]
+): { saldoCents: number; previstoCents: number } {
+  let saldoCents = 0
+  let previstoCents = 0
+  for (const t of transactions) {
+    const v = sinal(t)
+    previstoCents += v
+    if (t.status === 'PAGO') saldoCents += v
+  }
+  return { saldoCents, previstoCents }
+}
+
+/**
+ * Paleta FIXA de 5 cores de categoria. Classes COMPLETAS e ESTÁTICAS — nunca
+ * montar por interpolação (o JIT do Tailwind v4 não detecta classes dinâmicas).
+ * Todos os tokens já existem no @theme (--color-empresa-*(-light)).
+ */
+const PALETA_CATEGORIA: readonly CorCategoria[] = [
+  { bgLight: 'bg-empresa-verde-light', text: 'text-empresa-verde' },
+  { bgLight: 'bg-empresa-roxo-light', text: 'text-empresa-roxo' },
+  { bgLight: 'bg-empresa-rosa-light', text: 'text-empresa-rosa' },
+  { bgLight: 'bg-empresa-ambar-light', text: 'text-empresa-ambar' },
+  { bgLight: 'bg-empresa-cinza-light', text: 'text-empresa-cinza' },
+]
+
+/**
+ * Cor determinística para um categoryId: hash simples (soma de char codes) →
+ * índice na paleta fixa. Mesmo id sempre devolve a mesma cor.
+ */
+export function corDaCategoria(categoryId: string): CorCategoria {
+  let hash = 0
+  for (let i = 0; i < categoryId.length; i++) {
+    hash = (hash + categoryId.charCodeAt(i)) % PALETA_CATEGORIA.length
+  }
+  return PALETA_CATEGORIA[hash]
+}
