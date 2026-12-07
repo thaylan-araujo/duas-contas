@@ -119,6 +119,10 @@ export async function getOrCopyCategoryBudgets(
  * Lançamentos Casa SAIDA do mês (date, amountCents, categoryId, categoryName)
  * para alimentar groupWeeklyByCategory (função pura — D-04). Casa fixa
  * (empresaId null) e sempre filtrado por userId.
+ *
+ * O semanal é só gasto VARIÁVEL: contas fixas (category.tipo=CONTA — aluguel,
+ * água, luz, parcelas, "Despesas mãe", "Cartão de crédito") NÃO entram no
+ * gráfico "Gastos por semana". Mesmo filtro de getVariavelCategorySpending.
  */
 export async function getCasaWeeklyTransactions(
   userId: string,
@@ -133,6 +137,7 @@ export async function getCasaWeeklyTransactions(
       empresaId: null, // Casa
       type: 'SAIDA',
       status: 'PAGO', // R-1: semanal conta só o que foi pago (gêmeo de visao-geral)
+      category: { is: { tipo: 'VARIAVEL' } }, // semanal = só gasto variável; contas tipo=CONTA fora
       date: { gte: start, lte: end },
     },
     select: {
