@@ -543,7 +543,9 @@ Plans:
   3. Usuário vê o rodapé da lista com o saldo (realizado/pago) e o previsto (inclui em aberto) no mesmo cartão
   4. Usuário vê os lançamentos agrupados por data com cabeçalhos de dia e "Hoje" destacado
 
-**Plans**: TBD
+**Plans**: 2 plans
+- [ ] 17-01-PLAN.md — Função pura `filtrarLancamentos` (tipo/categoria/status/busca) + testes (TDD, wave 1)
+- [ ] 17-02-PLAN.md — Barra de filtros/busca + "Limpar" + rodapé filtrado na TransactionList (wave 2)
 **UI hint**: yes
 
 ### Phase 18: Lançamento rápido
