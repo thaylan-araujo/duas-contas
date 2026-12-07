@@ -4,15 +4,11 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useContaStore, empresaIdDoContexto } from '@/store/conta'
 import {
   LayoutGrid,
   PlusCircle,
   Target,
-  Briefcase,
   Menu,
-  CreditCard,
-  Layers,
   Calendar,
   FileText,
 } from 'lucide-react'
@@ -27,52 +23,27 @@ interface NavItem {
   label: string
   href: string
   icon: React.ComponentType<{ size?: number; className?: string }>
-  isEmpresa?: boolean
-  // 'shared' aparece sempre; 'casa'/'empresa' só no contexto correspondente.
-  context: 'shared' | 'casa' | 'empresa'
 }
 
 const primaryItems: NavItem[] = [
-  { label: 'Visão geral', href: '/visao-geral', icon: LayoutGrid, context: 'shared' },
-  { label: 'Lançamentos', href: '/lancamentos', icon: PlusCircle, context: 'shared' },
-  { label: 'Metas', href: '/metas', icon: Target, context: 'casa' },
-  { label: 'Canais e caixa', href: '/canais', icon: Briefcase, isEmpresa: true, context: 'empresa' },
+  { label: 'Visão geral', href: '/visao-geral', icon: LayoutGrid },
+  { label: 'Lançamentos', href: '/lancamentos', icon: PlusCircle },
+  { label: 'Metas', href: '/metas', icon: Target },
 ]
 
 const sheetItems: NavItem[] = [
-  { label: 'Consolidado', href: '/consolidado', icon: Layers, isEmpresa: true, context: 'empresa' },
-  { label: 'Dívidas', href: '/dividas', icon: CreditCard, isEmpresa: true, context: 'empresa' },
-  { label: 'Calendário', href: '/calendario', icon: Calendar, context: 'shared' },
-  { label: 'Relatório mensal', href: '/relatorio', icon: FileText, context: 'shared' },
+  { label: 'Calendário', href: '/calendario', icon: Calendar },
+  { label: 'Relatório mensal', href: '/relatorio', icon: FileText },
 ]
-
-function isEmpresaRoute(pathname: string): boolean {
-  return (
-    pathname.startsWith('/canais') ||
-    pathname.startsWith('/consolidado') ||
-    pathname.startsWith('/dividas')
-  )
-}
 
 export function BottomNav() {
   const pathname = usePathname()
   const [sheetOpen, setSheetOpen] = useState(false)
-  // Propaga o empresaId da empresa ativa para os links (contexto não se perde ao navegar).
-  const contaAtiva = useContaStore((s) => s.contaAtiva)
-  const empresaId = empresaIdDoContexto(contaAtiva)
-  const hrefWith = (href: string) =>
-    empresaId ? `${href}?empresaId=${empresaId}` : href
-  const showInContext = (item: NavItem) =>
-    item.context === 'shared' ||
-    (item.context === 'casa' && !empresaId) ||
-    (item.context === 'empresa' && !!empresaId)
-  const visiblePrimary = primaryItems.filter(showInContext)
-  const visibleSheet = sheetItems.filter(showInContext)
 
-  function getIconColor(href: string, isEmpresa?: boolean): string {
+  function getIconColor(href: string): string {
     const isActive = pathname.startsWith(href)
     if (!isActive) return 'text-text-secondary'
-    return isEmpresa || isEmpresaRoute(href) ? 'text-empresa' : 'text-casa'
+    return 'text-casa'
   }
 
   return (
@@ -82,18 +53,18 @@ export function BottomNav() {
       aria-label="Navegação inferior"
     >
       {/* Primary nav items */}
-      {visiblePrimary.map((item) => {
+      {primaryItems.map((item) => {
         const isActive = pathname.startsWith(item.href)
         return (
           <Link
             key={item.href}
-            href={hrefWith(item.href)}
+            href={item.href}
             className="flex flex-col items-center justify-center min-h-[44px] min-w-[44px] gap-0.5"
             aria-current={isActive ? 'page' : undefined}
           >
             <item.icon
               size={24}
-              className={getIconColor(item.href, item.isEmpresa)}
+              className={getIconColor(item.href)}
               aria-hidden="true"
             />
             <span className="text-[11px] text-text-secondary leading-none">{item.label}</span>
@@ -121,18 +92,16 @@ export function BottomNav() {
             </SheetTitle>
           </SheetHeader>
           <nav className="flex flex-col gap-1 mt-4 pb-4" aria-label="Mais opções">
-            {visibleSheet.map((item) => {
+            {sheetItems.map((item) => {
               const isActive = pathname.startsWith(item.href)
               return (
                 <Link
                   key={item.href}
-                  href={hrefWith(item.href)}
+                  href={item.href}
                   onClick={() => setSheetOpen(false)}
                   className={`flex items-center gap-3 min-h-[44px] px-4 rounded-item transition-colors ${
                     isActive
-                      ? item.isEmpresa || isEmpresaRoute(item.href)
-                        ? 'bg-empresa-light text-empresa'
-                        : 'bg-casa-light text-casa'
+                      ? 'bg-casa-light text-casa'
                       : 'text-text-primary hover:bg-bg'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
