@@ -10,7 +10,14 @@ import { Button } from '@/components/ui/button'
 import { formatBRL, formatDate } from '@/lib/format'
 import { TransactionRow } from './TransactionRow'
 import { TransactionSheet } from './TransactionSheet'
-import { agruparPorData, calcularTotais, ehHoje } from '../_lib/lista-visual'
+import { FilterBar, FILTROS_NEUTROS } from './FilterBar'
+import {
+  agruparPorData,
+  calcularTotais,
+  ehHoje,
+  filtrarLancamentos,
+  type FiltrosLista,
+} from '../_lib/lista-visual'
 import type { Category } from '@prisma/client'
 
 interface TransactionWithCategory {
@@ -48,6 +55,11 @@ export function TransactionList({
 }: TransactionListProps) {
   const [createSheetOpen, setCreateSheetOpen] = useState(false)
 
+  // Estado dos filtros da barra (Fase 17, Fatia 2) — vive aqui (levantado) e é
+  // consumido pela FilterBar. A filtragem é no cliente, sobre os lançamentos do
+  // mês já carregados, via a função pura filtrarLancamentos (Fatia 1).
+  const [filtros, setFiltros] = useState<FiltrosLista>(FILTROS_NEUTROS)
+
   // Destaque da linha recém-criada: lê ?novo=<id> uma única vez, guarda o id em
   // estado efêmero e limpa o param da URL para não repetir no refresh. Não toca
   // nos deep-links ?aba/?month/?empresaId.
@@ -70,10 +82,12 @@ export function TransactionList({
     locale: ptBR,
   })
 
-  // Visual-only: agrupamento por data, totais e "hoje" derivam SÓ dos lançamentos
-  // já carregados (funções puras testadas) — sem query, serviço ou cálculo novo.
-  const grupos = agruparPorData(transactions)
-  const { saldoCents, previstoCents } = calcularTotais(transactions)
+  // Visual-only: aplica os filtros (no cliente) e depois agrupa/totaliza SÓ sobre
+  // o conjunto FILTRADO — funções puras testadas, sem query/serviço/cálculo novo.
+  // Sem filtro ativo, `filtradas === transactions` (comportamento idêntico à Fase 16).
+  const filtradas = filtrarLancamentos(transactions, filtros)
+  const grupos = agruparPorData(filtradas)
+  const { saldoCents, previstoCents } = calcularTotais(filtradas)
   const hoje = new Date()
 
   function handleNewTransaction() {
@@ -139,6 +153,23 @@ export function TransactionList({
     </div>
   )
 
+  // Nenhum resultado para os filtros atuais (há lançamentos no mês, mas nada casa).
+  const semResultadoFiltro = filtradas.length === 0
+
+  // Barra de filtros reutilizada em ambos os ramos (mobile e desktop).
+  const barraFiltros = (
+    <FilterBar filtros={filtros} onChange={setFiltros} categorias={categories} />
+  )
+
+  // Estado vazio curto quando o filtro não casa nada (a barra continua visível).
+  const estadoVazioFiltrado = (
+    <div className="px-4 py-12 text-center">
+      <p className="text-base text-text-secondary">
+        Nenhum lançamento com esses filtros
+      </p>
+    </div>
+  )
+
   // Subcabeçalho fino de um grupo de dia; "Hoje" destacado.
   function SubcabecalhoDia({ dateKey }: { dateKey: string }) {
     const data = parseISO(dateKey)
@@ -158,39 +189,49 @@ export function TransactionList({
 
   return (
     <>
-      {/* Mobile: cartão único — cabeçalho + grupos por data + rodapé de totais */}
-      <div className="lg:hidden bg-card rounded-card border border-border overflow-hidden">
-        <div className="border-b border-border px-4 py-3">
-          <h2 className="text-sm font-semibold text-text-primary">
-            Lançamentos de {monthLabel}
-          </h2>
-        </div>
-        {grupos.map((grupo) => (
-          <div key={grupo.dateKey}>
-            <SubcabecalhoDia dateKey={grupo.dateKey} />
-            {grupo.items.map((t) => (
-              <TransactionRow
-                key={t.id}
-                transaction={t}
-                categories={categories}
-                empresaIdContexto={empresaIdContexto}
-                destacar={t.id === novoId}
-              />
-            ))}
+      {/* Mobile: barra de filtros + cartão (cabeçalho + grupos/vazio + rodapé) */}
+      <div className="lg:hidden space-y-3">
+        {barraFiltros}
+        <div className="bg-card rounded-card border border-border overflow-hidden">
+          <div className="border-b border-border px-4 py-3">
+            <h2 className="text-sm font-semibold text-text-primary">
+              Lançamentos de {monthLabel}
+            </h2>
           </div>
-        ))}
-        {rodapeTotais}
+          {semResultadoFiltro
+            ? estadoVazioFiltrado
+            : grupos.map((grupo) => (
+                <div key={grupo.dateKey}>
+                  <SubcabecalhoDia dateKey={grupo.dateKey} />
+                  {grupo.items.map((t) => (
+                    <TransactionRow
+                      key={t.id}
+                      transaction={t}
+                      categories={categories}
+                      empresaIdContexto={empresaIdContexto}
+                      destacar={t.id === novoId}
+                    />
+                  ))}
+                </div>
+              ))}
+          {rodapeTotais}
+        </div>
       </div>
 
-      {/* Desktop: cartão único com tabela agrupada por data + rodapé de totais */}
-      <div className="hidden lg:block bg-card rounded-card border border-border overflow-hidden overflow-x-auto">
-        <div className="border-b border-border px-4 py-3">
-          <h2 className="text-sm font-semibold text-text-primary">
-            Lançamentos de {monthLabel}
-          </h2>
-        </div>
-        <table className="w-full">
-          <thead>
+      {/* Desktop: barra de filtros + cartão com tabela agrupada + rodapé */}
+      <div className="hidden lg:block space-y-3">
+        {barraFiltros}
+        <div className="bg-card rounded-card border border-border overflow-hidden overflow-x-auto">
+          <div className="border-b border-border px-4 py-3">
+            <h2 className="text-sm font-semibold text-text-primary">
+              Lançamentos de {monthLabel}
+            </h2>
+          </div>
+          {semResultadoFiltro ? (
+            estadoVazioFiltrado
+          ) : (
+            <table className="w-full">
+              <thead>
             <tr className="border-b border-border bg-bg">
               <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-text-secondary">
                 Tipo
@@ -245,8 +286,10 @@ export function TransactionList({
               </tbody>
             )
           })}
-        </table>
-        {rodapeTotais}
+            </table>
+          )}
+          {rodapeTotais}
+        </div>
       </div>
 
       <TransactionSheet
