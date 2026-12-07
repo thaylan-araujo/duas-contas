@@ -100,6 +100,38 @@ export function calcularTotais(
 }
 
 /**
+ * Filtros da barra da lista. Cada campo tem um valor NEUTRO que não filtra:
+ * tipo/status = 'TODOS', categoriaId = 'TODAS', q = '' (ou só espaços).
+ */
+export interface FiltrosLista {
+  tipo: 'TODOS' | 'ENTRADA' | 'SAIDA'
+  categoriaId: string
+  status: 'TODOS' | 'PAGO' | 'EM_ABERTO'
+  q: string
+}
+
+/**
+ * Filtra os lançamentos já carregados aplicando E lógico entre os critérios
+ * ATIVOS — critérios neutros não removem nada. Busca por `description` é
+ * case-insensitive e por substring; q vazia/espaços não filtra. Pura: devolve
+ * um novo array (via filter) e não muta a entrada.
+ */
+export function filtrarLancamentos<
+  T extends Pick<LinhaLista, 'type' | 'status' | 'categoryId'> & {
+    description: string
+  },
+>(lista: readonly T[], f: FiltrosLista): T[] {
+  const termo = f.q.trim().toLowerCase()
+  return lista.filter((item) => {
+    if (f.tipo !== 'TODOS' && item.type !== f.tipo) return false
+    if (f.categoriaId !== 'TODAS' && item.categoryId !== f.categoriaId) return false
+    if (f.status !== 'TODOS' && item.status !== f.status) return false
+    if (termo !== '' && !item.description.toLowerCase().includes(termo)) return false
+    return true
+  })
+}
+
+/**
  * Paleta FIXA de 5 cores de categoria. Classes COMPLETAS e ESTÁTICAS — nunca
  * montar por interpolação (o JIT do Tailwind v4 não detecta classes dinâmicas).
  * Todos os tokens já existem no @theme (--color-empresa-*(-light)).
