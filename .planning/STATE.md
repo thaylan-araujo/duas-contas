@@ -135,6 +135,7 @@ None.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261201-mj6 | Marcar pago na lista de Lançamentos (selo em aberto + botão marcar pago) | 2026-12-01 | ed97916 | [261201-mj6-marcar-pago-na-lista-de-lan-amentos-selo](./quick/261201-mj6-marcar-pago-na-lista-de-lan-amentos-selo/) |
+| 261207-klo | Esconder Empresa da interface (app só pessoal / Casa) | 2026-12-07 | bb64802 | [261207-klo-esconder-empresa-da-interface-app-s-pess](./quick/261207-klo-esconder-empresa-da-interface-app-s-pess/) |
 
 *Last activity: 2026-12-01 - Completed quick task 261201-mj6: Marcar pago na lista de Lançamentos*
 
