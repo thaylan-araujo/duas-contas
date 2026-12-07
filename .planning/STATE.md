@@ -4,16 +4,16 @@ milestone: v2.0
 milestone_name: — Cara nova + usabilidade
 current_phase: 15
 status: in_progress
-stopped_at: Completed 16-02-PLAN.md (segmented control + botões/campos/selos no novo padrão de forma)
-last_updated: "2026-12-02T10:52:44.138Z"
+stopped_at: 17-02 código completo (Tasks 1-2); Task 3 checkpoint visual pendente
+last_updated: "2026-12-07T18:44:10.163Z"
 last_activity: 2026-12-01
 last_activity_desc: Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
 progress:
   total_phases: 27
-  completed_phases: 11
-  total_plans: 36
-  completed_plans: 36
-  percent: 41
+  completed_phases: 12
+  total_plans: 38
+  completed_plans: 38
+  percent: 44
 ---
 
 # Project State: Duas Contas
@@ -50,6 +50,8 @@ Last activity: 2026-12-01 — Roadmap do milestone v2.0 criado (Fases 15–26, 1
 | Phase 02-core-crud P04 | 35 min | 2 tasks | 10 files |
 | Phase 02-core-crud P03 | 32 min | 2 tasks | 8 files |
 | Phase 15 P01 | 3min | 3 tasks | 4 files |
+| Phase 17 P01 | 3min | 2 tasks | 2 files |
+| Phase 17 P02 | ~5 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -109,8 +111,8 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-02T10:52:44.123Z
-**Stopped at:** 15-01 código pronto; aguardando checkpoint humano (verificação visual) na Task 4
+**Last session:** 2026-12-07T18:44:10.081Z
+**Stopped at:** 17-02 código completo (Tasks 1-2); Task 3 checkpoint visual pendente
 **Resume file:** None
 
 **To resume this project:**
@@ -146,3 +148,5 @@ None.
 - [Phase ?]: PRO_LABORE_SENTINEL string in Tipo Select — avoids polluting Prisma TransactionType enum; pró-labore is a UI composite operation not a DB type
 - [Phase ?]: ManageCategoriesButton client wrapper — keeps page.tsx as Server Component, same pattern as NewTransactionButton
 - [Phase ?]: deleteCategoryService checks transaction.count before delete — throws descriptive error with count, never cascades (D-08)
+- [Phase ?]: 17-01: filtrarLancamentos pura (E lógico, neutros nao filtram, busca case-insensitive em description)
+- [Phase ?]: 17-02: shadcn Select para Tipo/Categoria/Status; estado de filtro só local (não URL); FILTROS_NEUTROS/temFiltroAtivo exportados do FilterBar

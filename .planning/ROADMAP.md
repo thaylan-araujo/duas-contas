@@ -38,7 +38,7 @@
 
 ### Trilha B — Usabilidade de lançar e gerenciar (Casa)
 
-- [ ] **Phase 17: Filtros, busca e rodapé Saldo×Previsto** — filtrar a lista por tipo/categoria/status + busca por texto com total filtrado e limpar; rodapé saldo (realizado) × previsto (inclui em aberto) e agrupamento por data com "Hoje" destacado.
+- [x] **Phase 17: Filtros, busca e rodapé Saldo×Previsto** — filtrar a lista por tipo/categoria/status + busca por texto com total filtrado e limpar; rodapé saldo (realizado) × previsto (inclui em aberto) e agrupamento por data com "Hoje" destacado. (completed 2026-12-07)
 - [ ] **Phase 18: Lançamento rápido** — FAB, foco no valor, só valor+categoria obrigatórios, defaults (data=hoje, última conta/contexto, categoria provável por histórico do estabelecimento), "salvar e criar outra" e atalhos de teclado no desktop.
 - [ ] **Phase 19: Seleção em massa + drawer de detalhes** — selecionar vários lançamentos e agir em lote (marcar pago, recategorizar, excluir) por barra flutuante com a soma selecionada; painel lateral (drawer) de detalhes com navegador de parcelas.
 
@@ -543,9 +543,11 @@ Plans:
   3. Usuário vê o rodapé da lista com o saldo (realizado/pago) e o previsto (inclui em aberto) no mesmo cartão
   4. Usuário vê os lançamentos agrupados por data com cabeçalhos de dia e "Hoje" destacado
 
-**Plans**: 2 plans
-- [ ] 17-01-PLAN.md — Função pura `filtrarLancamentos` (tipo/categoria/status/busca) + testes (TDD, wave 1)
-- [ ] 17-02-PLAN.md — Barra de filtros/busca + "Limpar" + rodapé filtrado na TransactionList (wave 2)
+**Plans**: 2/2 plans complete
+
+- [x] 17-01-PLAN.md — Função pura `filtrarLancamentos` (tipo/categoria/status/busca) + testes (TDD, wave 1)
+- [x] 17-02-PLAN.md — Barra de filtros/busca + "Limpar" + rodapé filtrado na TransactionList (wave 2)
+
 **UI hint**: yes
 
 ### Phase 18: Lançamento rápido
@@ -720,7 +722,7 @@ Plans:
 | 14. Categoria na conta fixa + "parcela X de N" | 2/2 | Complete | 2026-12-01 |
 | 15. Tokens de forma + layout flutuante | 1/2 | In Progress|  |
 | 16. Componentes + microinterações | 3/3 | Complete   | 2026-12-02 |
-| 17. Filtros, busca e rodapé Saldo×Previsto | 0/? | Not started | - |
+| 17. Filtros, busca e rodapé Saldo×Previsto | 2/2 | Complete   | 2026-12-07 |
 | 18. Lançamento rápido | 0/? | Not started | - |
 | 19. Seleção em massa + drawer de detalhes | 0/? | Not started | - |
 | 20. Contas a pagar/receber da Empresa | 0/? | Not started | - |
