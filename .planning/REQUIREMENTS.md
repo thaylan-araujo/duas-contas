@@ -167,11 +167,13 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 - [ ] **USO-04**: Usuário pode selecionar vários lançamentos e agir em lote (marcar pago, recategorizar, excluir) por uma barra flutuante que mostra a soma selecionada.
 - [ ] **USO-05**: Usuário pode abrir um painel lateral (drawer) de detalhes do lançamento, com navegador de parcelas quando for parcelado, em vez de trocar de página.
 
-### NEG — Empresa (Simples Nacional)
+### NEG — Empresa (Simples Nacional) — ❌ FORA DE ESCOPO (01/12/2026)
 
-- [ ] **NEG-01**: Usuário pode gerenciar contas a pagar e a receber da Empresa (status pago/em aberto/vencido, marcar baixa) e ver previsto × realizado lado a lado.
-- [ ] **NEG-02**: Usuário vê o DAS calculado de forma realista (faixas/anexos do Simples, RBT12, alíquota efetiva, Fator R) com previsão e lembrete de vencimento.
-- [ ] **NEG-03**: Usuário vê a margem por canal (lucro por venda após taxas do marketplace + impostos).
+> **Empresa descontinuada.** O Duas Contas virou ferramenta **só de controle pessoal**. NEG-01/02/03 saem de escopo; a Empresa foi escondida da interface (passo imediato — quick task) e será removida de código/dados depois, com backup.
+
+- [~] ~~**NEG-01**~~: contas a pagar/receber da Empresa — REMOVIDO (Empresa descontinuada).
+- [~] ~~**NEG-02**~~: DAS real (faixas/RBT12/Fator R) — REMOVIDO (Empresa descontinuada).
+- [~] ~~**NEG-03**~~: margem por canal — REMOVIDO (Empresa descontinuada).
 
 ### GER — Transversais e módulos
 

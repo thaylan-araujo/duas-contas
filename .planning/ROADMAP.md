@@ -42,10 +42,12 @@
 - [ ] **Phase 18: Lançamento rápido** — FAB, foco no valor, só valor+categoria obrigatórios, defaults (data=hoje, última conta/contexto, categoria provável por histórico do estabelecimento), "salvar e criar outra" e atalhos de teclado no desktop.
 - [ ] **Phase 19: Seleção em massa + drawer de detalhes** — selecionar vários lançamentos e agir em lote (marcar pago, recategorizar, excluir) por barra flutuante com a soma selecionada; painel lateral (drawer) de detalhes com navegador de parcelas.
 
-### Trilha C — Empresa (Simples Nacional)
+### Trilha C — Empresa (Simples Nacional) — ❌ REMOVIDA (01/12/2026)
 
-- [ ] **Phase 20: Contas a pagar/receber da Empresa** — gerenciar contas a pagar e a receber da Empresa (pago/em aberto/vencido, marcar baixa) e ver previsto × realizado lado a lado.
-- [ ] **Phase 21: DAS real + margem por canal** — DAS realista (faixas/anexos do Simples, RBT12, alíquota efetiva, Fator R) com previsão e lembrete de vencimento; margem por canal (lucro por venda após taxas do marketplace + impostos).
+> **Descontinuada.** O Duas Contas passou a ser uma ferramenta **só de controle pessoal** (só a Casa). A Empresa foi retirada da interface (passo imediato — quick task) e será removida de código/dados depois, com backup. As fases 20–21 e os requisitos NEG-01/02/03 saem de escopo.
+
+- [~] ~~**Phase 20: Contas a pagar/receber da Empresa**~~ — REMOVIDA (Empresa descontinuada).
+- [~] ~~**Phase 21: DAS real + margem por canal**~~ — REMOVIDA (Empresa descontinuada).
 
 ### Trilha D — Transversais e módulos novos
 
