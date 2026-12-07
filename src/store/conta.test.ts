@@ -8,7 +8,11 @@
 // EXISTEM em `@/store/conta` (o Plano 04-02/04-03 vai adicioná-los). Este arquivo
 // DEVE falhar ao rodar — a falha é o critério de sucesso do Plano 04-01.
 import { describe, it, expect } from 'vitest'
-import { empresaIdDoContexto, migrateContaStore } from '@/store/conta'
+import {
+  empresaIdDoContexto,
+  migrateContaStore,
+  resolveContaInicial,
+} from '@/store/conta'
 
 describe('empresaIdDoContexto (D-06 — contexto ativo → empresaId|null)', () => {
   it('Casa → null', () => {
@@ -45,5 +49,21 @@ describe('migrateContaStore (D-06 — persist v0 → v1)', () => {
     const atual = { contaAtiva: { tipo: 'EMPRESA', empresaId: 'xyz' } }
     const migrado = migrateContaStore(atual, 1)
     expect(migrado.contaAtiva).toEqual({ tipo: 'EMPRESA', empresaId: 'xyz' })
+  })
+})
+
+describe('resolveContaInicial (quick 261207-klo — Empresa escondida: força Casa)', () => {
+  it("contexto EMPRESA salvo em sessão antiga → { tipo: 'CASA' }", () => {
+    expect(
+      resolveContaInicial({ tipo: 'EMPRESA', empresaId: 'xyz' })
+    ).toEqual({ tipo: 'CASA' })
+  })
+
+  it("contexto CASA permanece { tipo: 'CASA' }", () => {
+    expect(resolveContaInicial({ tipo: 'CASA' })).toEqual({ tipo: 'CASA' })
+  })
+
+  it("contexto ausente (undefined) → { tipo: 'CASA' }", () => {
+    expect(resolveContaInicial(undefined)).toEqual({ tipo: 'CASA' })
   })
 })

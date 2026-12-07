@@ -22,6 +22,22 @@ export function empresaIdDoContexto(contaAtiva: ContaAtiva): string | null {
 }
 
 /**
+ * Helper PURO (quick 261207-klo): a Empresa está escondida da interface — o app
+ * é usado só para a Casa. Qualquer contexto EMPRESA remanescente (de uma sessão
+ * antiga salva no localStorage) é reescrito para { tipo: 'CASA' }; CASA passa
+ * intacto. Usado pelo guard de hidratação para forçar sempre a Casa sem depender
+ * de bump de versão do persist (mantém os testes de migrateContaStore válidos).
+ */
+export function resolveContaInicial(
+  contaAtiva: ContaAtiva | undefined
+): ContaAtiva {
+  if (!contaAtiva || contaAtiva.tipo === 'EMPRESA') {
+    return { tipo: 'CASA' }
+  }
+  return contaAtiva
+}
+
+/**
  * Migração PURA do persist (v0 → v1): a forma antiga de `contaAtiva` era a string
  * 'CASA' | 'EMPRESA'. A nova é a união discriminada. Tanto 'EMPRESA' quanto 'CASA'
  * antigos caem para { tipo: 'CASA' } (não há como mapear 'EMPRESA' string a uma
@@ -62,6 +78,17 @@ export const useContaStore = create<ContaStore>()(
       version: 1,
       migrate: (persisted, version) =>
         migrateContaStore(persisted, version) as ContaStore,
+      // quick 261207-klo: a Empresa está escondida da interface. Ao hidratar,
+      // se o navegador tinha um contexto EMPRESA salvo de uma sessão antiga,
+      // voltamos para a Casa sozinhos — sem o usuário precisar trocar e sem
+      // depender de bump de versão/migração (não quebra os testes puros).
+      onRehydrateStorage: () => (state) => {
+        if (!state) return
+        const resolvida = resolveContaInicial(state.contaAtiva)
+        if (resolvida.tipo !== state.contaAtiva?.tipo) {
+          state.setContaAtiva(resolvida)
+        }
+      },
     }
   )
 )
