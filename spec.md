@@ -82,6 +82,7 @@ São 9 telas. Um menu lateral fixo agrupa as telas em Visão geral, Casa, Empres
 > - **Barra "Dinheiro do mês":** valor que o usuário define manualmente a cada mês (com base nas receitas lançadas, ex.: R$ 8.500); diminui a cada despesa e mostra quanto resta.
 > - **Teto mensal por categoria variável** (Alimentação, gasolina, refeição livre…): mostra "gastei X de Y" como **referência** (não trava nada).
 > - **Gasto semanal 100% automático:** somado dos lançamentos reais por semana (1–7 / 8–14 / 15–21 / 22–fim) e por categoria. Sem digitação manual.
+> - **Gráfico semanal = só gasto variável** (atualizado 07/12/2026): o gráfico de gasto semana a semana conta apenas categorias de **tipo Variável**. As **contas fixas** (tipo Conta — aluguel, água, luz, parcelas, "Despesas mãe") **não entram no semanal**; elas aparecem no bloco Contas e no total do mês (hero "Já pago" / card "Gasto até hoje").
 > - **Removido:** itens de plano manuais (valor × vezes × semanas), marcação de semanas, "Gastei R$ por semana" digitado, os 4 cartões semanais de planejado-vs-gastei, e qualquer trava de teto.
 >
 > *A descrição original (planejamento manual) fica abaixo só como histórico.*
