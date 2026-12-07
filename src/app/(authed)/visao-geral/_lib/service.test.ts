@@ -76,6 +76,21 @@ describe('R-1 — leitores de SAIDA filtram status=PAGO', () => {
   })
 })
 
+describe('getWeeklySpending (Fase 12/261207-sb1 — semanal só gasto variável)', () => {
+  it('filtra category.tipo=VARIAVEL no where (contas fixas tipo=CONTA não entram)', async () => {
+    await getWeeklySpending(USER, MONTH, null)
+    expect(prismaMock.transaction.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          type: 'SAIDA',
+          status: 'PAGO',
+          category: { is: { tipo: 'VARIAVEL' } },
+        }),
+      })
+    )
+  })
+})
+
 describe('R-1 — ENTRADAS NÃO são filtradas por status', () => {
   it('getTotalEntradas NÃO inclui status no where', async () => {
     await getTotalEntradas(USER, MONTH, null)
