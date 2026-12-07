@@ -8,16 +8,23 @@ import {
   ehHoje,
   calcularTotais,
   corDaCategoria,
+  filtrarLancamentos,
   type LinhaLista,
 } from './lista-visual'
 
+// Linha estendida com `description` — necessária só para os testes de busca.
+type LinhaComDesc = LinhaLista & { description: string }
+
 // Helper: monta uma linha mínima para os testes.
-function linha(over: Partial<LinhaLista> & Pick<LinhaLista, 'id' | 'date'>): LinhaLista {
+function linha(
+  over: Partial<LinhaComDesc> & Pick<LinhaLista, 'id' | 'date'>
+): LinhaComDesc {
   return {
     type: 'SAIDA',
     status: 'PAGO',
     amountCents: 0,
     categoryId: 'cat',
+    description: 'x',
     ...over,
   }
 }
@@ -152,5 +159,137 @@ describe('corDaCategoria — hash determinístico categoryId → cor da paleta f
   it('id vazio não quebra e retorna uma cor da paleta', () => {
     const cor = corDaCategoria('')
     expect(PALETA_BG).toContain(cor.bgLight)
+  })
+})
+
+describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro não filtra', () => {
+  // Base reutilizável: variedade de tipo/categoria/status/descrição.
+  function base() {
+    return [
+      linha({
+        id: '1',
+        date: new Date(2026, 0, 1),
+        type: 'ENTRADA',
+        status: 'PAGO',
+        categoryId: 'salario',
+        description: 'Pró-labore',
+      }),
+      linha({
+        id: '2',
+        date: new Date(2026, 0, 2),
+        type: 'SAIDA',
+        status: 'PAGO',
+        categoryId: 'moradia',
+        description: 'Conta de luz',
+      }),
+      linha({
+        id: '3',
+        date: new Date(2026, 0, 3),
+        type: 'SAIDA',
+        status: 'EM_ABERTO',
+        categoryId: 'mercado',
+        description: 'Mercado Extra',
+      }),
+      linha({
+        id: '4',
+        date: new Date(2026, 0, 4),
+        type: 'SAIDA',
+        status: 'EM_ABERTO',
+        categoryId: 'mercado',
+        description: 'supermercado da esquina',
+      }),
+    ]
+  }
+
+  const neutro = {
+    tipo: 'TODOS' as const,
+    categoriaId: 'TODAS',
+    status: 'TODOS' as const,
+    q: '',
+  }
+
+  it('Test A (tipo): SAIDA devolve só saídas; TODOS devolve tudo', () => {
+    const itens = base()
+    const soSaida = filtrarLancamentos(itens, { ...neutro, tipo: 'SAIDA' })
+    expect(soSaida.map((i) => i.id)).toEqual(['2', '3', '4'])
+    const tudo = filtrarLancamentos(itens, { ...neutro, tipo: 'TODOS' })
+    expect(tudo.map((i) => i.id)).toEqual(['1', '2', '3', '4'])
+  })
+
+  it('Test B (categoria): id devolve só os dessa categoria; TODAS devolve tudo', () => {
+    const itens = base()
+    const soMercado = filtrarLancamentos(itens, { ...neutro, categoriaId: 'mercado' })
+    expect(soMercado.map((i) => i.id)).toEqual(['3', '4'])
+    const tudo = filtrarLancamentos(itens, { ...neutro, categoriaId: 'TODAS' })
+    expect(tudo.map((i) => i.id)).toEqual(['1', '2', '3', '4'])
+  })
+
+  it('Test C (status): EM_ABERTO só os em aberto; PAGO só os pagos; TODOS tudo', () => {
+    const itens = base()
+    const emAberto = filtrarLancamentos(itens, { ...neutro, status: 'EM_ABERTO' })
+    expect(emAberto.map((i) => i.id)).toEqual(['3', '4'])
+    const pagos = filtrarLancamentos(itens, { ...neutro, status: 'PAGO' })
+    expect(pagos.map((i) => i.id)).toEqual(['1', '2'])
+    const tudo = filtrarLancamentos(itens, { ...neutro, status: 'TODOS' })
+    expect(tudo.map((i) => i.id)).toEqual(['1', '2', '3', '4'])
+  })
+
+  it('Test D (busca): case-insensitive por substring; q vazia/espaços não filtra', () => {
+    const itens = base()
+    // 'mercado' casa 'Mercado Extra' e 'supermercado ...' (substring, case-insensitive)
+    const mercado = filtrarLancamentos(itens, { ...neutro, q: 'mercado' })
+    expect(mercado.map((i) => i.id)).toEqual(['3', '4'])
+    // Maiúsculas também casam
+    const maiusc = filtrarLancamentos(itens, { ...neutro, q: 'LUZ' })
+    expect(maiusc.map((i) => i.id)).toEqual(['2'])
+    // q vazia → tudo
+    expect(filtrarLancamentos(itens, { ...neutro, q: '' }).map((i) => i.id)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+    ])
+    // q só espaços → tudo
+    expect(filtrarLancamentos(itens, { ...neutro, q: '   ' }).map((i) => i.id)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+    ])
+  })
+
+  it('Test E (combinação E lógico): os quatro critérios ao mesmo tempo', () => {
+    const itens = base()
+    // tipo SAIDA + categoria moradia + status PAGO + q 'luz' → só o id '2'
+    const r = filtrarLancamentos(itens, {
+      tipo: 'SAIDA',
+      categoriaId: 'moradia',
+      status: 'PAGO',
+      q: 'luz',
+    })
+    expect(r.map((i) => i.id)).toEqual(['2'])
+  })
+
+  it('Test F (nenhum casa): filtro impossível devolve []', () => {
+    const itens = base()
+    const r = filtrarLancamentos(itens, {
+      tipo: 'ENTRADA',
+      categoriaId: 'mercado', // nenhuma ENTRADA é de mercado
+      status: 'TODOS',
+      q: '',
+    })
+    expect(r).toEqual([])
+  })
+
+  it('Test G (pureza): não muta o array de entrada', () => {
+    const itens = base()
+    const antes = itens.slice()
+    const r = filtrarLancamentos(itens, { ...neutro, tipo: 'SAIDA' })
+    // Entrada intacta: mesmo tamanho e mesmas referências, na mesma ordem
+    expect(itens).toHaveLength(antes.length)
+    expect(itens).toEqual(antes)
+    itens.forEach((item, idx) => expect(item).toBe(antes[idx]))
+    // Resultado é um array novo (não a mesma referência)
+    expect(r).not.toBe(itens)
   })
 })
