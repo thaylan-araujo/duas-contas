@@ -266,6 +266,9 @@ export async function getContaCategorySpending(
 /**
  * Returns weekly spending buckets for CASA SAIDA transactions in a month.
  * Week buckets: day 1-7 → Sem 1, 8-14 → Sem 2, 15-21 → Sem 3, 22+ → Sem 4.
+ * Fase 12/261207-sb1: o semanal conta SÓ o gasto variável (category tipo=VARIAVEL).
+ * Contas fixas (tipo=CONTA — aluguel/água/luz/parcelas) não entram no semanal; elas
+ * aparecem no bloco Contas e no total do mês (hero "Já pago" / "Gasto até hoje").
  */
 export async function getWeeklySpending(
   userId: string,
@@ -283,6 +286,7 @@ export async function getWeeklySpending(
       empresaId, // null = Casa; id = empresa ativa
       type: 'SAIDA',
       status: 'PAGO', // R-1: semanal conta só o que foi pago
+      category: { is: { tipo: 'VARIAVEL' } }, // Fase 12: semanal só gasto variável (contas fixas tipo=CONTA não entram)
       date: { gte: start, lte: end },
     },
     select: { date: true, amountCents: true },
