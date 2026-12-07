@@ -63,3 +63,16 @@ describe('R-1 — gêmeos Casa filtram status=PAGO', () => {
     )
   })
 })
+
+describe('semanal só gasto variável — contas tipo=CONTA não entram', () => {
+  it('getCasaWeeklyTransactions filtra category tipo=VARIAVEL no where', async () => {
+    await getCasaWeeklyTransactions(USER, MONTH)
+    expect(prismaMock.transaction.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          category: { is: { tipo: 'VARIAVEL' } },
+        }),
+      })
+    )
+  })
+})
