@@ -1,10 +1,15 @@
 // src/app/(authed)/planejamento/_components/CategoriaTetoList.tsx
 // Server Component — categorias da Casa com o gasto do mês vs. teto (D-03/CASA-R-02).
-// Com teto: "gastei X de Y" + barra de progresso (passar de 100% destaca, mas
-// NUNCA bloqueia — é só referência). Sem teto: só o total gasto. Cada linha tem
-// o editor inline do teto. Já vem ordenada por gasto desc do loader.
+// Apresentação fiel ao "Limite de gastos" do Organizze (prints 60/61/62): cada
+// categoria = ícone redondo (CategoriaIcone) + nome + barra de largura total +
+// "gastei X de Y" (ou só o gasto quando sem limite) + editor inline do limite.
+// Com teto: barra de progresso (passar de 100% destaca em âmbar, mas NUNCA
+// bloqueia — é só referência). Sem teto: só o total gasto, sem barra.
+// Já vem ordenada por gasto desc do loader.
+// Fase 31: só apresentação — nenhuma lógica/cálculo/dado muda.
 import { formatBRL } from '@/lib/format'
 import { InlineCategoriaTetoEditor } from './InlineCategoriaTetoEditor'
+import { CategoriaIcone } from '../../lancamentos/_components/CategoriaIcone'
 import type { CategoriaAcompanhamento } from '../_lib/loader'
 
 interface CategoriaTetoListProps {
@@ -12,9 +17,9 @@ interface CategoriaTetoListProps {
   categorias: CategoriaAcompanhamento[]
   /**
    * Modo leitura (default false). Quando true, omite o InlineCategoriaTetoEditor
-   * (único controle de edição), mantendo nome, "gastei X de Y", barra de progresso
-   * e o destaque de "estourou". Usado na Visão Geral; a aba Tetos de Lançamentos
-   * usa o modo interativo (com editor).
+   * (único controle de edição), mantendo ícone, nome, "gastei X de Y", barra de
+   * progresso e o destaque de "estourou". Usado na Visão Geral; a aba Limites de
+   * Lançamentos usa o modo interativo (com editor).
    */
   readOnly?: boolean
 }
@@ -29,7 +34,7 @@ export function CategoriaTetoList({
       <h2 className="mb-1 text-base font-semibold text-text-primary">
         Por categoria
       </h2>
-      <p className="mb-4 text-xs font-sans text-text-secondary">
+      <p className="mb-6 text-xs font-sans text-text-secondary">
         Limite mensal é referência — nunca bloqueia um lançamento.
       </p>
 
@@ -38,52 +43,62 @@ export function CategoriaTetoList({
           Nenhuma despesa da Casa neste mês ainda.
         </p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-7">
           {categorias.map((cat) => {
             const { status } = cat
             const estourou =
               status.temTeto &&
               status.restanteCents !== null &&
               status.restanteCents < 0
+            const comLimite = status.temTeto && cat.limitCents !== null
 
             return (
-              <li key={cat.categoryId} className="flex flex-col gap-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-text-primary">
-                    {cat.name}
-                  </span>
-                  {!readOnly && (
-                    <InlineCategoriaTetoEditor
-                      month={month}
-                      categoryId={cat.categoryId}
-                      categoryName={cat.name}
-                      limitCents={cat.limitCents}
-                    />
-                  )}
+              <li key={cat.categoryId} className="flex flex-col gap-3">
+                {/* Linha superior: ícone + nome à esquerda; valor + editor à direita */}
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <div className="flex items-center gap-3">
+                    <CategoriaIcone categoryId={cat.categoryId} nome={cat.name} />
+                    <span className="text-sm font-medium text-text-primary">
+                      {cat.name}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    {comLimite ? (
+                      <span
+                        className={`font-mono text-sm ${
+                          estourou ? 'text-warning' : 'text-text-primary'
+                        }`}
+                      >
+                        {`gastei ${formatBRL(cat.gastoCents)} de ${formatBRL(cat.limitCents as number)}`}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-sm text-text-primary">
+                        {formatBRL(cat.gastoCents)}
+                      </span>
+                    )}
+
+                    {!readOnly && (
+                      <InlineCategoriaTetoEditor
+                        month={month}
+                        categoryId={cat.categoryId}
+                        categoryName={cat.name}
+                        limitCents={cat.limitCents}
+                      />
+                    )}
+                  </div>
                 </div>
 
-                {status.temTeto && cat.limitCents !== null ? (
-                  <>
-                    <p
-                      className={`font-mono text-sm ${
-                        estourou ? 'text-warning' : 'text-text-primary'
+                {/* Barra de largura total — só quando há limite (como hoje) */}
+                {comLimite && (
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-border">
+                    <div
+                      className={`h-full rounded-full ${
+                        estourou ? 'bg-warning' : 'bg-casa'
                       }`}
-                    >
-                      {`gastei ${formatBRL(cat.gastoCents)} de ${formatBRL(cat.limitCents)}`}
-                    </p>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-border">
-                      <div
-                        className={`h-full rounded-full ${
-                          estourou ? 'bg-warning' : 'bg-casa'
-                        }`}
-                        style={{ width: `${status.pct ?? 0}%` }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <p className="font-mono text-sm text-text-primary">
-                    {formatBRL(cat.gastoCents)}
-                  </p>
+                      style={{ width: `${status.pct ?? 0}%` }}
+                    />
+                  </div>
                 )}
               </li>
             )
