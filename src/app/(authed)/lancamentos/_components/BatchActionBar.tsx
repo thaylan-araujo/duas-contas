@@ -17,6 +17,12 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { formatBRL } from '@/lib/format'
 
@@ -49,63 +55,87 @@ export function BatchActionBar({
 
   return (
     <>
-      {/* Pílula escura flutuante: fixa, centralizada, acima do BottomNav no mobile. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 lg:bottom-6">
-        <div className="pointer-events-auto flex w-full max-w-2xl flex-col gap-3 rounded-2xl bg-[var(--color-text-primary)] px-4 py-3 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between">
-          {/* Contador em selo + soma R$ (mono) */}
-          <div className="flex items-center justify-between gap-3 sm:justify-start">
+      {/* Pílula escura flutuante no TOPO (desktop), centralizada abaixo da linha de
+          controles/filtros — fiel ao print 28. No mobile fica cômoda acima do
+          BottomNav (rodapé), evitando conflito com o header. */}
+      <TooltipProvider delayDuration={200}>
+        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 lg:bottom-auto lg:top-24">
+          <div className="pointer-events-auto flex w-full max-w-2xl flex-wrap items-center justify-center gap-3 rounded-2xl bg-[var(--color-text-primary)] px-4 py-2 text-white shadow-lg sm:flex-nowrap sm:w-auto sm:justify-start">
+            {/* ✕ cancelar — no INÍCIO da pílula (print 28) */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={onCancelar}
+                  disabled={pending}
+                  aria-label="Cancelar seleção"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/15 hover:text-white disabled:opacity-60"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Cancelar seleção</TooltipContent>
+            </Tooltip>
+
+            {/* Contador em selo + soma R$ (mono) */}
             <span className="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">
               {count} selecionado{plural}
             </span>
             <span className="font-mono text-base font-semibold tabular-nums">
               {formatBRL(somaCents)}
             </span>
-          </div>
 
-          {/* Ações ≥44px */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onMarcarPago}
-              disabled={pending}
-              aria-busy={pending}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-white/15 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/25 disabled:opacity-60"
-            >
-              <Check size={16} aria-hidden="true" />
-              Marcar pago
-            </button>
-            <button
-              type="button"
-              onClick={onRecategorizar}
-              disabled={pending}
-              aria-busy={pending}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-white/15 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/25 disabled:opacity-60"
-            >
-              <Tag size={16} aria-hidden="true" />
-              Recategorizar
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmarExcluir(true)}
-              disabled={pending}
-              aria-busy={pending}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-red-500/90 px-3 text-sm font-semibold text-white transition-colors hover:bg-red-500 disabled:opacity-60"
-            >
-              <Trash2 size={16} aria-hidden="true" />
-              Excluir
-            </button>
-            <button
-              type="button"
-              onClick={onCancelar}
-              disabled={pending}
-              aria-label="Cancelar seleção"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/15 hover:text-white disabled:opacity-60"
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
+            {/* Ações em ícone ≥44px (aria-label + tooltip) */}
+            <div className="flex items-center gap-1">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onMarcarPago}
+                    disabled={pending}
+                    aria-busy={pending}
+                    aria-label="Marcar selecionados como pagos"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white/15 text-white transition-colors hover:bg-white/25 disabled:opacity-60"
+                  >
+                    <Check size={18} aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Marcar selecionados como pagos</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onRecategorizar}
+                    disabled={pending}
+                    aria-busy={pending}
+                    aria-label="Recategorizar selecionados"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white/15 text-white transition-colors hover:bg-white/25 disabled:opacity-60"
+                  >
+                    <Tag size={18} aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Recategorizar selecionados</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmarExcluir(true)}
+                    disabled={pending}
+                    aria-busy={pending}
+                    aria-label="Excluir selecionados"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-red-500/90 text-white transition-colors hover:bg-red-500 disabled:opacity-60"
+                  >
+                    <Trash2 size={18} aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Excluir selecionados</TooltipContent>
+              </Tooltip>
+            </div>
           </div>
         </div>
-      </div>
+      </TooltipProvider>
 
       {/* Confirmação de exclusão em lote (padrão DeleteDialog). */}
       <Dialog
