@@ -56,12 +56,13 @@
   --color-input: #E7E1D6;
   --color-ring: #0F4DB6;
 
-  /* Fonts wired from next/font CSS variables (Organiza+: Inter + Montserrat).
-     Inter para interface e números (font-mono renderiza Inter com tabular-nums
-     onde já aplicado); Montserrat para títulos via utility font-display. */
+  /* Fonts wired from next/font CSS variables (Organiza+: Inter).
+     Inter em tudo (manual pág. 6 — aplicação digital): interface, números
+     (font-mono = Inter com tabular-nums) e títulos (font-display = Inter Bold).
+     Montserrat removido do app (era institucional/marketing; quebrava o build). */
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);
-  --font-display: var(--font-montserrat);
+  --font-display: var(--font-inter);
 
   /* Tokens de forma (raios) do milestone v2.0 — só FORMA, nenhuma cor nova.
      O namespace --radius-* do Tailwind v4 gera rounded-card/sidebar/item/
