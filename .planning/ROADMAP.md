@@ -564,11 +564,11 @@ Plans:
   3. Usuário pode usar "salvar e criar outra" e lançar vários seguidos sem fechar o formulário; a categoria não é herdada indevidamente entre lançamentos
   4. No desktop, usuário dispara o lançamento rápido e navega os campos por atalhos de teclado
 
-**Plans**: 3 plans (fatias verticais: fundação pura → QuickAddSheet → FAB+atalhos)
+**Plans**: 1/3 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 18-01-PLAN.md — Fundação pura (TDD): extrair parseBRLInput p/ valor.ts + `categoriaProvavel`/`construirHistoricoCategoria` (memória por estabelecimento, sem IA) + loader `getHistoricoCategoriasCasa` (USO-03)
+- [x] 18-01-PLAN.md — Fundação pura (TDD): extrair parseBRLInput p/ valor.ts + `categoriaProvavel`/`construirHistoricoCategoria` (memória por estabelecimento, sem IA) + loader `getHistoricoCategoriasCasa` (USO-03)
 
 **Wave 2** *(blocked on Wave 1)*
 
@@ -736,7 +736,7 @@ Plans:
 | 15. Tokens de forma + layout flutuante | 1/2 | In Progress|  |
 | 16. Componentes + microinterações | 3/3 | Complete   | 2026-12-02 |
 | 17. Filtros, busca e rodapé Saldo×Previsto | 2/2 | Complete   | 2026-12-07 |
-| 18. Lançamento rápido | 0/3 | Planned (3 fatias — fundação pura, QuickAddSheet, FAB+atalhos) | - |
+| 18. Lançamento rápido | 1/3 | In Progress|  |
 | 19. Seleção em massa + drawer de detalhes | 0/? | Not started | - |
 | 20. Contas a pagar/receber da Empresa | 0/? | Not started | - |
 | 21. DAS real + margem por canal | 0/? | Not started | - |

@@ -4,15 +4,15 @@ milestone: v2.0
 milestone_name: — Cara nova + usabilidade
 current_phase: 15
 status: in_progress
-stopped_at: 17-02 código completo (Tasks 1-2); Task 3 checkpoint visual pendente
-last_updated: "2026-12-07T18:44:10.163Z"
-last_activity: 2026-12-01
-last_activity_desc: Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
+stopped_at: 18-01 completo (fundação pura do lançamento rápido — valor.ts + categoria-provavel.ts + loader)
+last_updated: "2026-12-08T08:18:23.321Z"
+last_activity: 2026-12-08
+last_activity_desc: Fase 18 Plano 01 — parseBRLInput extraído, memória por estabelecimento (sem IA) e loader leve da Casa
 progress:
   total_phases: 27
   completed_phases: 12
-  total_plans: 38
-  completed_plans: 38
+  total_plans: 41
+  completed_plans: 39
   percent: 44
 ---
 
@@ -52,6 +52,7 @@ Last activity: 2026-12-01 — Roadmap do milestone v2.0 criado (Fases 15–26, 1
 | Phase 15 P01 | 3min | 3 tasks | 4 files |
 | Phase 17 P01 | 3min | 2 tasks | 2 files |
 | Phase 17 P02 | ~5 min | 2 tasks | 2 files |
+| Phase 18 P01 | ~4 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -111,7 +112,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-07T18:44:10.081Z
+**Last session:** 2026-12-08T08:18:23.314Z
 **Stopped at:** 17-02 código completo (Tasks 1-2); Task 3 checkpoint visual pendente
 **Resume file:** None
 
@@ -153,3 +154,5 @@ None.
 - [Phase ?]: deleteCategoryService checks transaction.count before delete — throws descriptive error with count, never cascades (D-08)
 - [Phase ?]: 17-01: filtrarLancamentos pura (E lógico, neutros nao filtram, busca case-insensitive em description)
 - [Phase ?]: 17-02: shadcn Select para Tipo/Categoria/Status; estado de filtro só local (não URL); FILTROS_NEUTROS/temFiltroAtivo exportados do FilterBar
+- [Phase 18]: 18-01: parseBRLInput extraído VERBATIM do TransactionSheet para _lib/valor.ts (puro, compartilhável pelo futuro QuickAddSheet)
+- [Phase 18]: 18-01: memória por estabelecimento SEM IA — categoriaProvavel por contagem de frequência (desempate = primeiro a liderar); getHistoricoCategoriasCasa lê Casa (empresaId null, últimos 6 meses) com select leve
