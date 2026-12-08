@@ -116,7 +116,12 @@ export function ContasFixasBloco({
                     </p>
                   )}
                 {l.local && (
-                  <p className="text-xs text-text-secondary">{l.local}</p>
+                  <p
+                    className="line-clamp-1 text-xs text-text-secondary"
+                    title={l.local}
+                  >
+                    {l.local}
+                  </p>
                 )}
               </div>
 
@@ -146,7 +151,7 @@ export function ContasFixasBloco({
                   <Button
                     variant="ghost"
                     onClick={() => setMarcando(l)}
-                    className="min-h-[44px]"
+                    className="min-h-[44px] text-sm font-normal text-text-secondary hover:text-text-primary"
                   >
                     Marcar pago
                   </Button>
