@@ -69,6 +69,7 @@
 - [x] **Phase 30: Componentes fiéis** — modal de lançamento (segmented control + ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze. Prints 06/24/28. (completed 2026-12-08)
 - [x] **Phase 31: Demais telas fiéis** — **Metas** e **Limites** no padrão visual fiel (prints 60/61/62). Contas fixas já feita na Fase 32. Calendário e Relatório são telas VAZIAS (stubs) → adiadas como features novas (mantidas com "em breve" no menu), fora do escopo visual da v3.0. (completed 2026-12-08)
 - [x] **Phase 32: Contas fixas fiel** — aba Contas fixas vira só cadastro (listas limpas de contas fixas + gastos do ano, nota/status discretos); contas do mês ficam só na Visão Geral (leitura) e Lançamentos. Spun out da Phase 31 (VISFID-05 parcial). (completed 2026-12-08)
+- [ ] **Phase 33: Relatório mensal** — tela `/relatorio` (feature nova, Casa-only) com 4 blocos: Resumo do mês, Entradas × Saídas, Gastos por categoria (rosca + lista %) e Evolução dos últimos ~6 meses (receita vs despesa). Reusa getTotalEntradas/getTotalSpent/getCategorySpending/MaioresGastosCard/MonthSelector; única consulta nova = getEvolucaoMensal.
 
 ---
 
@@ -891,6 +892,32 @@ Plans:
 
 ---
 
+### Phase 33: Relatório mensal
+
+**Goal**: Usuário abre `/relatorio`, escolhe o mês e vê um relatório da Casa com 4 blocos — Resumo do mês (Receita, Despesa, Saldo "sobrou/faltou"), Entradas × Saídas (barras + saldo), Gastos por categoria (rosca + lista com valor e %, todas as categorias juntas, maior→menor) e Evolução dos últimos ~6 meses (receita vs despesa por mês) — no padrão visual Organiza+ (azul/off-white, Inter, cards), pt-BR, R$ 1.234,56.
+**Mode:** mvp
+**Milestone:** pós-v3.0
+**Depends on**: Phase 29 (MaioresGastosCard/rosca + padrão de cards e recharts client) e as funções de mês da Visão Geral (getTotalEntradas/getTotalSpent/getCategorySpending). Feature nova (dados/cálculo/gráficos) — era stub "em breve" adiado na Phase 31.
+**Design**: `33-UI-SPEC.md` + `33-CONTEXT.md` + prints Organizze 51/53/54 (inspiração de layout)
+**Requirements**: VISFID-05
+**Success Criteria** (what must be TRUE):
+
+  1. `/relatorio` deixa de ser o stub "em breve" e vira um Server Component com MonthSelector no topo e os 4 blocos, Casa-only, escopado por userId
+  2. Resumo: Receita (verde) = getTotalEntradas, Despesa (vermelho) = getTotalSpent (SAIDA PAGO), Saldo = Receita − Despesa (verde ≥0 "sobrou" / vermelho <0 "faltou")
+  3. Entradas × Saídas e Evolução são gráficos recharts (client) com cores semânticas (verde receita / vermelho despesa); evolução com rótulo "Mês/AA" pt-BR via getEvolucaoMensal
+  4. Gastos por categoria reusa MaioresGastosCard (getCategorySpending) com o link interno "Ver relatório completo" oculto; a única consulta nova é getEvolucaoMensal (helpers de meses puros e testados)
+  5. Nenhum schema novo; lógica das funções reusadas intacta; build + vitest verdes; pt-BR, R$/datas e toque ≥44px preservados; spec.md §8 atualizado
+
+**Plans**: 3 plans
+
+- [ ] 33-01-PLAN.md — camada de dados: getEvolucaoMensal + helpers puros (evolucao.ts: montarMesesAte/rotuloMesAno) + testes
+- [ ] 33-02-PLAN.md — gráficos client (recharts): EntradasSaidasChart (barras Entrou×Saiu + saldo) + EvolucaoMensalChart (receita vs despesa por mês)
+- [ ] 33-03-PLAN.md — montar /relatorio (Server Component, 4 blocos + MonthSelector, reuso MaioresGastosCard com link oculto) + spec.md
+
+**UI hint**: yes
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -928,6 +955,7 @@ Plans:
 | 30. Componentes fiéis | 0/? | Not started | - |
 | 31. Demais telas fiéis | 0/? | Not started | - |
 | 32. Contas fixas fiel | 1/3 | In Progress|  |
+| 33. Relatório mensal | 0/3 | Planned | - |
 
 ---
 
