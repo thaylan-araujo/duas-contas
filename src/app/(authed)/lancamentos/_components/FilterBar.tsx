@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import type { FiltrosLista } from '../_lib/lista-visual'
-import type { Category } from '@prisma/client'
+import type { Category, Tag } from '@prisma/client'
 
 // Estado neutro padrão: nenhum critério ativo (idêntico ao sem-filtro da Fase 16).
 export const FILTROS_NEUTROS: FiltrosLista = {
@@ -32,6 +32,7 @@ export const FILTROS_NEUTROS: FiltrosLista = {
   categoriaId: 'TODAS',
   status: 'TODOS',
   q: '',
+  tagId: 'TODAS',
 }
 
 /** Verdadeiro se algum critério está ativo (q com texto ou algum select ≠ neutro). */
@@ -40,7 +41,8 @@ export function temFiltroAtivo(f: FiltrosLista): boolean {
     f.q.trim() !== '' ||
     f.tipo !== 'TODOS' ||
     f.categoriaId !== 'TODAS' ||
-    f.status !== 'TODOS'
+    f.status !== 'TODOS' ||
+    f.tagId !== 'TODAS'
   )
 }
 
@@ -48,6 +50,8 @@ interface FilterBarProps {
   filtros: FiltrosLista
   onChange: (f: FiltrosLista) => void
   categorias: Category[]
+  // Tags da Casa (getTags) — montam o dropdown "Tags" (Fase 34, Fatia 3).
+  tags: Tag[]
 }
 
 // Trigger de "chip": discreto em `bg-card`, arredondado, borda sutil; quando o
@@ -62,7 +66,7 @@ function chipTriggerClass(ativo: boolean): string {
   )
 }
 
-export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
+export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProps) {
   // Só categorias da Casa (empresaId === null) montam as opções do select.
   const categoriasCasa = categorias.filter((c) => c.empresaId === null)
   const ativo = temFiltroAtivo(filtros)
@@ -127,6 +131,27 @@ export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
           <SelectItem value="TODOS">Todos</SelectItem>
           <SelectItem value="PAGO">Pago</SelectItem>
           <SelectItem value="EM_ABERTO">Em aberto</SelectItem>
+        </SelectContent>
+      </Select>
+
+      {/* Tags (chip) — Fase 34, Fatia 3. Single-tag; "Todas" é o neutro. */}
+      <Select
+        value={filtros.tagId}
+        onValueChange={(v) => onChange({ ...filtros, tagId: v })}
+      >
+        <SelectTrigger
+          aria-label="Filtrar por tag"
+          className={chipTriggerClass(filtros.tagId !== 'TODAS')}
+        >
+          <SelectValue placeholder="Tags" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="TODAS">Todas</SelectItem>
+          {tags.map((t) => (
+            <SelectItem key={t.id} value={t.id}>
+              {t.name}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
 

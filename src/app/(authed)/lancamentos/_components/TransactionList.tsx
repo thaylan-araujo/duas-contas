@@ -354,7 +354,12 @@ export function TransactionList({
 
   // Barra de filtros reutilizada em ambos os ramos (mobile e desktop).
   const barraFiltros = (
-    <FilterBar filtros={filtros} onChange={setFiltros} categorias={categories} />
+    <FilterBar
+      filtros={filtros}
+      onChange={setFiltros}
+      categorias={categories}
+      tags={tags}
+    />
   )
 
   // Controle "Selecionar" no cabeçalho do cartão: liga o modo seleção; ligado,
