@@ -65,7 +65,7 @@
 
 - [x] **Phase 27: Shell fiel (menu lateral + barra superior)** — menu lateral flutuante no padrão Organizze (grupos rotulados, cartão do usuário no rodapé, ícones alinhados, recolhível só-ícones) + barra superior em cartão (saudação/período/ações), em azul/branco. Prints 01/92/95. (completed 2026-12-08)
 - [x] **Phase 28: Lançamentos fiel** — controles do topo em 1 linha, filtros em chip bar único, lista limpa SEM cabeçalho de colunas, linhas leves (ícone redondo + status discreto), SEM pílula "Casa", rodapé saldo/previsto. Prints 04/21/38. (completed 2026-12-08)
-- [ ] **Phase 29: Visão Geral fiel** — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com rosca + lista %, bloco despesas a pagar/próximos vencimentos, muito respiro; conteúdo da Casa. Prints 92/93.
+- [x] **Phase 29: Visão Geral fiel** — barra de resumo (receita/despesa + ocultar valores + Novo), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com rosca + lista %, despesas a pagar com prévia + "ver todas" em modal, muito respiro; conteúdo da Casa. Prints 92/93. (completed 2026-12-08)
 - [ ] **Phase 30: Componentes fiéis** — modal de lançamento (segmented control + ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze. Prints 06/24/28.
 - [ ] **Phase 31: Demais telas fiéis** — Metas, Contas fixas, Limites, Calendário e Relatório no mesmo padrão visual fiel. Prints 59–62 (limites) e relacionados.
 - [x] **Phase 32: Contas fixas fiel** — aba Contas fixas vira só cadastro (listas limpas de contas fixas + gastos do ano, nota/status discretos); contas do mês ficam só na Visão Geral (leitura) e Lançamentos. Spun out da Phase 31 (VISFID-05 parcial). (completed 2026-12-08)

@@ -189,7 +189,7 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 
 - [x] **VISFID-01**: Usuário vê o menu lateral e a barra superior fiéis ao Organizze — menu flutuante com grupos rotulados, cartão do usuário no rodapé, ícones alinhados; barra superior com saudação/período/ações (prints 01/92/95), nas cores azul/branco. → **Fase 27**
 - [ ] **VISFID-02**: Usuário vê a tela de Lançamentos fiel — controles do topo em uma linha, filtros em chip bar único, lista limpa (sem cabeçalho de colunas), linhas leves com ícone redondo + status discreto, sem pílula "Casa", rodapé saldo/previsto (prints 04/21/38). → **Fase 28**
-- [ ] **VISFID-03**: Usuário vê a Visão Geral fiel — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com gráfico rosca + lista com %, bloco de despesas a pagar/próximos vencimentos, muito respiro (prints 92/93), com o conteúdo da Casa. → **Fase 29**
+- [x] **VISFID-03**: Usuário vê a Visão Geral fiel — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com gráfico rosca + lista com %, bloco de despesas a pagar/próximos vencimentos, muito respiro (prints 92/93), com o conteúdo da Casa. → **Fase 29**
 - [ ] **VISFID-04**: Usuário vê os componentes fiéis — modal de lançamento (segmented control, ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze (prints 06/24/28). → **Fase 30**
 - [ ] **VISFID-05**: Usuário vê as demais telas (Metas, Contas fixas, Limites, Calendário, Relatório) no mesmo padrão visual fiel (prints 59–62 e relacionados). → **Fase 31**
 
@@ -284,7 +284,7 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 | GER-05 | Fase 26 | Pendente |
 | VISFID-01 | Fase 27 | Pendente |
 | VISFID-02 | Fase 28 | Pendente |
-| VISFID-03 | Fase 29 | Pendente |
+| VISFID-03 | Fase 29 | Concluído |
 | VISFID-04 | Fase 30 | Pendente |
 | VISFID-05 | Fase 31 | Pendente |
 

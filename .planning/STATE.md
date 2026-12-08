@@ -147,6 +147,7 @@ None.
 | 261208-8bg | FAB de lançamento rápido global no shell (todas as telas) | 2026-12-08 | 4639b3a | [261208-8bg-fab-lan-amento-r-pido-global-no-shell](./quick/261208-8bg-fab-lan-amento-r-pido-global-no-shell/) |
 | 261208-c7i | Clique na linha de desktop abre o drawer (fix Fase 19) | 2026-12-08 | 88dcf0c | [261208-c7i-clique-na-linha-de-desktop-abre-o-drawer](./quick/261208-c7i-clique-na-linha-de-desktop-abre-o-drawer/) |
 | 261208-fbi | Aba Contas fixas vira só cadastro (tira a lista do mês duplicada) | 2026-12-08 | 075e116 | [261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d](./quick/261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d/) |
+| 261208-ief | Visão Geral: contas fixas vira prévia + "Ver todas" em modal | 2026-12-08 | 1e491d1 | [261208-ief-contas-fixas-na-visao-geral-previa-ver-m](./quick/261208-ief-contas-fixas-na-visao-geral-previa-ver-m/) |
 
 *Last activity: 2026-12-08 — Roadmap v3.0 criado (Fases 27–31)*
 
