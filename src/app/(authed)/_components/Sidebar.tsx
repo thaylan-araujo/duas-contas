@@ -1,94 +1,151 @@
 'use client'
 // src/app/(authed)/_components/Sidebar.tsx
-// Client Component — needs usePathname for active link state
+// Menu lateral fiel ao Organizze (prints 01/95), em azul/branco do Duas Contas:
+// topo com "Duas Contas" + botão de recolher; grupos rotulados Principal/CASA/
+// GERAL; item = ícone + rótulo (ativo = pílula bg-casa-light + text-casa); e o
+// CARTÃO DO USUÁRIO no rodapé (avatar de iniciais + nome + email, vindos do
+// Supabase via prop do layout). App Casa-only — nenhum item inexistente.
+// Client Component: usa usePathname para o estado ativo e useState p/ recolher.
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 import {
   LayoutDashboard,
   ArrowLeftRight,
   Target,
   Calendar,
   FileText,
+  PanelLeftClose,
+  PanelLeft,
 } from 'lucide-react'
+import { obterIniciais, obterPrimeiroNome } from '../_lib/shell'
 
 interface NavItem {
   label: string
   href: string
   icon: React.ComponentType<{ size?: number; className?: string }>
-  group: 'ungrouped' | 'Casa' | 'Geral'
+  group: 'Principal' | 'CASA' | 'GERAL'
 }
 
 const navItems: NavItem[] = [
-  // Ungrouped
-  { label: 'Visão geral', href: '/visao-geral', icon: LayoutDashboard, group: 'ungrouped' },
-  { label: 'Lançamentos', href: '/lancamentos', icon: ArrowLeftRight, group: 'ungrouped' },
-  // Casa
-  { label: 'Metas', href: '/metas', icon: Target, group: 'Casa' },
-  // Geral
-  { label: 'Calendário', href: '/calendario', icon: Calendar, group: 'Geral' },
-  { label: 'Relatório mensal', href: '/relatorio', icon: FileText, group: 'Geral' },
+  // Principal
+  { label: 'Visão geral', href: '/visao-geral', icon: LayoutDashboard, group: 'Principal' },
+  { label: 'Lançamentos', href: '/lancamentos', icon: ArrowLeftRight, group: 'Principal' },
+  // CASA
+  { label: 'Metas', href: '/metas', icon: Target, group: 'CASA' },
+  // GERAL
+  { label: 'Calendário', href: '/calendario', icon: Calendar, group: 'GERAL' },
+  { label: 'Relatório mensal', href: '/relatorio', icon: FileText, group: 'GERAL' },
 ]
 
-export function Sidebar() {
+// Ordem fiel aos prints: Principal · CASA · GERAL
+const groupOrder: NavItem['group'][] = ['Principal', 'CASA', 'GERAL']
+
+interface SidebarProps {
+  email?: string | null
+}
+
+export function Sidebar({ email }: SidebarProps) {
   const pathname = usePathname()
-
-  function getItemClasses(href: string): string {
-    const isActive = pathname.startsWith(href)
-    if (!isActive) {
-      return 'flex items-center gap-3 min-h-[44px] px-4 rounded-item text-text-primary hover:bg-bg transition-colors'
-    }
-    return 'flex items-center gap-3 min-h-[44px] px-4 rounded-item bg-casa-light text-casa transition-colors'
-  }
-
-  const ungroupedItems = navItems.filter((i) => i.group === 'ungrouped')
-  const casaItems = navItems.filter((i) => i.group === 'Casa')
-  const geralItems = navItems.filter((i) => i.group === 'Geral')
+  const [recolhido, setRecolhido] = useState(false)
 
   function renderItem(item: NavItem) {
     const isActive = pathname.startsWith(item.href)
+    const base =
+      'flex items-center gap-3 min-h-[44px] rounded-item transition-colors'
+    const espaco = recolhido ? 'justify-center px-0' : 'px-4'
+    const estado = isActive
+      ? 'bg-casa-light text-casa'
+      : 'text-text-primary hover:bg-bg'
     return (
       <Link
         key={item.href}
         href={item.href}
-        className={getItemClasses(item.href)}
+        className={`${base} ${espaco} ${estado}`}
         aria-current={isActive ? 'page' : undefined}
+        title={recolhido ? item.label : undefined}
       >
         <item.icon size={20} aria-hidden="true" />
-        <span className="text-base">{item.label}</span>
+        {!recolhido && <span className="truncate text-base">{item.label}</span>}
       </Link>
     )
   }
 
   return (
     <nav
-      className="hidden lg:flex flex-col w-60 bg-card rounded-sidebar m-3 h-[calc(100vh-1.5rem)] sticky top-3 overflow-y-auto shrink-0"
+      className={`${
+        recolhido ? 'w-[72px]' : 'w-60'
+      } hidden lg:flex flex-col bg-card rounded-sidebar m-3 h-[calc(100vh-1.5rem)] sticky top-3 overflow-y-auto shrink-0 transition-[width]`}
       aria-label="Navegação principal"
     >
-      {/* App name */}
-      <div className="px-4 py-5 border-b border-border">
-        <span className="text-base font-semibold text-text-primary">Duas Contas</span>
+      {/* Topo: nome do app + botão de recolher */}
+      <div
+        className={`flex items-center ${
+          recolhido ? 'justify-center' : 'justify-between'
+        } gap-2 px-4 py-5 border-b border-border`}
+      >
+        {!recolhido && (
+          <span className="text-base font-semibold text-text-primary">
+            Duas Contas
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setRecolhido((v) => !v)}
+          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-item text-text-secondary hover:bg-bg transition-colors"
+          aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}
+          aria-pressed={recolhido}
+        >
+          {recolhido ? (
+            <PanelLeft size={20} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose size={20} aria-hidden="true" />
+          )}
+        </button>
       </div>
 
+      {/* Grupos rotulados: Principal · CASA · GERAL */}
       <div className="flex flex-col gap-1 p-2 flex-1">
-        {/* Ungrouped — Visão geral, Lançamentos */}
-        {ungroupedItems.map(renderItem)}
+        {groupOrder.map((grupo, idx) => {
+          const itens = navItems.filter((i) => i.group === grupo)
+          if (itens.length === 0) return null
+          return (
+            <div key={grupo} className={idx === 0 ? undefined : 'mt-3'}>
+              {!recolhido && (
+                <p className="px-4 py-1 text-xs text-text-secondary uppercase tracking-wide font-medium">
+                  {grupo}
+                </p>
+              )}
+              {itens.map(renderItem)}
+            </div>
+          )
+        })}
+      </div>
 
-        {/* Casa group */}
-        {casaItems.length > 0 && (
-          <div className="mt-3">
-            <p className="px-4 py-1 text-xs text-text-secondary uppercase tracking-wide font-medium">
-              Casa
-            </p>
-            {casaItems.map(renderItem)}
-          </div>
-        )}
-
-        {/* Geral group */}
-        <div className="mt-3">
-          <p className="px-4 py-1 text-xs text-text-secondary uppercase tracking-wide font-medium">
-            Geral
-          </p>
-          {geralItems.map(renderItem)}
+      {/* Rodapé — cartão do usuário (avatar de iniciais + nome + email) */}
+      <div className="mt-auto p-2">
+        <div
+          className={`flex items-center gap-3 rounded-card bg-bg p-2 ${
+            recolhido ? 'justify-center' : ''
+          }`}
+          title={recolhido ? obterPrimeiroNome(email) : undefined}
+        >
+          <span
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-casa-light text-sm font-semibold text-casa"
+            aria-hidden="true"
+          >
+            {obterIniciais(email)}
+          </span>
+          {!recolhido && (
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-text-primary">
+                {obterPrimeiroNome(email)}
+              </p>
+              {email && (
+                <p className="truncate text-xs text-text-secondary">{email}</p>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </nav>

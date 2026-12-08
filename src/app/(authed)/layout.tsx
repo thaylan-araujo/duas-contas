@@ -39,7 +39,7 @@ export default async function AuthedLayout({
   return (
     <div className="flex min-h-screen bg-bg">
       {/* Desktop sidebar — hidden on mobile (< lg) */}
-      <Sidebar />
+      <Sidebar email={user?.email ?? null} />
       {/* Main content — padding-bottom on mobile for bottom nav */}
       <main className="flex-1 pb-16 lg:pb-0">
         {/* Barra superior global — cartão flutuante (Fase 15), agora fiel ao
