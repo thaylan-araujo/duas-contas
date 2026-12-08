@@ -7,7 +7,7 @@
 // (Editar) / DeleteDialog (Excluir). App Casa-only; pt-BR; ≥44px.
 import { useState, useTransition } from 'react'
 import { format } from 'date-fns'
-import { Check, Pencil, Trash2 } from 'lucide-react'
+import { Check, Pencil, Trash2, ChevronRight } from 'lucide-react'
 import {
   Sheet,
   SheetContent,
@@ -106,56 +106,42 @@ export function TransactionDrawer({
           side="right"
           className="flex w-full flex-col overflow-y-auto sm:max-w-md lg:w-[420px]"
         >
-          <SheetHeader className="mb-4">
+          <SheetHeader className="sr-only">
             <SheetTitle>Detalhes do lançamento</SheetTitle>
           </SheetHeader>
 
           <div className="flex flex-1 flex-col gap-5">
-            {/* Tipo (selo) */}
-            <div>
-              <span
-                className={cn(
-                  'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                  isEntrada
-                    ? 'bg-positive/10 text-positive'
-                    : 'bg-red-50 text-red-600'
+            {/* Rótulo pequeno do tipo (fiel ao "Despesa" do print 24) */}
+            <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              {isEntrada ? 'Receita' : 'Despesa'}
+            </p>
+
+            {/* Descrição + valor grande + selo de vencimento */}
+            <div className="flex flex-col gap-2">
+              <p className="text-lg font-medium text-text-primary">
+                {transaction.description}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <p
+                  className={cn(
+                    'font-mono text-3xl font-semibold',
+                    isEntrada ? 'text-positive' : 'text-red-600'
+                  )}
+                >
+                  {formatBRL(transaction.amountCents)}
+                </p>
+                {emAberto ? (
+                  <span className="inline-flex items-center rounded-full bg-[var(--color-empresa-ambar-light)] px-2 py-0.5 text-xs font-semibold text-warning">
+                    {transaction.dueDate
+                      ? `Vence em ${formatDate(transaction.dueDate)}`
+                      : seloEmAberto(transaction.type)}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-positive/10 px-2 py-0.5 text-xs font-semibold text-positive">
+                    Pago
+                  </span>
                 )}
-              >
-                {isEntrada ? 'ENTRADA' : 'SAÍDA'}
-              </span>
-            </div>
-
-            {/* Descrição */}
-            <p className="text-lg font-medium text-text-primary">
-              {transaction.description}
-            </p>
-
-            {/* Valor grande (mono, cor por tipo) */}
-            <p
-              className={cn(
-                'font-mono text-3xl font-semibold',
-                isEntrada ? 'text-positive' : 'text-red-600'
-              )}
-            >
-              {formatBRL(transaction.amountCents)}
-            </p>
-
-            {/* Status + vencimento */}
-            <div className="flex flex-wrap items-center gap-2">
-              {emAberto ? (
-                <span className="inline-flex items-center rounded-full bg-[var(--color-empresa-ambar-light)] px-2 py-0.5 text-xs font-semibold text-warning">
-                  {seloEmAberto(transaction.type)}
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-full bg-positive/10 px-2 py-0.5 text-xs font-semibold text-positive">
-                  Pago
-                </span>
-              )}
-              {emAberto && transaction.dueDate && (
-                <span className="font-sans text-xs text-text-secondary">
-                  Vence {formatDate(transaction.dueDate)}
-                </span>
-              )}
+              </div>
             </div>
 
             {/* Navegador de parcelas — só para fixa PARCELADA dentro da faixa */}
@@ -173,9 +159,9 @@ export function TransactionDrawer({
               </div>
             )}
 
-            {/* Grade de detalhes em leitura */}
-            <dl className="flex flex-col gap-4 border-t border-border pt-4">
-              <div className="flex items-center justify-between gap-3">
+            {/* Linhas de detalhe em lista com divisórias (fiel ao print 24) */}
+            <dl className="overflow-hidden rounded-card border border-border bg-bg">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
                 <dt className="text-sm text-text-secondary">Categoria</dt>
                 <dd className="inline-flex items-center gap-2 text-sm text-text-primary">
                   <CategoriaIcone
@@ -183,54 +169,86 @@ export function TransactionDrawer({
                     nome={transaction.category.name}
                   />
                   {transaction.category.name}
+                  <ChevronRight
+                    size={16}
+                    aria-hidden="true"
+                    className="text-text-secondary"
+                  />
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-sm text-text-secondary">Data</dt>
-                <dd className="font-sans text-sm text-text-primary">
-                  {formatDate(transaction.date)}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
                 <dt className="text-sm text-text-secondary">Conta</dt>
-                <dd>
+                <dd className="inline-flex items-center gap-2">
                   <span className="inline-flex items-center rounded-full bg-casa-light px-2 py-0.5 text-xs text-casa">
                     Casa
                   </span>
+                  <ChevronRight
+                    size={16}
+                    aria-hidden="true"
+                    className="text-text-secondary"
+                  />
                 </dd>
               </div>
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
+                <dt className="text-sm text-text-secondary">Data</dt>
+                <dd className="inline-flex items-center gap-2 font-sans text-sm text-text-primary">
+                  {formatDate(transaction.date)}
+                  <ChevronRight
+                    size={16}
+                    aria-hidden="true"
+                    className="text-text-secondary"
+                  />
+                </dd>
+              </div>
+              {transaction.notes && (
+                <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
+                  <dt className="text-sm text-text-secondary">Observação</dt>
+                  <dd className="max-w-[60%] text-right text-sm text-text-primary">
+                    {transaction.notes}
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
 
-          {/* Rodapé de ações — reusa os fluxos existentes. ≥44px, pt-BR. */}
-          <SheetFooter className="mt-6 flex-col gap-2 sm:flex-col sm:space-x-0">
+          {/* Rodapé de ações — reusa os fluxos existentes. ≥44px, pt-BR.
+              Fiel ao print 24: "Marcar como paga" primário + Editar/Excluir em ícone. */}
+          <SheetFooter className="mt-6 flex-row items-center gap-2 sm:flex-row sm:space-x-0">
             {emAberto && (
               <button
                 type="button"
                 onClick={handleMarcarPago}
                 disabled={pending}
                 aria-busy={pending}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive transition-colors hover:bg-positive/20 disabled:opacity-60"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive transition-colors hover:bg-positive/20 disabled:opacity-60"
               >
-                <Check size={16} aria-hidden="true" />
-                Marcar pago
+                <Check size={18} aria-hidden="true" />
+                Marcar como paga
               </button>
             )}
             <button
               type="button"
               onClick={() => setEditOpen(true)}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-text-primary transition-colors hover:bg-bg"
+              aria-label="Editar lançamento"
+              className={cn(
+                'flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border text-text-primary transition-colors hover:bg-bg',
+                !emAberto && 'flex-1 gap-1.5 px-3 text-sm font-medium'
+              )}
             >
-              <Pencil size={16} aria-hidden="true" />
-              Editar
+              <Pencil size={18} aria-hidden="true" />
+              {!emAberto && 'Editar'}
             </button>
             <button
               type="button"
               onClick={() => setDeleteOpen(true)}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+              aria-label="Excluir lançamento"
+              className={cn(
+                'flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50',
+                !emAberto && 'flex-1 gap-1.5 px-3 text-sm font-medium'
+              )}
             >
-              <Trash2 size={16} aria-hidden="true" />
-              Excluir
+              <Trash2 size={18} aria-hidden="true" />
+              {!emAberto && 'Excluir'}
             </button>
           </SheetFooter>
         </SheetContent>
