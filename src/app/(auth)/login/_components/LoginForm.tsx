@@ -1,6 +1,7 @@
 'use client'
 // src/app/(auth)/login/_components/LoginForm.tsx
 import { useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -92,11 +93,16 @@ export function LoginForm() {
   return (
     <div className="bg-card rounded-card px-8 py-12 max-w-sm w-full">
       <div className="mb-6">
-        <h1 className="text-[28px] font-semibold text-text-primary leading-tight">
-          Duas Contas
-        </h1>
-        <p className="text-sm text-text-secondary mt-1">
-          Controle financeiro pessoal
+        <Image
+          src="/brand/Logo_Colorida.png"
+          alt="Organiza+"
+          width={179}
+          height={36}
+          priority
+          className="h-9 w-auto"
+        />
+        <p className="text-sm text-text-secondary mt-2">
+          Sua vida financeira em ordem.
         </p>
       </div>
 

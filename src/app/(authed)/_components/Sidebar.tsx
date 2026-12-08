@@ -6,6 +6,7 @@
 // CARTÃO DO USUÁRIO no rodapé (avatar de iniciais + nome + email, vindos do
 // Supabase via prop do layout). App Casa-only — nenhum item inexistente.
 // Client Component: usa usePathname para o estado ativo e useState p/ recolher.
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -78,16 +79,35 @@ export function Sidebar({ email }: SidebarProps) {
       } hidden lg:flex flex-col bg-card rounded-sidebar m-3 h-[calc(100vh-1.5rem)] sticky top-3 overflow-y-auto shrink-0 transition-[width]`}
       aria-label="Navegação principal"
     >
-      {/* Topo: nome do app + botão de recolher */}
+      {/* Topo: logo Organiza+ + botão de recolher */}
       <div
         className={`flex items-center ${
           recolhido ? 'justify-center' : 'justify-between'
         } gap-2 px-4 py-5 border-b border-border`}
       >
-        {!recolhido && (
-          <span className="text-base font-semibold text-text-primary">
-            Duas Contas
-          </span>
+        {recolhido ? (
+          <Image
+            src="/brand/Icone_Colorida.png"
+            alt="Organiza+"
+            width={32}
+            height={32}
+            className="h-8 w-8"
+          />
+        ) : (
+          <Link
+            href="/visao-geral"
+            className="flex items-center"
+            aria-label="Organiza+ — ir para a visão geral"
+          >
+            <Image
+              src="/brand/Logo_Colorida.png"
+              alt="Organiza+"
+              width={139}
+              height={28}
+              priority
+              className="h-7 w-auto"
+            />
+          </Link>
         )}
         <button
           type="button"
