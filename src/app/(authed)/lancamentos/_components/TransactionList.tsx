@@ -3,7 +3,7 @@
 // 'use client' needed because it contains TransactionRow which requires client-side interactions
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { ArrowLeftRight, CheckSquare, MoreVertical, Plus, Settings } from 'lucide-react'
+import { ArrowLeftRight, CheckSquare, MoreVertical, Plus, Settings, Tags } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import { formatBRL, formatDate } from '@/lib/format'
 import { TransactionRow } from './TransactionRow'
 import { TransactionSheet } from './TransactionSheet'
 import { ManageCategoriesSheet } from './ManageCategoriesSheet'
+import { ManageTagsSheet } from './ManageTagsSheet'
 import { MonthSelector } from './MonthSelector'
 import { FilterBar, FILTROS_NEUTROS } from './FilterBar'
 import { BatchActionBar } from './BatchActionBar'
@@ -88,6 +89,10 @@ export function TransactionList({
   // Fase 28 (Fatia 1): "Gerenciar categorias" saiu do botão solto e virou um item
   // do menu ⋮ da linha de controles. Abre o ManageCategoriesSheet existente (reuso).
   const [gerenciarOpen, setGerenciarOpen] = useState(false)
+
+  // Fase 34 (Fatia 3): "Gerenciar tags" no mesmo ⋮, ao lado de categorias.
+  // Abre o ManageTagsSheet (renomear/excluir). Espelha gerenciarOpen.
+  const [gerenciarTagsOpen, setGerenciarTagsOpen] = useState(false)
 
   // Estado dos filtros da barra (Fase 17, Fatia 2) — vive aqui (levantado) e é
   // consumido pela FilterBar. A filtragem é no cliente, sobre os lançamentos do
@@ -279,6 +284,13 @@ export function TransactionList({
               <Settings size={16} aria-hidden="true" />
               Gerenciar categorias
             </DropdownMenuItem>
+            <DropdownMenuItem
+              className="min-h-[44px]"
+              onSelect={() => setGerenciarTagsOpen(true)}
+            >
+              <Tags size={16} aria-hidden="true" />
+              Gerenciar tags
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -325,6 +337,12 @@ export function TransactionList({
           categories={categories}
           open={gerenciarOpen}
           onClose={() => setGerenciarOpen(false)}
+        />
+
+        <ManageTagsSheet
+          tags={tags}
+          open={gerenciarTagsOpen}
+          onClose={() => setGerenciarTagsOpen(false)}
         />
       </div>
     )
@@ -568,6 +586,12 @@ export function TransactionList({
         categories={categories}
         open={gerenciarOpen}
         onClose={() => setGerenciarOpen(false)}
+      />
+
+      <ManageTagsSheet
+        tags={tags}
+        open={gerenciarTagsOpen}
+        onClose={() => setGerenciarTagsOpen(false)}
       />
     </div>
   )
