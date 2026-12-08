@@ -2,18 +2,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Design tokens from spec.md §Visual */
-  --color-bg: #F3F5F7;
+  /* Design tokens — paleta Organiza+ (manual da marca, pág. 4).
+     Mesmos nomes de token do projeto; só os valores mudaram. */
+  --color-bg: #FAF8F4;          /* off-white */
   --color-card: #FFFFFF;
-  --color-border: #E3E7EC;
-  --color-text-primary: #0F1B2D;
+  --color-border: #E7E1D6;      /* borda levemente quente, separa card do off-white */
+  --color-text-primary: #0B1F4B; /* azul profundo */
   --color-text-secondary: #5B6675;
-  --color-casa: #1D4ED8;
-  --color-casa-light: #DCEBFF;
+  --color-casa: #0F4DB6;        /* azul principal */
+  --color-casa-light: #DEEAFF;  /* tinta clara do azul */
   --color-empresa: #B45309;
   --color-empresa-light: #FDEBD8;
   --color-positive: #0F766E;
   --color-warning: #8A3A06;
+
+  /* Destaque dourado — SÓ para realces visuais, NUNCA em status (manual pág. 7). */
+  --color-dourado: #E2B86F;
+  --color-dourado-light: #F5E7CC;
+  /* Neutro extra (uso futuro) */
+  --color-areia: #F5EDE3;
 
   /* Paleta fixa de cores de empresa (UI-SPEC §Color). O par "laranja" reutiliza
      os tokens --color-empresa / --color-empresa-light acima. */
@@ -32,26 +39,29 @@
      Sem eles, componentes de painel (Sheet, Dialog, DropdownMenu, Select) ficam
      com fundo transparente sobre a cortina preta — aparecendo "tudo preto". */
   --color-background: #FFFFFF;
-  --color-foreground: #0F1B2D;
-  --color-card-foreground: #0F1B2D;
+  --color-foreground: #0B1F4B;
+  --color-card-foreground: #0B1F4B;
   --color-popover: #FFFFFF;
-  --color-popover-foreground: #0F1B2D;
-  --color-primary: #1D4ED8;
+  --color-popover-foreground: #0B1F4B;
+  --color-primary: #0F4DB6;
   --color-primary-foreground: #FFFFFF;
-  --color-secondary: #F3F5F7;
-  --color-secondary-foreground: #0F1B2D;
-  --color-muted: #F3F5F7;
+  --color-secondary: #FAF8F4;
+  --color-secondary-foreground: #0B1F4B;
+  --color-muted: #FAF8F4;
   --color-muted-foreground: #5B6675;
-  --color-accent: #F3F5F7;
-  --color-accent-foreground: #0F1B2D;
+  --color-accent: #FAF8F4;
+  --color-accent-foreground: #0B1F4B;
   --color-destructive: #DC2626;
   --color-destructive-foreground: #FFFFFF;
-  --color-input: #E3E7EC;
-  --color-ring: #1D4ED8;
+  --color-input: #E7E1D6;
+  --color-ring: #0F4DB6;
 
-  /* Fonts wired from next/font CSS variables */
-  --font-sans: var(--font-manrope);
-  --font-mono: var(--font-ibm-plex-mono);
+  /* Fonts wired from next/font CSS variables (Organiza+: Inter + Montserrat).
+     Inter para interface e números (font-mono renderiza Inter com tabular-nums
+     onde já aplicado); Montserrat para títulos via utility font-display. */
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter);
+  --font-display: var(--font-montserrat);
 
   /* Tokens de forma (raios) do milestone v2.0 — só FORMA, nenhuma cor nova.
      O namespace --radius-* do Tailwind v4 gera rounded-card/sidebar/item/

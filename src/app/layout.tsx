@@ -1,24 +1,24 @@
 // src/app/layout.tsx
 import type { Metadata } from 'next'
-import { Manrope, IBM_Plex_Mono } from 'next/font/google'
+import { Inter, Montserrat } from 'next/font/google'
 import './globals.css'
 
-const manrope = Manrope({
-  variable: '--font-manrope',
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin'],
   display: 'swap',
 })
 
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: '--font-ibm-plex-mono',
+const montserrat = Montserrat({
+  variable: '--font-montserrat',
   subsets: ['latin'],
-  weight: ['400', '600'],   // Only weights used in UI-SPEC
+  weight: ['600', '700'],   // Semibold (subtítulos) + Bold (títulos)
   display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'Duas Contas',
-  description: 'Controle financeiro pessoal',
+  title: 'Organiza+',
+  description: 'Sua vida financeira em ordem.',
 }
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="pt-BR" className={`${manrope.variable} ${ibmPlexMono.variable}`}>
+    <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable}`}>
       <body className="bg-bg font-sans text-text-primary">
         {children}
       </body>
