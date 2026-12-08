@@ -61,6 +61,7 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
       dinheiroMesCents,
       totalSpentCents,
       restanteCents,
+      categorySpending,
       comprometidoCents,
       possoGastarCents,
       contasFixasCents,
@@ -89,6 +90,12 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
           goals: Awaited<ReturnType<typeof loadContasFixasData>>['goals']
         }>({ goals: [] }),
   ])
+
+  // categorySpending já é computado por getCategorySpending e devolvido pelo
+  // loader; a partir daqui passa a ser destructurado (deixa de ser dado morto).
+  // Consumido em 29-03 (rosca "Maiores gastos") / recomposição em 29-04 — ainda
+  // não renderizado nesta fatia (fundação), por isso a referência inócua abaixo.
+  void categorySpending
 
   return (
     <div className="flex flex-col gap-6">
