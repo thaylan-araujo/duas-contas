@@ -1,16 +1,20 @@
 ---
 gsd_state_version: 1.0
 milestone: v3.0
-milestone_name: Fidelidade visual (Organizze)
-status: planning
-last_updated: "2026-12-08T13:00:00.000Z"
+milestone_name: — Fidelidade visual
+current_phase: 27
+current_phase_name: menu lateral + barra superior
+status: In Progress
+stopped_at: Completed 27-02-PLAN.md (menu lateral fiel + cartão do usuário) — Fase 27 completa
+last_updated: "2026-12-08T12:48:18.033Z"
 last_activity: 2026-12-08
+last_activity_desc: Executada a Fatia 2 da Fase 27 (menu lateral fiel + cartão do usuário + recolher)
 progress:
-  total_phases: 5
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 32
+  completed_phases: 15
+  total_plans: 46
+  completed_plans: 46
+  percent: 47
 ---
 
 # Project State: Duas Contas
@@ -30,18 +34,18 @@ progress:
 
 ## Current Position
 
-Phase: 27 — Shell fiel (menu lateral + barra superior) — not started (roadmap recém-criado)
-Plan: —
-Status: Roadmap v3.0 criado; aguardando planejamento da Fase 27
-Last activity: 2026-12-08 — Roadmap v3.0 (Fases 27–31) apendado ao ROADMAP.md; VISFID-01..05 mapeados na traceability
+Phase: 27 — Shell fiel (menu lateral + barra superior) — COMPLETA
+Plan: 27-01 e 27-02 concluídos (barra superior + menu lateral fiel + cartão do usuário)
+Status: Fase 27 executada — VISFID-01 fechado; build + vitest (417) verdes
+Last activity: 2026-12-08 — Executada a Fatia 2 da Fase 27 (menu lateral fiel + cartão do usuário + recolher)
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| v3.0 fases | 0/5 (27–31) |
-| v3.0 planos | 0/0 (a planejar) |
-| Build passing | PASS (último verde em 2026-12-07) |
+| v3.0 fases | 1/5 (27 completa) |
+| v3.0 planos | 2/2 na Fase 27 (27-01 + 27-02 ok) |
+| Build passing | PASS (último verde em 2026-12-08) |
 
 | Phase 02-core-crud P04 | 35 min | 2 tasks | 10 files |
 | Phase 02-core-crud P03 | 32 min | 2 tasks | 8 files |
@@ -50,6 +54,8 @@ Last activity: 2026-12-08 — Roadmap v3.0 (Fases 27–31) apendado ao ROADMAP.m
 | Phase 17 P02 | ~5 min | 2 tasks | 2 files |
 | Phase 18 P01 | ~4 min | 3 tasks | 6 files |
 | Phase 19 P01 | ~4 min | 3 tasks | 5 files |
+| Phase 27 P01 | ~5 min | 2 tasks | 4 files |
+| Phase 27 P02 | ~8 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -107,7 +113,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T13:00:00.000Z
+**Last session:** 2026-12-08T12:44:00.475Z
 **Stopped at:** Roadmap v3.0 criado (Fases 27–31 apendadas; VISFID-01..05 mapeados)
 **Resume file:** None
 
@@ -155,3 +161,4 @@ None.
 - [Phase 18]: 18-01: parseBRLInput extraído VERBATIM do TransactionSheet para _lib/valor.ts (puro, compartilhável pelo futuro QuickAddSheet)
 - [Phase 18]: 18-01: memória por estabelecimento SEM IA — categoriaProvavel por contagem de frequência (desempate = primeiro a liderar); getHistoricoCategoriasCasa lê Casa (empresaId null, últimos 6 meses) com select leve
 - [v3.0]: milestone de fidelidade visual (Fases 27–31); 1 requisito VISFID por fase; prints citados em cada fase do ROADMAP como referência direta
+- [Phase 27]: 27-02: recolher do menu lateral (só-ícones, print 95) IMPLEMENTADO via useState (w-60↔w-[72px]) — não era bloqueante; cartão do usuário reutiliza obterIniciais/obterPrimeiroNome da Fatia 1
