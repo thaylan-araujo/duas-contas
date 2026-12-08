@@ -185,13 +185,13 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 
 ## v3.0 Milestone — Fidelidade visual (Organizze)
 
-> **Decisão (08/12/2026):** o objetivo passou de "inspiração" para **fidelidade visual** ao Organizze — layout, densidade, composição, espaçamento e componentes IGUAIS, mudando SÓ: cores (azul + branco do Duas Contas, não o verde), fontes (Manrope/IBM Plex Mono) e nome/logo ("Duas Contas", nunca o do Organizze). Referência direta: os 97 prints em `docs/research/2026-12-01-organizze-mapeamento/prints/` + `GUIA-VISUAL-UI.md`. Onde a estrutura difere (abas Casa, Metas), aplica-se o MESMO padrão visual adaptado. Telas que o Organizze tem e nós não (Contas, Cartões, Tags, Conexão bancária, Investimentos, IA) NÃO são replicadas.
+> **Decisão (08/12/2026):** o objetivo passou de "inspiração" para **fidelidade visual** ao Organizze — layout, densidade, composição, espaçamento e componentes IGUAIS, mudando SÓ: cores (azul + branco do Duas Contas, não o verde), fontes (Manrope/IBM Plex Mono) e nome/logo ("Duas Contas", nunca o do Organizze). Referência direta: os 97 prints em `docs/research/2026-12-01-organizze-mapeamento/prints/` + `GUIA-VISUAL-UI.md`. Onde a estrutura difere (abas Casa, Metas), aplica-se o MESMO padrão visual adaptado. Telas que o Organizze tem e nós não (Contas, Cartões, Tags, Conexão bancária, Investimentos, IA) NÃO são replicadas. App Casa-only; sem mudar cálculos/dados/schema (é 100% visual/layout). Mapeado para as Fases 27–31 (ver Traceability).
 
-- [ ] **VISFID-01**: Usuário vê o menu lateral e a barra superior fiéis ao Organizze — menu flutuante com grupos rotulados, cartão do usuário no rodapé, ícones alinhados; barra superior com saudação/período/ações (prints 01/92), nas cores azul/branco.
-- [ ] **VISFID-02**: Usuário vê a tela de Lançamentos fiel — controles do topo em uma linha, filtros em chip bar único, lista limpa (sem cabeçalho de colunas), linhas leves com ícone redondo + status discreto, sem pílula "Casa", rodapé saldo/previsto (prints 04/21).
-- [ ] **VISFID-03**: Usuário vê a Visão Geral fiel — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com gráfico rosca + lista com %, bloco de despesas a pagar/próximos vencimentos, muito respiro (prints 92/93), com o conteúdo da Casa.
-- [ ] **VISFID-04**: Usuário vê os componentes fiéis — modal de lançamento (segmented control, ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze (prints 06/24/28).
-- [ ] **VISFID-05**: Usuário vê as demais telas (Metas, Contas fixas, Limites, Calendário, Relatório) no mesmo padrão visual fiel.
+- [ ] **VISFID-01**: Usuário vê o menu lateral e a barra superior fiéis ao Organizze — menu flutuante com grupos rotulados, cartão do usuário no rodapé, ícones alinhados; barra superior com saudação/período/ações (prints 01/92/95), nas cores azul/branco. → **Fase 27**
+- [ ] **VISFID-02**: Usuário vê a tela de Lançamentos fiel — controles do topo em uma linha, filtros em chip bar único, lista limpa (sem cabeçalho de colunas), linhas leves com ícone redondo + status discreto, sem pílula "Casa", rodapé saldo/previsto (prints 04/21/38). → **Fase 28**
+- [ ] **VISFID-03**: Usuário vê a Visão Geral fiel — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com gráfico rosca + lista com %, bloco de despesas a pagar/próximos vencimentos, muito respiro (prints 92/93), com o conteúdo da Casa. → **Fase 29**
+- [ ] **VISFID-04**: Usuário vê os componentes fiéis — modal de lançamento (segmented control, ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze (prints 06/24/28). → **Fase 30**
+- [ ] **VISFID-05**: Usuário vê as demais telas (Metas, Contas fixas, Limites, Calendário, Relatório) no mesmo padrão visual fiel (prints 59–62 e relacionados). → **Fase 31**
 
 ## Out of Scope
 
@@ -203,6 +203,7 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 | Multi-empresa | Começa com uma empresa só; arquitetura permite evolução futura |
 | Open Finance (Bacen) | 12–16 semanas de engenharia + certificação; CSV/OFX cobre a necessidade |
 | Chat/comentários em lançamentos | Não é core; observação no lançamento basta |
+| Telas do Organizze sem par no app (Contas, Cartões, Tags, Conexão bancária, Investimentos, IA) | v3.0 é fidelidade visual do que já existe (Casa-only); não se inventam telas novas |
 
 ## Traceability
 
@@ -281,13 +282,19 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 | GER-03 | Fase 24 | Pendente |
 | GER-04 | Fase 25 | Pendente |
 | GER-05 | Fase 26 | Pendente |
+| VISFID-01 | Fase 27 | Pendente |
+| VISFID-02 | Fase 28 | Pendente |
+| VISFID-03 | Fase 29 | Pendente |
+| VISFID-04 | Fase 30 | Pendente |
+| VISFID-05 | Fase 31 | Pendente |
 
 **Coverage:**
 
 - v1 requirements: 48 total → mapeados para fases 1–8: 48 ✓
 - v2.0 requirements: 17 total (VIS 4 · USO 5 · NEG 3 · GER 5) → mapeados para fases 15–26: 17 ✓
+- v3.0 requirements: 5 total (VISFID-01..05) → mapeados para fases 27–31 (1 requisito por fase): 5 ✓
 - Não mapeados: 0 ✓
 
 ---
 *Requirements defined: 28/10/2026*
-*Last updated: 01/12/2026 — milestone v2.0 adicionado à traceability: VIS→Fases 15–16, USO→17–19, NEG→20–21, GER→22–26 (17/17 mapeados, trilhas A→B→C→D)*
+*Last updated: 08/12/2026 — milestone v3.0 (Fidelidade visual Organizze) adicionado à traceability: VISFID-01→Fase 27, VISFID-02→Fase 28, VISFID-03→Fase 29, VISFID-04→Fase 30, VISFID-05→Fase 31 (5/5 mapeados, 1 requisito por fase, ordem Shell→Lançamentos→Visão Geral→Componentes→Demais telas). Fases iniciam em 27 para não colidir com 20–26 do v2.0.*

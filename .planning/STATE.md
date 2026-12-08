@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Fidelidade visual (Organizze)
 status: planning
-last_updated: "2026-12-08T12:12:38.677Z"
+last_updated: "2026-12-08T13:00:00.000Z"
 last_activity: 2026-12-08
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -15,8 +15,8 @@ progress:
 
 # Project State: Duas Contas
 
-**Last updated:** 24/11/2026
-**Session:** Phase 2 Plan 03 complete — pró-labore + gerenciamento de categorias entregue
+**Last updated:** 08/12/2026
+**Session:** Roadmap do milestone v3.0 (Fidelidade visual Organizze) criado — Fases 27–31 apendadas
 
 ---
 
@@ -24,25 +24,24 @@ progress:
 
 **Core Value:** A Casa e a Empresa nunca se misturam — dinheiro só passa de uma para outra como pró-labore, registrado como transferência explícita.
 
-**Current Focus:** Milestone v2.0 — Cara nova + usabilidade (roadmap criado: Fases 15–26, trilhas A→B→C→D). Próximo: Phase 15 — Tokens de forma + layout flutuante.
+**Current Focus:** Milestone v3.0 — Fidelidade visual (Organizze). Roadmap criado: Fases 27–31, ordem obrigatória Shell → Lançamentos → Visão Geral → Componentes → Demais telas. Objetivo: layout/densidade/composição/componentes IGUAIS ao Organizze, mudando só cores (azul/branco), fontes (Manrope/IBM Plex Mono) e nome/logo. App Casa-only; sem mudar cálculos/dados/schema. Próximo: planejar a Phase 27 (Shell fiel) com `/gsd-plan-phase 27`.
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 27 — Shell fiel (menu lateral + barra superior) — not started (roadmap recém-criado)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-08 — Milestone v3.0 started
+Status: Roadmap v3.0 criado; aguardando planejamento da Fase 27
+Last activity: 2026-12-08 — Roadmap v3.0 (Fases 27–31) apendado ao ROADMAP.md; VISFID-01..05 mapeados na traceability
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Phases complete | 1/8 (Phase 1 ✓; Phase 2 ✓) |
-| Plans complete | 6/6 (Phase 1: 2/2 ✓; Phase 2: 4/4 ✓) |
-| Requirements delivered | 10/48 (AUTH-01, AUTH-02, LANC-01..06, DASH-01, DASH-02) |
-| Build passing | PASS (tsc --noEmit clean, 2026-11-24) |
+| v3.0 fases | 0/5 (27–31) |
+| v3.0 planos | 0/0 (a planejar) |
+| Build passing | PASS (último verde em 2026-12-07) |
 
 | Phase 02-core-crud P04 | 35 min | 2 tasks | 10 files |
 | Phase 02-core-crud P03 | 32 min | 2 tasks | 8 files |
@@ -58,6 +57,11 @@ Last activity: 2026-12-08 — Milestone v3.0 started
 
 | Decision | Rationale | Status |
 |----------|-----------|--------|
+| v3.0 = fidelidade visual (não inspiração) ao Organizze | Layout/densidade/composição/componentes IGUAIS; só cores (azul/branco), fontes (Manrope/IBM Plex Mono) e nome/logo mudam | Confirmed (08/12/2026) |
+| Fases v3.0 iniciam em 27 | Evita colisão com 20–26 (v2.0); 1–26 preservadas intactas | Confirmed (08/12/2026) |
+| Ordem obrigatória Shell→Lançamentos→Visão Geral→Componentes→Demais telas | Shell é a moldura de tudo; cada tela depende do shell fiel | Confirmed (08/12/2026) |
+| Não replicar telas ausentes do app (Contas/Cartões/Tags/Conexão/Investimentos/IA) | v3.0 é fidelidade do que já existe (Casa-only); não se inventam telas | Confirmed (08/12/2026) |
+| v3.0 não muda cálculos/dados/schema | É 100% visual/layout; reaproveita serviços e loaders existentes | Confirmed (08/12/2026) |
 | Supabase + Prisma desde a Fase 1 | Deploy online na Vercel desde o início; evita migração posterior | Confirmed |
 | Next.js 15 App Router + TypeScript | Base única para telas e servidor; suporte nativo Vercel | Confirmed |
 | PWA via @serwist/next | Mobile sem publicar em loja; custo zero | Confirmed |
@@ -65,13 +69,6 @@ Last activity: 2026-12-08 — Milestone v3.0 started
 | DATABASE_URL porta 6543 com pgbouncer=true; DIRECT_URL porta 5432 | Previne crash de prepared statement no Supabase pooler | Confirmed |
 | Datas como DATE no Postgres, parsear com date-fns formato explícito | Previne deslocamento de timezone | Confirmed |
 | `formatBRL()` e `formatDate()` como utilitários únicos | Previne erros de hydration no SSR | Confirmed |
-| TransactionRow/TransactionList como client components | Click handlers e state requerem runtime cliente; dados carregados pelo Server Component page.tsx | Confirmed |
-| NewTransactionButton extraído como client component | page.tsx permanece Server Component; thin wrapper gerencia open state do Sheet | Confirmed |
-| loadDashboardData usa Promise.all | Fetches paralelos reduzem latência do dashboard 3x vs sequencial | Confirmed |
-| getOrCreateMonthlyBudget faz upsert no primeiro acesso | MonthlyBudget sempre existe quando DashboardCards renderiza (D-04 fallback chain) | Confirmed |
-| WeeklyBarChart exibe Skeleton quando todos os buckets são zero | Evita gráfico Recharts vazio em conta nova | Confirmed |
-| Fase 14-02: parcelaAtual é campo SÓ-formulário (useState), fora do Zod schema | Não vaza coluna inexistente ao Prisma (T-14-04); parcelaInicioMonth derivado no submit | Confirmed |
-| Fase 14-02: input "parcela atual (X)" → parcelaInicioMonth via inicioDaParcelaAtual (date-fns) | Elimina erro de digitar o mês da 1ª parcela; helper puro testado (virada de ano + identidade) | Confirmed |
 
 ### Architecture Notes
 
@@ -82,17 +79,19 @@ Last activity: 2026-12-08 — Milestone v3.0 started
 - Lógica de negócio em `*.service.ts` (TypeScript puro, testável)
 - Zustand store: `contaAtiva` (casa/empresa) + `mesSelecionado` persistidos em localStorage
 - Design: fundo #F3F5F7, cartões brancos, azul Casa #1D4ED8, laranja Empresa #B45309, fontes Manrope + IBM Plex Mono
+- Shell flutuante já existe desde a Fase 15 (menu lateral cartão sem border-r, barra superior em cartão); v3.0 o eleva à fidelidade do Organizze
+- Lista em cartão único + rodapé Saldo×Previsto + filtros/busca já existem (Fases 16–17); drawer + barra de lote iniciados (Fase 19)
 
 ### Research Flags (to address during planning)
 
-- **Phase 4**: Algoritmo de lag de pagamento Shopee (~30 dias); decidir "comissões geradas" vs "comissões recebidas" antes de planejar
-- **Phase 5**: Spike de VAPID key + eventos push Serwist no Next.js App Router antes de planejar
-- **Phase 7**: Validar parser OFX contra arquivos reais de exportação Itaú/Bradesco/Nubank antes de planejar
+- **Fase 27–31 (v3.0)**: ao planejar cada fase, abrir os prints citados no ROADMAP (pasta `docs/research/2026-12-01-organizze-mapeamento/prints/`) e o `GUIA-VISUAL-UI.md` + `MAPEAMENTO-ORGANIZZE.md`; reaproveitar componentes já construídos (shell Fase 15, lista Fases 16–17, drawer/lote Fase 19) em vez de recriar
+- **Fase 29**: "maiores gastos" usa gráfico rosca (recharts) — wrap em client component; conferir paleta de categorias do Duas Contas no lugar do verde
+- **Fase 31**: Metas/Contas fixas/Limites/Calendário/Relatório ainda têm placeholders em algumas rotas — conferir estado real antes de planejar
 
 ### Open Questions
 
-- Prisma `Int` vs `Decimal` para centavos: resolver na Fase 1 (recomendação: `Int` — aritmética mais simples, sem dependência Decimal.js)
-- UX de entrada do valor mensal do DAS: decidir na Fase 5 (push notification, modal no login, evento no calendário)
+- Fonte dos números na barra de resumo/rosca: confirmar que loaders da Casa (posso gastar, 3 blocos, contas fixas em aberto) já entregam os dados — v3.0 não deve criar cálculo novo
+- Nome exibido do usuário / período na barra superior: confirmar origem do dado (sessão Supabase + mesSelecionado)
 
 ### Blockers
 
@@ -100,32 +99,31 @@ None.
 
 ### Todos
 
-- [x] Planejamento da Fase 1 concluído
-- [x] Executar a Fase 1 com `/gsd-execute-phase 1`
-- [x] Verificação humana na Vercel (login, sessão, mobile nav) — aprovado 23/11/2026
-- [ ] Configurar secret `VERCEL_URL` no GitHub Actions (pode fazer a qualquer momento)
-- [ ] `/gsd-plan-phase 2`
+- [x] Criar roadmap do milestone v3.0 (Fases 27–31)
+- [ ] `/gsd-plan-phase 27` — Shell fiel (menu lateral + barra superior)
+- [ ] Após 27: `/gsd-plan-phase 28` — Lançamentos fiel
 
 ---
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T09:26:22.893Z
-**Stopped at:** 17-02 código completo (Tasks 1-2); Task 3 checkpoint visual pendente
+**Last session:** 2026-12-08T13:00:00.000Z
+**Stopped at:** Roadmap v3.0 criado (Fases 27–31 apendadas; VISFID-01..05 mapeados)
 **Resume file:** None
 
 **To resume this project:**
 
-1. Fase 2 completa — iniciar Fase 3 com `/gsd-execute-phase 3`
-2. Ou verificar o app na Vercel: testar pró-labore e gerenciamento de categorias
+1. Milestone v3.0 em planejamento — iniciar pela Fase 27 com `/gsd-plan-phase 27`
+2. Referência visual: `docs/research/2026-12-01-organizze-mapeamento/prints/` + `GUIA-VISUAL-UI.md` + `MAPEAMENTO-ORGANIZZE.md`
 
 **Critical files:**
 
-- `.planning/PROJECT.md` — contexto do projeto e decisões arquiteturais
-- `.planning/REQUIREMENTS.md` — todos os requisitos v1 com traceabilidade
-- `.planning/ROADMAP.md` — fases, critérios de sucesso e cobertura
+- `.planning/PROJECT.md` — contexto do projeto e decisões arquiteturais (seção "Current Milestone: v3.0")
+- `.planning/REQUIREMENTS.md` — requisitos v3.0 (VISFID-01..05) + traceability
+- `.planning/ROADMAP.md` — Fases 27–31 (detalhe + critérios + prints de referência)
+- `docs/research/2026-12-01-organizze-mapeamento/GUIA-VISUAL-UI.md` — tokens e de-para visual
+- `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` — mapeamento tela a tela
 - `spec.md` — fonte de verdade das regras de negócio
-- `design/telas-duas-contas.pdf` — telas de referência visual
 
 ---
 
@@ -143,7 +141,7 @@ None.
 | 261208-8bg | FAB de lançamento rápido global no shell (todas as telas) | 2026-12-08 | 4639b3a | [261208-8bg-fab-lan-amento-r-pido-global-no-shell](./quick/261208-8bg-fab-lan-amento-r-pido-global-no-shell/) |
 | 261208-c7i | Clique na linha de desktop abre o drawer (fix Fase 19) | 2026-12-08 | 88dcf0c | [261208-c7i-clique-na-linha-de-desktop-abre-o-drawer](./quick/261208-c7i-clique-na-linha-de-desktop-abre-o-drawer/) |
 
-*Last activity: 2026-12-01 - Completed quick task 261201-mj6: Marcar pago na lista de Lançamentos*
+*Last activity: 2026-12-08 — Roadmap v3.0 criado (Fases 27–31)*
 
 ---
 
@@ -156,3 +154,4 @@ None.
 - [Phase ?]: 17-02: shadcn Select para Tipo/Categoria/Status; estado de filtro só local (não URL); FILTROS_NEUTROS/temFiltroAtivo exportados do FilterBar
 - [Phase 18]: 18-01: parseBRLInput extraído VERBATIM do TransactionSheet para _lib/valor.ts (puro, compartilhável pelo futuro QuickAddSheet)
 - [Phase 18]: 18-01: memória por estabelecimento SEM IA — categoriaProvavel por contagem de frequência (desempate = primeiro a liderar); getHistoricoCategoriasCasa lê Casa (empresaId null, últimos 6 meses) com select leve
+- [v3.0]: milestone de fidelidade visual (Fases 27–31); 1 requisito VISFID por fase; prints citados em cada fase do ROADMAP como referência direta

@@ -59,6 +59,18 @@
 
 ---
 
+## Milestone v3.0 — Fidelidade visual (Organizze)
+
+> **Fidelidade, não inspiração.** O objetivo é deixar o Duas Contas **visualmente IGUAL ao Organizze** — mesmo layout, densidade, composição, espaçamento e componentes — mudando SÓ: cores (azul + branco do Duas Contas, nunca o verde), fontes (Manrope/IBM Plex Mono) e nome/logo ("Duas Contas", nunca o do Organizze). Referência direta: os 97 prints em `docs/research/2026-12-01-organizze-mapeamento/prints/` + `GUIA-VISUAL-UI.md`. App **Casa-only**. Onde a estrutura difere (abas Casa, Metas), aplica-se o MESMO padrão visual adaptado. Telas que o Organizze tem e nós não (Contas, Cartões, Tags, Conexão bancária, Investimentos, IA) **NÃO são replicadas**. Ordem obrigatória: Shell → Lançamentos → Visão Geral → Componentes → Demais telas. Sem mudar cálculos/dados/schema — é 100% visual/layout. Base: `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` + `GUIA-VISUAL-UI.md`.
+
+- [ ] **Phase 27: Shell fiel (menu lateral + barra superior)** — menu lateral flutuante no padrão Organizze (grupos rotulados, cartão do usuário no rodapé, ícones alinhados, recolhível só-ícones) + barra superior em cartão (saudação/período/ações), em azul/branco. Prints 01/92/95.
+- [ ] **Phase 28: Lançamentos fiel** — controles do topo em 1 linha, filtros em chip bar único, lista limpa SEM cabeçalho de colunas, linhas leves (ícone redondo + status discreto), SEM pílula "Casa", rodapé saldo/previsto. Prints 04/21/38.
+- [ ] **Phase 29: Visão Geral fiel** — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com rosca + lista %, bloco despesas a pagar/próximos vencimentos, muito respiro; conteúdo da Casa. Prints 92/93.
+- [ ] **Phase 30: Componentes fiéis** — modal de lançamento (segmented control + ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze. Prints 06/24/28.
+- [ ] **Phase 31: Demais telas fiéis** — Metas, Contas fixas, Limites, Calendário e Relatório no mesmo padrão visual fiel. Prints 59–62 (limites) e relacionados.
+
+---
+
 ## Phase Details
 
 ### Phase 1: Foundation
@@ -725,6 +737,110 @@ Plans:
 **Plans**: TBD
 **UI hint**: yes
 
+### Phase 27: Shell fiel (menu lateral + barra superior)
+
+**Goal**: Usuário vê o menu lateral e a barra superior **iguais aos do Organizze** — menu flutuante com grupos rotulados, cartão do usuário no rodapé e ícones alinhados (recolhível só-ícones); barra superior em cartão com saudação/período/ações — tudo em azul/branco.
+**Mode:** mvp
+**Milestone:** v3.0
+**Depends on**: Phase 15 (shell flutuante já existente — esta fase o eleva à fidelidade)
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` (§0 mapa de navegação) + `GUIA-VISUAL-UI.md` (§3 layout, §4 componentes de menu)
+**Requirements**: VISFID-01
+**Success Criteria** (what must be TRUE):
+
+  1. O menu lateral é um cartão creme/branco flutuante (margem da borda, altura total, cantos ~28px) com os itens de navegação divididos em **grupos rotulados**, exatamente na densidade do print 01 — mas em azul/branco (item ativo em azul-claro, não verde)
+  2. O rodapé do menu tem o **cartão do usuário em pílula** (avatar + nome) no mesmo lugar e proporção do print 92, com o nome/logo "Duas Contas" (nunca o do Organizze)
+  3. O menu é **recolhível para só ícones** como no print 95, mantendo os ícones alinhados e os grupos preservados
+  4. A **barra superior** é um cartão com saudação ("Boa tarde, Thaylan"), período atual (dd/mm – dd/mm) e ações (ex.: personalizar/ocultar), na composição do print 01/92, em azul/branco
+  5. Alvos de toque ≥44px no celular, formato pt-BR e as fontes Manrope/IBM Plex Mono permanecem intactos; nenhuma tela do Organizze ausente no app (Contas/Cartões/Tags/IA) é adicionada ao menu
+
+**Prints de referência**: 01 (visão geral — topo + menu), 92 (visão geral com dados — barra + rodapé do menu), 95 (menu recolhido)
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 28: Lançamentos fiel
+
+**Goal**: Usuário vê a tela de Lançamentos **igual à do Organizze** — controles do topo em uma linha, filtros em um chip bar único, lista limpa (sem cabeçalho de colunas) com linhas leves (ícone redondo + status discreto), sem a pílula "Casa", e rodapé saldo/previsto no mesmo cartão — em azul/branco.
+**Mode:** mvp
+**Milestone:** v3.0
+**Depends on**: Phase 27 (shell fiel) + Phase 17 (filtros/rodapé já construídos) + Phase 16 (lista em cartão único)
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` (§2 Lançamentos) + `GUIA-VISUAL-UI.md` (§4 linha de lista, chips, rodapé)
+**Requirements**: VISFID-02
+**Success Criteria** (what must be TRUE):
+
+  1. Os **controles do topo** (botão + Lançamento, navegador de mês, selecionar, ⋮) ficam em **uma única linha** na composição do print 04, com o botão primário em azul/escuro
+  2. Os filtros aparecem em um **chip bar único** (tipo/categoria/status/busca) como no print 38; com filtro ativo surge "Limpar" e o rodapé mostra o total filtrado
+  3. A lista é **limpa, sem cabeçalho de colunas**: cada linha tem ícone redondo de categoria + descrição + status discreto + valor à direita, na densidade leve do print 21 — **sem a pílula "Casa"** (app Casa-only)
+  4. O **rodapé** mostra `saldo` (realizado) e `previsto` (inclui em aberto) alinhados à direita no mesmo cartão, como no print 21
+  5. Receita/despesa seguem a semântica de cor do Duas Contas (não o verde do Organizze); valores em R$ 1.234,56 (IBM Plex Mono), datas dd/mm/aaaa, toque ≥44px
+
+**Prints de referência**: 04 (lançamentos — lista + controles do topo), 21 (lista com parcela e previsto — linha + rodapé), 38 (filtro de categoria aplicado — chip bar + Limpar)
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 29: Visão Geral fiel
+
+**Goal**: Usuário vê a Visão Geral **igual à do Organizze** — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com gráfico rosca + lista com %, bloco de despesas a pagar/próximos vencimentos e muito respiro — com o conteúdo da Casa, em azul/branco.
+**Mode:** mvp
+**Milestone:** v3.0
+**Depends on**: Phase 27 (shell fiel) + Phase 12 (3 blocos da Casa — conteúdo que alimenta os cards)
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` (§1 Visão geral) + `GUIA-VISUAL-UI.md` (§3 dashboard masonry, §4 gráfico rosca)
+**Requirements**: VISFID-03
+**Success Criteria** (what must be TRUE):
+
+  1. Uma **barra de resumo** no topo mostra receita/despesa do mês com ícones + ações rápidas (Despesa/Receita/+), na composição do print 92, em azul/branco
+  2. Os cards ficam em **grid de 2 colunas (masonry, alturas livres) e são colapsáveis**, com o respiro generoso do print 92 (padding 32–40px, cartões sem sombra)
+  3. O card **"Maiores gastos"** tem **gráfico rosca** com as cores das categorias + lista ao lado com valor e % em cinza, como no print 92 — usando a paleta do Duas Contas
+  4. Há um bloco **"Despesas a pagar / próximos vencimentos"** com descrição, data e valor por item (conteúdo da Casa: contas fixas em aberto), na composição do print 93
+  5. O conteúdo é o da Casa (posso gastar, 3 blocos, renda familiar) reaproveitado; nenhum card de tela ausente (Minhas contas/Cartões/Investimentos) é replicado; R$/datas pt-BR e toque ≥44px preservados
+
+**Prints de referência**: 92 (visão geral com dados — barra de resumo + masonry + rosca), 93 (visão geral próximos vencimentos — bloco de despesas a pagar)
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 30: Componentes fiéis
+
+**Goal**: Usuário vê os componentes-chave **iguais aos do Organizze** — modal de lançamento (abas em segmented control + ação principal circular), drawer de detalhes e barra de ações em lote — no padrão exato dos prints, em azul/branco.
+**Mode:** mvp
+**Milestone:** v3.0
+**Depends on**: Phase 28 (Lançamentos fiel) + Phase 16 (segmented control já existente) + Phase 19 (drawer + barra de lote já construídos — esta fase os eleva à fidelidade)
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` (§2.3 drawer, §2.4 modal, §2.5 seleção em massa) + `GUIA-VISUAL-UI.md` (§4 modal/drawer/barra de lote)
+**Requirements**: VISFID-04
+**Success Criteria** (what must be TRUE):
+
+  1. O **modal de lançamento** tem título, abas em **segmented control** (trilho cinza, aba ativa em cartão) e a **ação principal em círculo** grande (✓) ladeada por ações secundárias circulares, na composição do print 06 — com o azul do Duas Contas no lugar do verde
+  2. O **drawer de detalhes** é um painel à direita com a lista de propriedades em bloco cinza-claro (cada linha com "›") e rodapé com CTA + ícones, exatamente como no print 24
+  3. A **barra de ações em lote** é uma pílula escura flutuante com contador em selo, soma e ícones de ação, na composição do print 28
+  4. Campos com foco, toggles e selos seguem o padrão de forma do print 06, mas na paleta do Duas Contas; toque ≥44px, R$/datas pt-BR intactos
+
+**Prints de referência**: 06 (novo lançamento despesa — modal + segmented + ação circular), 24 (painel lateral de detalhes — drawer), 28 (barra de ações em lote)
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 31: Demais telas fiéis
+
+**Goal**: Usuário vê as telas restantes (Metas, Contas fixas, Limites, Calendário, Relatório) **no mesmo padrão visual fiel ao Organizze** — mesma densidade, composição e componentes — adaptando o padrão onde a estrutura da Casa difere, em azul/branco.
+**Mode:** mvp
+**Milestone:** v3.0
+**Depends on**: Phase 27 (shell), Phase 29 (cards/rosca), Phase 30 (componentes) — reaproveita todos os padrões já fiéis
+**Design**: `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` (§5 Limite de gastos, §3 Agenda, §4 Relatórios) + `GUIA-VISUAL-UI.md` (§4 barra de progresso, calendário)
+**Requirements**: VISFID-05
+**Success Criteria** (what must be TRUE):
+
+  1. **Limites** (categorias Variável) usa a composição do print 60/62: barra geral + uma barra por categoria com trilho/preenchimento e marcador "Hoje", popover de "definir valor" no padrão do print 61 — em azul/branco
+  2. **Contas fixas** e **Metas** usam o mesmo padrão de cartão/linha/barra de progresso das telas fiéis (ícone redondo, respiro, sem sombra), com o conteúdo próprio da Casa
+  3. **Calendário** usa a grade em cartão com "Hoje" destacado e eventos como pílulas coloridas, no padrão do mapeamento (§3 Agenda), adaptado ao conteúdo de vencimentos da Casa
+  4. **Relatório** usa a composição de relatório do Organizze (lista com valor e %, gráfico), respeitando a paleta do Duas Contas
+  5. Todas as telas ficam visualmente coerentes entre si (mesma densidade/espaçamento/componentes); R$/datas pt-BR, fontes Manrope/IBM Plex Mono e toque ≥44px preservados; nenhuma tela ausente do app é inventada
+
+**Prints de referência**: 59 (limite vazio), 60 (limite por categorias), 61 (limite definir valor), 62 (limite com previsão) e os prints relacionados de cada tela (Agenda, Relatórios) no MAPEAMENTO-ORGANIZZE.md
+
+**Plans**: TBD
+**UI hint**: yes
+
 ---
 
 ## Progress
@@ -758,6 +874,11 @@ Plans:
 | 24. Relatórios dedicados da Casa | 0/? | Not started | - |
 | 25. Agenda/calendário de vencimentos | 0/? | Not started | - |
 | 26. Import CSV/OFX + tags/subcategorias + audit log | 0/? | Not started | - |
+| 27. Shell fiel (menu lateral + barra superior) | 0/? | Not started | - |
+| 28. Lançamentos fiel | 0/? | Not started | - |
+| 29. Visão Geral fiel | 0/? | Not started | - |
+| 30. Componentes fiéis | 0/? | Not started | - |
+| 31. Demais telas fiéis | 0/? | Not started | - |
 
 ---
 
@@ -844,7 +965,19 @@ Plans:
 | GER-04 | Phase 25 | D — Transversais |
 | GER-05 | Phase 26 | D — Transversais |
 
+**v3.0 requirements:** 5 total
+**Mapped:** 5/5
+**Orphans:** 0
+
+| Requirement | Phase | Tela alvo | Prints |
+|-------------|-------|-----------|--------|
+| VISFID-01 | Phase 27 | Shell (menu lateral + barra superior) | 01, 92, 95 |
+| VISFID-02 | Phase 28 | Lançamentos | 04, 21, 38 |
+| VISFID-03 | Phase 29 | Visão Geral | 92, 93 |
+| VISFID-04 | Phase 30 | Componentes (modal, drawer, barra de lote) | 06, 24, 28 |
+| VISFID-05 | Phase 31 | Demais telas (Metas, Contas fixas, Limites, Calendário, Relatório) | 59, 60, 61, 62, + relacionados |
+
 ---
 
 *Created: 28/10/2026*
-*Last updated: 01/12/2026 — milestone v2.0 (Cara nova + usabilidade) adicionado: Fases 15–26, trilhas A→B→C→D, 17/17 requisitos v2.0 mapeados*
+*Last updated: 08/12/2026 — milestone v3.0 (Fidelidade visual Organizze) adicionado: Fases 27–31 apendadas (numeração iniciada em 27 para não colidir com 20–26 do v2.0), 5/5 requisitos VISFID mapeados (1 requisito por fase), ordem Shell→Lançamentos→Visão Geral→Componentes→Demais telas; 1–26 preservadas intactas*
