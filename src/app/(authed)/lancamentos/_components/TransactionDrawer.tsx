@@ -24,7 +24,8 @@ import { seloEmAberto } from '../_lib/selo'
 import { derivarParcela } from '../_lib/parcela-navegador'
 import { marcarPagoAction } from '@/app/(authed)/visao-geral/_lib/actions'
 import { MarcarPagoDialog } from '@/app/(authed)/visao-geral/_components/MarcarPagoDialog'
-import type { Category } from '@prisma/client'
+import { corDaTag } from '../_lib/tag-visual'
+import type { Category, Tag } from '@prisma/client'
 
 // Mesmo shape da linha (TransactionRow/List), incluindo os campos de parcela da
 // fixa trazidos pelo loader estendido (Task 1).
@@ -39,6 +40,8 @@ export interface DrawerTransaction {
   notes?: string | null
   pairId: string | null
   category: Category
+  // Tags atribuídas (Fase 34, Fatia 2) — vêm do include `tags: true` (34-01).
+  tags: Tag[]
   status: 'PAGO' | 'EM_ABERTO'
   dueDate: Date | null
   estimatedCents: number | null
@@ -55,6 +58,8 @@ interface TransactionDrawerProps {
   onClose: () => void
   transaction: DrawerTransaction
   categories: Category[]
+  // Tags disponíveis da Casa — repassadas à edição inline (TransactionSheet).
+  tags: Tag[]
   empresaIdContexto?: string | null
 }
 
@@ -63,6 +68,7 @@ export function TransactionDrawer({
   onClose,
   transaction,
   categories,
+  tags,
   empresaIdContexto = null,
 }: TransactionDrawerProps) {
   const [editOpen, setEditOpen] = useState(false)
@@ -200,6 +206,32 @@ export function TransactionDrawer({
                   />
                 </dd>
               </div>
+              {/* Tags (Fase 34, Fatia 2): chips das tags do lançamento, ou "—"
+                  quando nenhuma. Cor só apresentação (corDaTag). */}
+              <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
+                <dt className="text-sm text-text-secondary">Tags</dt>
+                <dd className="flex max-w-[65%] flex-wrap items-center justify-end gap-1.5">
+                  {transaction.tags.length === 0 ? (
+                    <span className="text-sm text-text-secondary">—</span>
+                  ) : (
+                    transaction.tags.map((tag) => {
+                      const cor = corDaTag(tag.color)
+                      return (
+                        <span
+                          key={tag.id}
+                          className={cn(
+                            'inline-flex items-center rounded-full px-2 py-0.5 text-xs',
+                            cor.bgLight,
+                            cor.text
+                          )}
+                        >
+                          {tag.name}
+                        </span>
+                      )
+                    })
+                  )}
+                </dd>
+              </div>
               {transaction.notes && (
                 <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
                   <dt className="text-sm text-text-secondary">Observação</dt>
@@ -260,6 +292,7 @@ export function TransactionDrawer({
         onClose={() => setEditOpen(false)}
         transaction={transaction}
         categories={categories}
+        tags={tags}
         empresaIdContexto={transaction.empresaId ?? empresaIdContexto}
       />
 

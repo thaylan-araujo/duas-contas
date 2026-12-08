@@ -5,7 +5,7 @@
 // As abas Contas fixas / Limites são conceitos da Casa — só aparecem no contexto
 // Casa (empresaIdContexto === null, espelhando o gate isCasa da Visão Geral).
 import { createSupabaseServerClient } from '@/lib/supabase/server'
-import { getTransactions, getCategories } from './_lib/loader'
+import { getTransactions, getCategories, getTags } from './_lib/loader'
 import { TransactionList } from './_components/TransactionList'
 import { LancamentosTabs } from './_components/LancamentosTabs'
 import { ContasFixasTabContent } from './_components/ContasFixasTabContent'
@@ -38,9 +38,10 @@ export default async function LancamentosPage({ searchParams }: PageProps) {
   // O FAB de lançamento rápido agora é GLOBAL (montado no (authed)/layout.tsx),
   // então a página não carrega mais o histórico da Casa — só o que ela usa:
   // lançamentos do mês + categorias (consumidos pela TransactionList).
-  const [transactions, categories] = await Promise.all([
+  const [transactions, categories, tags] = await Promise.all([
     getTransactions(userId, currentMonth, empresaIdContexto),
     getCategories(userId),
+    getTags(userId),
   ])
 
   // Corpo atual de Lançamentos → conteúdo da aba "Lançamentos".
@@ -51,6 +52,7 @@ export default async function LancamentosPage({ searchParams }: PageProps) {
     <TransactionList
       transactions={transactions}
       categories={categories}
+      tags={tags}
       currentMonth={currentMonth}
       empresaIdContexto={empresaIdContexto}
     />

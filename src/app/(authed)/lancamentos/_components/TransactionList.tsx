@@ -38,7 +38,7 @@ import {
   recategorizarLoteAction,
   excluirLoteAction,
 } from '../_lib/actions'
-import type { Category } from '@prisma/client'
+import type { Category, Tag } from '@prisma/client'
 
 interface TransactionWithCategory {
   id: string
@@ -51,6 +51,8 @@ interface TransactionWithCategory {
   notes?: string | null
   pairId: string | null
   category: Category
+  // Tags atribuídas (Fase 34, Fatia 2) — vêm do include `tags: true` (34-01).
+  tags: Tag[]
   status: 'PAGO' | 'EM_ABERTO'
   dueDate: Date | null
   estimatedCents: number | null
@@ -65,6 +67,8 @@ interface TransactionWithCategory {
 interface TransactionListProps {
   transactions: TransactionWithCategory[]
   categories: Category[]
+  // Tags disponíveis da Casa (getTags) — repassadas aos sheets de criação/edição.
+  tags: Tag[]
   currentMonth: string // "YYYY-MM"
   onNewTransaction?: () => void
   // empresaId do contexto ativo (null = Casa) — propaga aos sheets de criação/edição.
@@ -74,6 +78,7 @@ interface TransactionListProps {
 export function TransactionList({
   transactions,
   categories,
+  tags,
   currentMonth,
   onNewTransaction,
   empresaIdContexto = null,
@@ -312,6 +317,7 @@ export function TransactionList({
           open={createSheetOpen}
           onClose={() => setCreateSheetOpen(false)}
           categories={categories}
+          tags={tags}
           empresaIdContexto={empresaIdContexto}
         />
 
@@ -443,6 +449,7 @@ export function TransactionList({
                       key={t.id}
                       transaction={t}
                       categories={categories}
+                      tags={tags}
                       empresaIdContexto={empresaIdContexto}
                       destacar={t.id === novoId}
                       modoSelecao={modoSelecao}
@@ -492,6 +499,7 @@ export function TransactionList({
                     key={t.id}
                     transaction={t}
                     categories={categories}
+                    tags={tags}
                     empresaIdContexto={empresaIdContexto}
                     destacar={t.id === novoId}
                     modoSelecao={modoSelecao}
@@ -547,6 +555,7 @@ export function TransactionList({
         open={createSheetOpen}
         onClose={() => setCreateSheetOpen(false)}
         categories={categories}
+        tags={tags}
         empresaIdContexto={empresaIdContexto}
       />
 

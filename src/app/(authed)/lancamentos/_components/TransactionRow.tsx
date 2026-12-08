@@ -17,7 +17,8 @@ import { CategoriaIcone } from './CategoriaIcone'
 import { seloEmAberto } from '../_lib/selo'
 import { marcarPagoAction } from '@/app/(authed)/visao-geral/_lib/actions'
 import { MarcarPagoDialog } from '@/app/(authed)/visao-geral/_components/MarcarPagoDialog'
-import type { Category } from '@prisma/client'
+import { corDaTag } from '../_lib/tag-visual'
+import type { Category, Tag } from '@prisma/client'
 
 interface TransactionWithCategory {
   id: string
@@ -30,6 +31,8 @@ interface TransactionWithCategory {
   notes?: string | null
   pairId: string | null
   category: Category
+  // Tags atribuídas (Fase 34, Fatia 2) — vêm do include `tags: true` (34-01).
+  tags: Tag[]
   status: 'PAGO' | 'EM_ABERTO'
   dueDate: Date | null
   estimatedCents: number | null
@@ -44,6 +47,8 @@ interface TransactionWithCategory {
 interface TransactionRowProps {
   transaction: TransactionWithCategory
   categories: Category[]
+  // Tags disponíveis da Casa — repassadas ao drawer (para a edição inline).
+  tags: Tag[]
   // empresaId do contexto ativo (null = Casa) — contexto da tela de lançamentos.
   empresaIdContexto?: string | null
   // true quando esta é a linha recém-criada (?novo=<id>) — pisca ~1,5s na
@@ -60,6 +65,7 @@ interface TransactionRowProps {
 export function TransactionRow({
   transaction,
   categories,
+  tags,
   empresaIdContexto = null,
   destacar = false,
   modoSelecao = false,
@@ -132,6 +138,41 @@ export function TransactionRow({
         Vence {formatDate(transaction.dueDate)}
       </span>
     ) : null
+
+  // Chips discretos das tags (Fase 34, Fatia 2): só quando houver tags; mostra até
+  // 2 e trunca o resto em "+N". Sem tags → não renderiza nada (não poluir a linha).
+  // Reaproveitado nos dois layouts (mobile e desktop) da Row.
+  const MAX_CHIPS = 2
+  function TagChips() {
+    const lista = transaction.tags
+    if (!lista || lista.length === 0) return null
+    const visiveis = lista.slice(0, MAX_CHIPS)
+    const extras = lista.length - visiveis.length
+    return (
+      <span className="inline-flex items-center gap-1 flex-wrap">
+        {visiveis.map((tag) => {
+          const cor = corDaTag(tag.color)
+          return (
+            <span
+              key={tag.id}
+              className={cn(
+                'inline-flex items-center rounded-full px-2 py-0.5 text-xs',
+                cor.bgLight,
+                cor.text
+              )}
+            >
+              {tag.name}
+            </span>
+          )
+        })}
+        {extras > 0 && (
+          <span className="inline-flex items-center rounded-full bg-bg px-2 py-0.5 text-xs text-text-secondary">
+            +{extras}
+          </span>
+        )}
+      </span>
+    )
+  }
 
   // Status DISCRETO (fiel ao print): em aberto → botão-ícone cinza (polegar) que
   // marca pago em 1 clique (gate "a definir" → MarcarPagoDialog, via handleMarcarPago);
@@ -213,6 +254,11 @@ export function TransactionRow({
             <span>·</span>
             <span className="font-sans">{formatDate(transaction.date)}</span>
           </div>
+          {transaction.tags.length > 0 && (
+            <div className="flex items-center gap-1 flex-wrap">
+              <TagChips />
+            </div>
+          )}
           {emAberto && (
             <div className="flex items-center gap-2 flex-wrap">
               {selo}
@@ -279,6 +325,7 @@ export function TransactionRow({
               </span>
               <div className="flex items-center gap-2 flex-wrap text-sm text-text-secondary">
                 <span>{transaction.category.name}</span>
+                {transaction.tags.length > 0 && <TagChips />}
                 {emAberto && (
                   <>
                     {selo}
@@ -319,6 +366,7 @@ export function TransactionRow({
         onClose={() => setDrawerOpen(false)}
         transaction={transaction}
         categories={categories}
+        tags={tags}
         empresaIdContexto={empresaIdContexto}
       />
 

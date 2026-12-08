@@ -38,8 +38,11 @@ import {
   createProLaboreAction,
   deleteProLaboreAction,
   createCategoryAction,
+  createTagAction,
 } from '../_lib/actions'
-import type { Category } from '@prisma/client'
+import { corDaTag } from '../_lib/tag-visual'
+import { cn } from '@/lib/utils'
+import type { Category, Tag } from '@prisma/client'
 
 interface ExistingTransaction {
   id: string
@@ -53,6 +56,8 @@ interface ExistingTransaction {
   pairId: string | null
   status?: 'PAGO' | 'EM_ABERTO'
   dueDate?: Date | null
+  // Tags já atribuídas (Fase 34, Fatia 2) — pré-preenchem os chips ao editar.
+  tags?: Tag[]
 }
 
 interface TransactionSheetProps {
@@ -60,6 +65,8 @@ interface TransactionSheetProps {
   onClose: () => void
   transaction?: ExistingTransaction
   categories: Category[]
+  // Tags disponíveis da Casa (getTags) — chips marcáveis + inline-create (Fase 34).
+  tags?: Tag[]
   // empresaId do contexto ativo (null = Casa). Nesta fatia (04-02) o default é a
   // Casa; o Plano 04-04 liga o contexto real de empresa selecionada.
   empresaIdContexto?: string | null
@@ -83,6 +90,7 @@ export function TransactionSheet({
   onClose,
   transaction,
   categories: initialCategories,
+  tags: initialTags = [],
   empresaIdContexto = null,
 }: TransactionSheetProps) {
   const isEditing = !!transaction
@@ -104,6 +112,13 @@ export function TransactionSheet({
     setCategories(initialCategories)
   }, [initialCategories])
 
+  // Local tags state (Fase 34, Fatia 2) — cresce quando o usuário cria uma tag
+  // na hora (mesmo espírito do inline de categoria).
+  const [tags, setTags] = useState<Tag[]>(initialTags)
+  useEffect(() => {
+    setTags(initialTags)
+  }, [initialTags])
+
   // Pró-labore mode: when tipo Select = PRO_LABORE_SENTINEL
   const [isProLabore, setIsProLabore] = useState(false)
 
@@ -112,6 +127,11 @@ export function TransactionSheet({
   const [newCategoryName, setNewCategoryName] = useState('')
   const [newCategoryError, setNewCategoryError] = useState('')
   const [isCreatingCategory, startCategoryTransition] = useTransition()
+
+  // Inline tag creation state (Fase 34, Fatia 2)
+  const [newTagName, setNewTagName] = useState('')
+  const [newTagError, setNewTagError] = useState('')
+  const [isCreatingTag, startTagTransition] = useTransition()
 
   const {
     register,
@@ -135,6 +155,7 @@ export function TransactionSheet({
       notes: '',
       status: 'PAGO',
       dueDate: '',
+      tagIds: [],
     },
   })
 
@@ -145,6 +166,8 @@ export function TransactionSheet({
       setShowNewCategoryInput(false)
       setNewCategoryName('')
       setNewCategoryError('')
+      setNewTagName('')
+      setNewTagError('')
 
       if (transaction) {
         reset({
@@ -157,6 +180,8 @@ export function TransactionSheet({
           notes: transaction.notes ?? '',
           status: transaction.status ?? 'PAGO',
           dueDate: transaction.dueDate ? formatDateInput(transaction.dueDate) : '',
+          // Pré-preenche as tags já atribuídas ao editar (Fase 34, Fatia 2).
+          tagIds: transaction.tags?.map((t) => t.id) ?? [],
         })
       } else {
         reset({
@@ -169,6 +194,7 @@ export function TransactionSheet({
           notes: '',
           status: 'PAGO',
           dueDate: '',
+          tagIds: [],
         })
       }
     }
@@ -178,6 +204,7 @@ export function TransactionSheet({
   const watchedAmountCents = watch('amountCents')
   const watchedCategoryId = watch('categoryId')
   const watchedStatus = watch('status') ?? 'PAGO'
+  const watchedTagIds = watch('tagIds') ?? []
 
   // Filter categories by the active context (empresaId null = Casa).
   const filteredCategories = categories.filter(
@@ -269,6 +296,50 @@ export function TransactionSheet({
         setNewCategoryName('')
       } else {
         setNewCategoryError(result.error ?? 'Erro ao criar categoria.')
+      }
+    })
+  }
+
+  // Alterna um tagId em `tagIds` (chip marcado/desmarcado). Mantém o RHF como
+  // fonte da verdade — o payload de create/update carrega tagIds sem tratamento
+  // extra (schema 34-01).
+  function toggleTag(tagId: string) {
+    const atual = watchedTagIds
+    const proximo = atual.includes(tagId)
+      ? atual.filter((id) => id !== tagId)
+      : [...atual, tagId]
+    setValue('tagIds', proximo, { shouldValidate: false })
+  }
+
+  // Inline-create de tag (Fase 34, Fatia 2): cria a tag na hora (escopo userId
+  // via action), acrescenta ao estado local, já marca o novo id e limpa o input.
+  // Nome duplicado → erro amigável devolvido pela action, sem derrubar o form.
+  function handleAddTag() {
+    const nome = newTagName.trim()
+    if (!nome) {
+      setNewTagError('Digite um nome para a tag.')
+      return
+    }
+    setNewTagError('')
+
+    startTagTransition(async () => {
+      const result = await createTagAction(null, { name: nome })
+
+      if (result.success && result.tagId) {
+        const nova: Tag = {
+          id: result.tagId,
+          name: nome,
+          color: null,
+          userId: '',
+          createdAt: new Date(),
+        }
+        setTags((prev) => [...prev, nova])
+        setValue('tagIds', [...watchedTagIds, result.tagId], {
+          shouldValidate: false,
+        })
+        setNewTagName('')
+      } else {
+        setNewTagError(result.error ?? 'Erro ao criar tag.')
       }
     })
   }
@@ -383,7 +454,9 @@ export function TransactionSheet({
     watchedCategoryId,
     watchedStatus,
     watchedType,
+    watchedTagIds,
     filteredCategories,
+    tags,
     amountPreview,
     setValue,
     clearErrors,
@@ -397,6 +470,12 @@ export function TransactionSheet({
     newCategoryError,
     isCreatingCategory,
     handleAddCategory,
+    toggleTag,
+    newTagName,
+    setNewTagName,
+    newTagError,
+    isCreatingTag,
+    handleAddTag,
   }
 
   return (
@@ -437,7 +516,9 @@ interface SheetFormContentProps {
   watchedCategoryId: string
   watchedStatus: 'PAGO' | 'EM_ABERTO'
   watchedType: 'ENTRADA' | 'SAIDA'
+  watchedTagIds: string[]
   filteredCategories: Category[]
+  tags: Tag[]
   amountPreview: string | null
   setValue: ReturnType<
     typeof useForm<TransactionFormInput, unknown, TransactionFormData>
@@ -455,6 +536,12 @@ interface SheetFormContentProps {
   newCategoryError: string
   isCreatingCategory: boolean
   handleAddCategory: () => void
+  toggleTag: (tagId: string) => void
+  newTagName: string
+  setNewTagName: (name: string) => void
+  newTagError: string
+  isCreatingTag: boolean
+  handleAddTag: () => void
 }
 
 function SheetFormContent({
@@ -470,7 +557,9 @@ function SheetFormContent({
   watchedCategoryId,
   watchedStatus,
   watchedType,
+  watchedTagIds,
   filteredCategories,
+  tags,
   amountPreview,
   setValue,
   displayTipoValue,
@@ -481,6 +570,12 @@ function SheetFormContent({
   newCategoryError,
   isCreatingCategory,
   handleAddCategory,
+  toggleTag,
+  newTagName,
+  setNewTagName,
+  newTagError,
+  isCreatingTag,
+  handleAddTag,
 }: SheetFormContentProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -716,6 +811,76 @@ function SheetFormContent({
           <p className="text-sm text-destructive" role="alert">{errors.categoryId.message}</p>
         )}
       </div>
+      )}
+
+      {/* Tags (Fase 34, Fatia 2) — chips marcáveis + "Nova tag" (inline-create).
+          Oculto no modo pró-labore (como os demais campos). Opcional: sem seleção
+          é o normal. Cada chip alterna o id em tagIds (RHF). Cor só apresentação
+          (corDaTag). ≥44px de toque; pt-BR. */}
+      {!isProLabore && (
+        <div className="space-y-1.5">
+          <Label className="text-sm font-medium text-text-primary">
+            Tags (opcional)
+          </Label>
+
+          {tags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {tags.map((tag) => {
+                const cor = corDaTag(tag.color)
+                const marcado = watchedTagIds.includes(tag.id)
+                return (
+                  <button
+                    key={tag.id}
+                    type="button"
+                    onClick={() => toggleTag(tag.id)}
+                    aria-pressed={marcado}
+                    className={cn(
+                      'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-sm transition-colors',
+                      marcado
+                        ? cn(cor.bgLight, cor.text, 'border-transparent font-medium')
+                        : 'border-border bg-card text-text-secondary hover:bg-bg'
+                    )}
+                  >
+                    {marcado && <Check size={14} aria-hidden="true" />}
+                    {tag.name}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {/* Inline-create de tag */}
+          <div className="mt-2 flex items-start gap-2">
+            <Input
+              type="text"
+              placeholder="Nova tag"
+              maxLength={50}
+              value={newTagName}
+              onChange={(e) => setNewTagName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  handleAddTag()
+                }
+              }}
+              className="min-h-[44px] flex-1"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] shrink-0"
+              onClick={handleAddTag}
+              disabled={isCreatingTag}
+              aria-busy={isCreatingTag}
+            >
+              {isCreatingTag ? 'Adicionando…' : 'Adicionar'}
+            </Button>
+          </div>
+          {newTagError && (
+            <p className="text-sm text-destructive" role="alert">{newTagError}</p>
+          )}
+        </div>
       )}
 
       {/* Observação — hidden in pró-labore mode */}
