@@ -46,7 +46,12 @@ interface TransactionWithCategory {
   status: 'PAGO' | 'EM_ABERTO'
   dueDate: Date | null
   estimatedCents: number | null
-  fixedAccount: { isVariableAmount: boolean } | null
+  fixedAccount: {
+    isVariableAmount: boolean
+    recorrencia: string
+    totalParcelas: number | null
+    parcelaInicioMonth: string | null
+  } | null
 }
 
 interface TransactionListProps {

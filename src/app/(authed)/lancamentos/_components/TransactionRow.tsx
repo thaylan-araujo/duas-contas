@@ -14,6 +14,7 @@ import {
   TooltipProvider,
 } from '@/components/ui/tooltip'
 import { TransactionSheet } from './TransactionSheet'
+import { TransactionDrawer } from './TransactionDrawer'
 import { DeleteDialog } from './DeleteDialog'
 import { CategoriaIcone } from './CategoriaIcone'
 import { seloEmAberto } from '../_lib/selo'
@@ -35,7 +36,12 @@ interface TransactionWithCategory {
   status: 'PAGO' | 'EM_ABERTO'
   dueDate: Date | null
   estimatedCents: number | null
-  fixedAccount: { isVariableAmount: boolean } | null
+  fixedAccount: {
+    isVariableAmount: boolean
+    recorrencia: string
+    totalParcelas: number | null
+    parcelaInicioMonth: string | null
+  } | null
 }
 
 interface TransactionRowProps {
@@ -64,6 +70,7 @@ export function TransactionRow({
   onToggleSelecao,
 }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [marcarOpen, setMarcarOpen] = useState(false)
   const [pending, startTransition] = useTransition()
@@ -101,12 +108,13 @@ export function TransactionRow({
   }
 
   // Gate do clique na linha: no modo seleção, clicar MARCA o checkbox (não abre
-  // o sheet). Fora do modo, mantém o comportamento atual (abre a edição).
+  // nada — preservado da Fatia 2). FORA do modo, o clique agora abre o DRAWER de
+  // detalhes (não o form); a edição passa a ser disparada pelo "Editar" do drawer.
   function handleRowClick() {
     if (modoSelecao) {
       onToggleSelecao?.(transaction.id)
     } else {
-      setSheetOpen(true)
+      setDrawerOpen(true)
     }
   }
 
@@ -146,7 +154,7 @@ export function TransactionRow({
         aria-label={
           modoSelecao
             ? `Selecionar lançamento: ${transaction.description}`
-            : `Editar lançamento: ${transaction.description}`
+            : `Ver detalhes: ${transaction.description}`
         }
       >
         {modoSelecao && (
@@ -377,8 +385,19 @@ export function TransactionRow({
         </td>
       </tr>
 
+      {/* Drawer de detalhes (Fatia 3): clique na linha (fora do modo seleção)
+          abre este painel de leitura; o "Editar" dele abre o TransactionSheet. */}
+      <TransactionDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        transaction={transaction}
+        categories={categories}
+        empresaIdContexto={empresaIdContexto}
+      />
+
       {/* Sheet for editing — ao editar, o contexto de categorias é o da própria
-          transação (empresaId dela); empresaIdContexto cobre o caso-base. */}
+          transação (empresaId dela); empresaIdContexto cobre o caso-base.
+          Aberto pelo lápis (desktop) e pelo "Editar" do drawer. */}
       <TransactionSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
