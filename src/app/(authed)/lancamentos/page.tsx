@@ -7,9 +7,6 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getTransactions, getCategories } from './_lib/loader'
 import { TransactionList } from './_components/TransactionList'
-import { MonthSelector } from './_components/MonthSelector'
-import { NewTransactionButton } from './_components/NewTransactionButton'
-import { ManageCategoriesButton } from './_components/ManageCategoriesButton'
 import { LancamentosTabs } from './_components/LancamentosTabs'
 import { ContasFixasTabContent } from './_components/ContasFixasTabContent'
 import { TetosTabContent } from './_components/TetosTabContent'
@@ -40,39 +37,23 @@ export default async function LancamentosPage({ searchParams }: PageProps) {
 
   // O FAB de lançamento rápido agora é GLOBAL (montado no (authed)/layout.tsx),
   // então a página não carrega mais o histórico da Casa — só o que ela usa:
-  // lançamentos do mês + categorias (NewTransactionButton/ManageCategories).
+  // lançamentos do mês + categorias (consumidos pela TransactionList).
   const [transactions, categories] = await Promise.all([
     getTransactions(userId, currentMonth, empresaIdContexto),
     getCategories(userId),
   ])
 
-  // Corpo atual de Lançamentos → conteúdo da aba "Lançamentos" (verbatim).
+  // Corpo atual de Lançamentos → conteúdo da aba "Lançamentos".
+  // Fase 28 (Fatia 1): os controles do topo (Novo · Mês · Selecionar · ⋮ com
+  // "Gerenciar categorias") agora vivem DENTRO da TransactionList, numa linha única
+  // fiel ao print 04 — por isso as duas linhas de controles empilhadas saíram daqui.
   const lancamentosTab = (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <ManageCategoriesButton categories={categories} />
-          <NewTransactionButton
-            categories={categories}
-            empresaIdContexto={empresaIdContexto}
-          />
-        </div>
-      </div>
-
-      {/* Month selector */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <MonthSelector currentMonth={currentMonth} />
-      </div>
-
-      {/* Transaction list */}
-      <TransactionList
-        transactions={transactions}
-        categories={categories}
-        currentMonth={currentMonth}
-        empresaIdContexto={empresaIdContexto}
-      />
-    </div>
+    <TransactionList
+      transactions={transactions}
+      categories={categories}
+      currentMonth={currentMonth}
+      empresaIdContexto={empresaIdContexto}
+    />
   )
 
   return (

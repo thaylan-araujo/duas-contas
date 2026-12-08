@@ -3,13 +3,21 @@
 // 'use client' needed because it contains TransactionRow which requires client-side interactions
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { ArrowLeftRight, CheckSquare, Plus } from 'lucide-react'
+import { ArrowLeftRight, CheckSquare, MoreVertical, Plus, Settings } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
 import { formatBRL, formatDate } from '@/lib/format'
 import { TransactionRow } from './TransactionRow'
 import { TransactionSheet } from './TransactionSheet'
+import { ManageCategoriesSheet } from './ManageCategoriesSheet'
+import { MonthSelector } from './MonthSelector'
 import { FilterBar, FILTROS_NEUTROS } from './FilterBar'
 import { BatchActionBar } from './BatchActionBar'
 import { RecategorizarDialog } from './RecategorizarDialog'
@@ -71,6 +79,10 @@ export function TransactionList({
   empresaIdContexto = null,
 }: TransactionListProps) {
   const [createSheetOpen, setCreateSheetOpen] = useState(false)
+
+  // Fase 28 (Fatia 1): "Gerenciar categorias" saiu do botão solto e virou um item
+  // do menu ⋮ da linha de controles. Abre o ManageCategoriesSheet existente (reuso).
+  const [gerenciarOpen, setGerenciarOpen] = useState(false)
 
   // Estado dos filtros da barra (Fase 17, Fatia 2) — vive aqui (levantado) e é
   // consumido pela FilterBar. A filtragem é no cliente, sobre os lançamentos do
@@ -205,9 +217,74 @@ export function TransactionList({
     }
   }
 
+  // Fase 28 (Fatia 1): LINHA ÚNICA de controles fiel ao print 04 do Organizze.
+  // Esquerda: "+ Novo lançamento" (abre o TransactionSheet via handleNewTransaction,
+  // sem instanciar NewTransactionButton pra não duplicar o sheet). Centro: MonthSelector.
+  // Direita: "Selecionar" (Fase 19) + ⋮ (dropdown shadcn) com "Gerenciar categorias".
+  // É só apresentação — nenhum cálculo/dado/lógica muda. Tudo ≥44px; pt-BR.
+  const linhaControles = (
+    <div className="flex flex-col gap-3 sm:grid sm:grid-cols-3 sm:items-center">
+      <div className="flex sm:justify-start">
+        <Button onClick={handleNewTransaction} className="min-h-[44px]">
+          <Plus size={16} className="mr-2" aria-hidden="true" />
+          Novo lançamento
+        </Button>
+      </div>
+
+      <div className="flex sm:justify-center">
+        <MonthSelector currentMonth={currentMonth} />
+      </div>
+
+      <div className="flex items-center gap-2 sm:justify-end">
+        <Button
+          type="button"
+          variant={modoSelecao ? 'secondary' : 'outline'}
+          size="sm"
+          onClick={() => (modoSelecao ? sairDaSelecao() : setModoSelecao(true))}
+          className="min-h-[44px]"
+          aria-pressed={modoSelecao}
+        >
+          {modoSelecao ? (
+            'Cancelar'
+          ) : (
+            <>
+              <CheckSquare size={16} className="mr-2" aria-hidden="true" />
+              Selecionar
+            </>
+          )}
+        </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] min-w-[44px] px-0"
+              aria-label="Mais ações"
+            >
+              <MoreVertical size={20} aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              className="min-h-[44px]"
+              onSelect={() => setGerenciarOpen(true)}
+            >
+              <Settings size={16} aria-hidden="true" />
+              Gerenciar categorias
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  )
+
   if (transactions.length === 0) {
     return (
-      <>
+      <div className="space-y-6">
+        {linhaControles}
+
         <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
           <ArrowLeftRight
             size={48}
@@ -237,7 +314,13 @@ export function TransactionList({
           categories={categories}
           empresaIdContexto={empresaIdContexto}
         />
-      </>
+
+        <ManageCategoriesSheet
+          categories={categories}
+          open={gerenciarOpen}
+          onClose={() => setGerenciarOpen(false)}
+        />
+      </div>
     )
   }
 
@@ -341,7 +424,10 @@ export function TransactionList({
   }
 
   return (
-    <>
+    <div className="space-y-6">
+      {/* Fase 28 (Fatia 1): linha única de controles (Novo · Mês · Selecionar · ⋮). */}
+      {linhaControles}
+
       {/* Mobile: barra de filtros + cartão (cabeçalho + grupos/vazio + rodapé) */}
       <div className="lg:hidden space-y-3">
         {barraFiltros}
@@ -484,6 +570,12 @@ export function TransactionList({
         categories={categories}
         empresaIdContexto={empresaIdContexto}
       />
-    </>
+
+      <ManageCategoriesSheet
+        categories={categories}
+        open={gerenciarOpen}
+        onClose={() => setGerenciarOpen(false)}
+      />
+    </div>
   )
 }
