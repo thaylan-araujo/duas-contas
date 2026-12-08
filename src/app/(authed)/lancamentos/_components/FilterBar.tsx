@@ -1,11 +1,19 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/FilterBar.tsx
-// Barra de filtros + busca da lista de Lançamentos (Fase 17, Fatia 2).
-// Client component com estado LEVANTADO: recebe `filtros` + `onChange` da
-// TransactionList e só reporta mudanças — a filtragem em si é feita pela função
-// pura `filtrarLancamentos` (Fatia 1), no cliente, sobre os lançamentos já
-// carregados do mês. Casa-only: nenhum seletor/filtro de empresa. pt-BR; ≥44px.
+// Chip bar de filtros + busca da lista de Lançamentos (Fase 17 lógica, Fase 28
+// apresentação). Client component com estado LEVANTADO: recebe `filtros` +
+// `onChange` da TransactionList e só reporta mudanças — a filtragem em si é feita
+// pela função pura `filtrarLancamentos` (Fase 17), no cliente, sobre os
+// lançamentos já carregados do mês. Casa-only: nenhum seletor/filtro de empresa.
+// pt-BR; ≥44px.
+//
+// Fase 28 (fiel prints 04/38): os controles vivem num CHIP BAR único — uma barra
+// arredondada discreta (`bg-bg`) com Tipo · Categoria · Status como "chips"
+// (dropdowns com chevron) à esquerda e a busca (lupa) à direita; "Limpar" surge
+// discreto só com filtro ativo. SÓ a apresentação mudou — contrato de props,
+// opções, FILTROS_NEUTROS e temFiltroAtivo seguem inalterados.
 import { Search } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -42,31 +50,26 @@ interface FilterBarProps {
   categorias: Category[]
 }
 
+// Trigger de "chip": discreto em `bg-card`, arredondado, borda sutil; quando o
+// critério está ativo (≠ neutro), o texto fica em azul de ação (`text-casa`),
+// sinalizando o filtro aplicado (equivalente ao "verde" do Organizze, na nossa
+// cor). Sempre ≥44px.
+function chipTriggerClass(ativo: boolean): string {
+  return cn(
+    'min-h-[44px] w-auto shrink-0 gap-1 rounded-full border-border bg-card px-4',
+    'text-text-secondary',
+    ativo && 'font-medium text-casa'
+  )
+}
+
 export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
   // Só categorias da Casa (empresaId === null) montam as opções do select.
   const categoriasCasa = categorias.filter((c) => c.empresaId === null)
   const ativo = temFiltroAtivo(filtros)
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-      {/* Busca por descrição */}
-      <div className="relative sm:min-w-[220px] sm:flex-1">
-        <Search
-          size={16}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
-        />
-        <Input
-          type="search"
-          value={filtros.q}
-          onChange={(e) => onChange({ ...filtros, q: e.target.value })}
-          placeholder="Buscar lançamento…"
-          aria-label="Buscar lançamento"
-          className="min-h-[44px] pl-9"
-        />
-      </div>
-
-      {/* Tipo */}
+    <div className="flex items-center gap-2 overflow-x-auto rounded-full bg-bg px-2 py-1.5">
+      {/* Tipo (chip) */}
       <Select
         value={filtros.tipo}
         onValueChange={(v) =>
@@ -75,7 +78,7 @@ export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
       >
         <SelectTrigger
           aria-label="Filtrar por tipo"
-          className="min-h-[44px] sm:w-[150px]"
+          className={chipTriggerClass(filtros.tipo !== 'TODOS')}
         >
           <SelectValue placeholder="Tipo" />
         </SelectTrigger>
@@ -86,14 +89,14 @@ export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
         </SelectContent>
       </Select>
 
-      {/* Categoria (só da Casa) */}
+      {/* Categoria (só da Casa) (chip) */}
       <Select
         value={filtros.categoriaId}
         onValueChange={(v) => onChange({ ...filtros, categoriaId: v })}
       >
         <SelectTrigger
           aria-label="Filtrar por categoria"
-          className="min-h-[44px] sm:w-[180px]"
+          className={chipTriggerClass(filtros.categoriaId !== 'TODAS')}
         >
           <SelectValue placeholder="Categoria" />
         </SelectTrigger>
@@ -107,7 +110,7 @@ export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
         </SelectContent>
       </Select>
 
-      {/* Status */}
+      {/* Status (chip) */}
       <Select
         value={filtros.status}
         onValueChange={(v) =>
@@ -116,7 +119,7 @@ export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
       >
         <SelectTrigger
           aria-label="Filtrar por status"
-          className="min-h-[44px] sm:w-[150px]"
+          className={chipTriggerClass(filtros.status !== 'TODOS')}
         >
           <SelectValue placeholder="Status" />
         </SelectTrigger>
@@ -127,17 +130,34 @@ export function FilterBar({ filtros, onChange, categorias }: FilterBarProps) {
         </SelectContent>
       </Select>
 
-      {/* Limpar — só quando há filtro ativo */}
+      {/* Limpar — só quando há filtro ativo (discreto) */}
       {ativo && (
         <Button
           type="button"
           variant="ghost"
           onClick={() => onChange(FILTROS_NEUTROS)}
-          className="min-h-[44px]"
+          className="min-h-[44px] shrink-0 rounded-full px-3 text-text-secondary"
         >
           Limpar
         </Button>
       )}
+
+      {/* Busca por descrição — à direita (lupa + campo discreto) */}
+      <div className="relative ml-auto min-w-[160px] shrink-0 sm:min-w-[220px]">
+        <Search
+          size={16}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+        />
+        <Input
+          type="search"
+          value={filtros.q}
+          onChange={(e) => onChange({ ...filtros, q: e.target.value })}
+          placeholder="Buscar lançamento…"
+          aria-label="Buscar lançamento"
+          className="min-h-[44px] rounded-full border-border bg-card pl-9"
+        />
+      </div>
     </div>
   )
 }
