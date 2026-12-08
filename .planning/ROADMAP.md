@@ -868,10 +868,12 @@ Plans:
   4. A aba fica organizada em seções com respiro, na ordem Contas do mês → Contas fixas cadastradas → Gastos do ano
   5. Nenhuma lógica/cálculo/dado/schema muda; build + vitest verdes; pt-BR, R$/datas e toque ≥44px preservados
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
+
 - [ ] 32-01-PLAN.md — ContasFixasBloco: truncar nota/`local` + status discreto (o mais crítico)
-- [ ] 32-02-PLAN.md — FixedAccountTable + AnnualExpenseTable viram listas limpas (sem thead; selo autoDebit condicional)
+- [x] 32-02-PLAN.md — FixedAccountTable + AnnualExpenseTable viram listas limpas (sem thead; selo autoDebit condicional)
 - [ ] 32-03-PLAN.md — ContasFixasTabContent: organização em seções com respiro
+
 **UI hint**: yes
 
 ---
@@ -912,7 +914,7 @@ Plans:
 | 29. Visão Geral fiel | 0/? | Not started | - |
 | 30. Componentes fiéis | 0/? | Not started | - |
 | 31. Demais telas fiéis | 0/? | Not started | - |
-| 32. Contas fixas fiel | 0/3 | Planned | - |
+| 32. Contas fixas fiel | 1/3 | In Progress|  |
 
 ---
 

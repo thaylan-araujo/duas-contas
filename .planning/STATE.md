@@ -3,18 +3,18 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: — Fidelidade visual
 current_phase: 28
-current_phase_name: Lançamentos fiel (Organizze)
+current_phase_name: Organizze
 status: In Progress
 stopped_at: Completed 28-02-PLAN.md (filtros em chip bar único) — falta 28-03
-last_updated: "2026-12-08T13:20:00.000Z"
+last_updated: "2026-12-08T13:45:34.099Z"
 last_activity: 2026-12-08
-last_activity_desc: Executada a Fatia 2 da Fase 28 (FilterBar como chip bar único, fiel prints 04/38)
+last_activity_desc: Executada a Fatia 2 da Fase 28 (FilterBar como chip bar único)
 progress:
-  total_phases: 32
+  total_phases: 33
   completed_phases: 15
-  total_plans: 50
+  total_plans: 52
   completed_plans: 49
-  percent: 48
+  percent: 45
 ---
 
 # Project State: Duas Contas
