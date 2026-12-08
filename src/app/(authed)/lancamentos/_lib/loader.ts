@@ -30,7 +30,17 @@ export async function getTransactions(
     },
     include: {
       category: true,
-      fixedAccount: { select: { isVariableAmount: true } },
+      // Select LEVE da fixa: isVariableAmount (a definir) + os 3 escalares de
+      // parcela (Fase 19, Fatia 3) para o navegador do drawer. Sem include
+      // pesado, sem schema novo — o where/orderBy/intervalo de mês ficam iguais.
+      fixedAccount: {
+        select: {
+          isVariableAmount: true,
+          recorrencia: true,
+          totalParcelas: true,
+          parcelaInicioMonth: true,
+        },
+      },
     },
     orderBy: { date: 'desc' },
   })
