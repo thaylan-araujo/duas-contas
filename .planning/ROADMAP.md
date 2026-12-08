@@ -755,7 +755,9 @@ Plans:
 
 **Prints de referência**: 01 (visão geral — topo + menu), 92 (visão geral com dados — barra + rodapé do menu), 95 (menu recolhido)
 
-**Plans**: TBD
+**Plans**: 2 plans
+- [ ] 27-01-PLAN.md — Barra superior fiel (saudação + período) + helpers puros testados (saudação/iniciais/mês)
+- [ ] 27-02-PLAN.md — Menu lateral fiel (topo nome+recolher, grupos rotulados, item ativo em pílula) + cartão do usuário no rodapé
 **UI hint**: yes
 
 ### Phase 28: Lançamentos fiel
