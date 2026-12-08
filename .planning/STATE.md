@@ -142,6 +142,7 @@ None.
 | 261207-sb1 | Tirar contas fixas do gráfico semanal (só variável) | 2026-12-07 | e67b347 | [261207-sb1-tirar-contas-fixas-do-gr-fico-semanal-s-](./quick/261207-sb1-tirar-contas-fixas-do-gr-fico-semanal-s-/) |
 | 261207-t0c | Semanal correto: getCasaWeeklyTransactions só variável (corrige a função que alimenta o gráfico) | 2026-12-07 | d255ff6 | [261207-t0c-semanal-correto-getcasaweeklytransaction](./quick/261207-t0c-semanal-correto-getcasaweeklytransaction/) |
 | 261207-tle | Raiz / redireciona para /visao-geral (sem tela branca) | 2026-12-07 | 9566dec | [261207-tle-raiz-redireciona-para-visao-geral](./quick/261207-tle-raiz-redireciona-para-visao-geral/) |
+| 261208-8bg | FAB de lançamento rápido global no shell (todas as telas) | 2026-12-08 | 4639b3a | [261208-8bg-fab-lan-amento-r-pido-global-no-shell](./quick/261208-8bg-fab-lan-amento-r-pido-global-no-shell/) |
 
 *Last activity: 2026-12-01 - Completed quick task 261201-mj6: Marcar pago na lista de Lançamentos*
 
