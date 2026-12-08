@@ -64,10 +64,11 @@
 > **Fidelidade, não inspiração.** O objetivo é deixar o Duas Contas **visualmente IGUAL ao Organizze** — mesmo layout, densidade, composição, espaçamento e componentes — mudando SÓ: cores (azul + branco do Duas Contas, nunca o verde), fontes (Manrope/IBM Plex Mono) e nome/logo ("Duas Contas", nunca o do Organizze). Referência direta: os 97 prints em `docs/research/2026-12-01-organizze-mapeamento/prints/` + `GUIA-VISUAL-UI.md`. App **Casa-only**. Onde a estrutura difere (abas Casa, Metas), aplica-se o MESMO padrão visual adaptado. Telas que o Organizze tem e nós não (Contas, Cartões, Tags, Conexão bancária, Investimentos, IA) **NÃO são replicadas**. Ordem obrigatória: Shell → Lançamentos → Visão Geral → Componentes → Demais telas. Sem mudar cálculos/dados/schema — é 100% visual/layout. Base: `docs/research/2026-12-01-organizze-mapeamento/MAPEAMENTO-ORGANIZZE.md` + `GUIA-VISUAL-UI.md`.
 
 - [x] **Phase 27: Shell fiel (menu lateral + barra superior)** — menu lateral flutuante no padrão Organizze (grupos rotulados, cartão do usuário no rodapé, ícones alinhados, recolhível só-ícones) + barra superior em cartão (saudação/período/ações), em azul/branco. Prints 01/92/95. (completed 2026-12-08)
-- [ ] **Phase 28: Lançamentos fiel** — controles do topo em 1 linha, filtros em chip bar único, lista limpa SEM cabeçalho de colunas, linhas leves (ícone redondo + status discreto), SEM pílula "Casa", rodapé saldo/previsto. Prints 04/21/38.
+- [x] **Phase 28: Lançamentos fiel** — controles do topo em 1 linha, filtros em chip bar único, lista limpa SEM cabeçalho de colunas, linhas leves (ícone redondo + status discreto), SEM pílula "Casa", rodapé saldo/previsto. Prints 04/21/38. (completed 2026-12-08)
 - [ ] **Phase 29: Visão Geral fiel** — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com rosca + lista %, bloco despesas a pagar/próximos vencimentos, muito respiro; conteúdo da Casa. Prints 92/93.
 - [ ] **Phase 30: Componentes fiéis** — modal de lançamento (segmented control + ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze. Prints 06/24/28.
 - [ ] **Phase 31: Demais telas fiéis** — Metas, Contas fixas, Limites, Calendário e Relatório no mesmo padrão visual fiel. Prints 59–62 (limites) e relacionados.
+- [x] **Phase 32: Contas fixas fiel** — aba Contas fixas vira só cadastro (listas limpas de contas fixas + gastos do ano, nota/status discretos); contas do mês ficam só na Visão Geral (leitura) e Lançamentos. Spun out da Phase 31 (VISFID-05 parcial). (completed 2026-12-08)
 
 ---
 
@@ -806,7 +807,11 @@ Plans:
 
 **Prints de referência**: 92 (visão geral com dados — barra de resumo + masonry + rosca), 93 (visão geral próximos vencimentos — bloco de despesas a pagar)
 
-**Plans**: TBD
+**Plans**: 4 plans
+- [ ] 29-01-PLAN.md — Fundação: wrapper client CardColapsavel (card branco colapsável) + destravar categorySpending do loader na página
+- [ ] 29-02-PLAN.md — Barra de resumo do topo (ResumoMesBar: Receita/Despesa + olho + + Novo lançamento) + mecanismo client "ocultar valores"
+- [ ] 29-03-PLAN.md — Card "Maiores gastos": rosca (recharts donut) + lista valor/%/cor por categoria
+- [ ] 29-04-PLAN.md — Recompor page.tsx no padrão Organizze: barra no topo + 2 colunas masonry re-embrulhando os blocos existentes (checkpoint visual)
 **UI hint**: yes
 
 ### Phase 30: Componentes fiéis
