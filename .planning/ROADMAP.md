@@ -70,6 +70,7 @@
 - [x] **Phase 31: Demais telas fiéis** — **Metas** e **Limites** no padrão visual fiel (prints 60/61/62). Contas fixas já feita na Fase 32. Calendário e Relatório são telas VAZIAS (stubs) → adiadas como features novas (mantidas com "em breve" no menu), fora do escopo visual da v3.0. (completed 2026-12-08)
 - [x] **Phase 32: Contas fixas fiel** — aba Contas fixas vira só cadastro (listas limpas de contas fixas + gastos do ano, nota/status discretos); contas do mês ficam só na Visão Geral (leitura) e Lançamentos. Spun out da Phase 31 (VISFID-05 parcial). (completed 2026-12-08)
 - [x] **Phase 33: Relatório mensal** — tela `/relatorio` (feature nova, Casa-only) com 4 blocos: Resumo do mês, Entradas × Saídas, Gastos por categoria (rosca + lista %) e Evolução dos últimos ~6 meses (receita vs despesa). Reusa getTotalEntradas/getTotalSpent/getCategorySpending/MaioresGastosCard/MonthSelector; única consulta nova = getEvolucaoMensal. (completed 2026-12-08)
+- [x] **Phase 34: Tags** — etiquetas livres nos lançamentos (modelo Tag + M2M; migração aditiva), atribuir no modal (criar na hora), chips no drawer e na linha, filtro por tag na barra (rodapé vira total por tag) e "Gerenciar tags" no ⋮. Casa-only. (completed 2026-12-08)
 
 ---
 
