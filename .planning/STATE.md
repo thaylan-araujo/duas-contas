@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: — Fidelidade visual
-current_phase: 27
-current_phase_name: menu lateral + barra superior
+current_phase: 28
+current_phase_name: Lançamentos fiel (Organizze)
 status: In Progress
-stopped_at: Completed 27-02-PLAN.md (menu lateral fiel + cartão do usuário) — Fase 27 completa
-last_updated: "2026-12-08T12:48:18.033Z"
+stopped_at: Completed 28-02-PLAN.md (filtros em chip bar único) — falta 28-03
+last_updated: "2026-12-08T13:20:00.000Z"
 last_activity: 2026-12-08
-last_activity_desc: Executada a Fatia 2 da Fase 27 (menu lateral fiel + cartão do usuário + recolher)
+last_activity_desc: Executada a Fatia 2 da Fase 28 (FilterBar como chip bar único, fiel prints 04/38)
 progress:
   total_phases: 32
   completed_phases: 15
-  total_plans: 46
-  completed_plans: 46
-  percent: 47
+  total_plans: 50
+  completed_plans: 49
+  percent: 48
 ---
 
 # Project State: Duas Contas
@@ -34,10 +34,10 @@ progress:
 
 ## Current Position
 
-Phase: 27 — Shell fiel (menu lateral + barra superior) — COMPLETA
-Plan: 27-01 e 27-02 concluídos (barra superior + menu lateral fiel + cartão do usuário)
-Status: Fase 27 executada — VISFID-01 fechado; build + vitest (417) verdes
-Last activity: 2026-12-08 — Executada a Fatia 2 da Fase 27 (menu lateral fiel + cartão do usuário + recolher)
+Phase: 28 — Lançamentos fiel (Organizze) — EM ANDAMENTO
+Plan: 28-01 e 28-02 concluídos (controles do topo + filtros em chip bar único); falta 28-03
+Status: 28-02 executada — FilterBar vira chip bar único (fiel prints 04/38); build + vitest (417) verdes; VISFID-02 parcial
+Last activity: 2026-12-08 — Executada a Fatia 2 da Fase 28 (FilterBar como chip bar único)
 
 ## Performance Metrics
 
@@ -113,7 +113,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T12:44:00.475Z
+**Last session:** 2026-12-08T13:19:03.551Z
 **Stopped at:** Roadmap v3.0 criado (Fases 27–31 apendadas; VISFID-01..05 mapeados)
 **Resume file:** None
 

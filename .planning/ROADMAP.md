@@ -780,10 +780,12 @@ Plans:
 
 **Prints de referência**: 04 (lançamentos — lista + controles do topo), 21 (lista com parcela e previsto — linha + rodapé), 38 (filtro de categoria aplicado — chip bar + Limpar)
 
-**Plans**: 3 plans
-- [ ] 28-01-PLAN.md — Controles do topo em 1 linha (Novo · mês · Selecionar · ⋮) + "Gerenciar categorias" no ⋮
-- [ ] 28-02-PLAN.md — Filtros em chip bar único (Tipo/Categoria/Status + busca), lógica da Fase 17 intacta
+**Plans**: 2/3 plans executed
+
+- [x] 28-01-PLAN.md — Controles do topo em 1 linha (Novo · mês · Selecionar · ⋮) + "Gerenciar categorias" no ⋮
+- [x] 28-02-PLAN.md — Filtros em chip bar único (Tipo/Categoria/Status + busca), lógica da Fase 17 intacta
 - [ ] 28-03-PLAN.md — Lista leve: sem cabeçalho de colunas, sem pílula "Casa", status discreto (1 clique), editar/excluir no drawer, rodapé saldo/previsto
+
 **UI hint**: yes
 
 ### Phase 29: Visão Geral fiel
@@ -882,7 +884,7 @@ Plans:
 | 25. Agenda/calendário de vencimentos | 0/? | Not started | - |
 | 26. Import CSV/OFX + tags/subcategorias + audit log | 0/? | Not started | - |
 | 27. Shell fiel (menu lateral + barra superior) | 2/2 | Complete   | 2026-12-08 |
-| 28. Lançamentos fiel | 0/? | Not started | - |
+| 28. Lançamentos fiel | 2/3 | In Progress|  |
 | 29. Visão Geral fiel | 0/? | Not started | - |
 | 30. Componentes fiéis | 0/? | Not started | - |
 | 31. Demais telas fiéis | 0/? | Not started | - |
