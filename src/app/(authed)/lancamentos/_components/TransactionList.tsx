@@ -411,7 +411,7 @@ export function TransactionList({
     const data = parseISO(dateKey)
     const hojeMarcado = ehHoje(data, hoje)
     return (
-      <div className="border-b border-border bg-bg px-4 py-2">
+      <div className="border-b border-border bg-bg px-4 py-3">
         {hojeMarcado ? (
           <span className="text-sm font-semibold text-text-primary">Hoje</span>
         ) : (
@@ -465,38 +465,17 @@ export function TransactionList({
             estadoVazioFiltrado
           ) : (
             <table className="w-full">
-              <thead>
-            <tr className="border-b border-border bg-bg">
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-text-secondary">
-                Tipo
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-text-secondary">
-                Data
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-text-secondary">
-                Descrição
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-text-secondary">
-                Categoria
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-text-secondary">
-                Conta
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-text-secondary">
-                Valor
-              </th>
-              <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-text-secondary">
-                Ações
-              </th>
-            </tr>
-          </thead>
+          {/* Fase 28 (Fatia 3): sem cabeçalho de colunas — lista limpa (prints
+              04/21). A linha desktop (TransactionRow) agora tem 4 células
+              (Descrição · Data · Valor · Status), então o subcabeçalho de dia
+              usa colSpan={4}. Mais respiro vertical entre grupos. */}
           {grupos.map((grupo) => {
             const data = parseISO(grupo.dateKey)
             const hojeMarcado = ehHoje(data, hoje)
             return (
-              <tbody key={grupo.dateKey}>
+              <tbody key={grupo.dateKey} className="[&:not(:first-child)>tr:first-child>td]:pt-6">
                 <tr className="border-b border-border bg-bg">
-                  <td colSpan={7} className="px-4 py-2">
+                  <td colSpan={4} className="px-4 py-3">
                     {hojeMarcado ? (
                       <span className="text-sm font-semibold text-text-primary">
                         Hoje

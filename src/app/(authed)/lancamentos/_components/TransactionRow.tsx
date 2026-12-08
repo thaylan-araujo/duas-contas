@@ -1,21 +1,18 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionRow.tsx
-// Note: 'use client' is needed because this component handles click events (edit/delete triggers)
+// Linha LEVE (Fase 28, Fatia 3 — fiel aos prints 04/21): ícone redondo de
+// categoria + descrição (+ selo/vencimento) + valor à direita + status discreto
+// (ícone polegar/✓: verde = pago, cinza = em aberto; 1 clique marca pago,
+// "a definir" abre o MarcarPagoDialog). SEM a pílula Casa (app Casa-only) e SEM
+// lápis/lixeira inline — Editar/Excluir vivem no TransactionDrawer, que abre no
+// clique da linha (Fase 19). 'use client' por causa dos eventos de clique.
 import type { KeyboardEvent } from 'react'
 import { useEffect, useState, useTransition } from 'react'
-import { Check, Pencil, Trash2 } from 'lucide-react'
+import { Check, ThumbsUp } from 'lucide-react'
 import { formatBRL, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider,
-} from '@/components/ui/tooltip'
-import { TransactionSheet } from './TransactionSheet'
 import { TransactionDrawer } from './TransactionDrawer'
-import { DeleteDialog } from './DeleteDialog'
 import { CategoriaIcone } from './CategoriaIcone'
 import { seloEmAberto } from '../_lib/selo'
 import { marcarPagoAction } from '@/app/(authed)/visao-geral/_lib/actions'
@@ -53,7 +50,7 @@ interface TransactionRowProps {
   // cor-clara do contexto e volta ao normal. Sem cor nova.
   destacar?: boolean
   // Modo seleção em massa (Fase 19, Fatia 2). Quando ligado, a linha mostra um
-  // checkbox e o clique MARCA/DESMARCA (não abre o sheet). Estado levantado na
+  // checkbox e o clique MARCA/DESMARCA (não abre o drawer). Estado levantado na
   // TransactionList; a linha só reflete `selecionado` e reporta via `onToggleSelecao`.
   modoSelecao?: boolean
   selecionado?: boolean
@@ -69,9 +66,7 @@ export function TransactionRow({
   selecionado = false,
   onToggleSelecao,
 }: TransactionRowProps) {
-  const [sheetOpen, setSheetOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
   const [marcarOpen, setMarcarOpen] = useState(false)
   const [pending, startTransition] = useTransition()
 
@@ -108,8 +103,8 @@ export function TransactionRow({
   }
 
   // Gate do clique na linha: no modo seleção, clicar MARCA o checkbox (não abre
-  // nada — preservado da Fatia 2). FORA do modo, o clique agora abre o DRAWER de
-  // detalhes (não o form); a edição passa a ser disparada pelo "Editar" do drawer.
+  // nada — preservado da Fatia 2). FORA do modo, o clique abre o DRAWER de
+  // detalhes, onde vivem Editar/Excluir/Marcar pago (Fase 19).
   function handleRowClick() {
     if (modoSelecao) {
       onToggleSelecao?.(transaction.id)
@@ -138,9 +133,42 @@ export function TransactionRow({
       </span>
     ) : null
 
+  // Status DISCRETO (fiel ao print): em aberto → botão-ícone cinza (polegar) que
+  // marca pago em 1 clique (gate "a definir" → MarcarPagoDialog, via handleMarcarPago);
+  // pago → ✓ verde estático. Nunca no modo seleção (igual à regra antiga do
+  // "Marcar pago"). ≥44px; mantém disabled={pending}/aria-busy contra duplo-clique.
+  function StatusDiscreto() {
+    if (modoSelecao) return null
+    if (emAberto) {
+      return (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            handleMarcarPago()
+          }}
+          disabled={pending}
+          aria-busy={pending}
+          aria-label={`Marcar pago: ${transaction.description}`}
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg hover:text-text-primary disabled:opacity-60"
+        >
+          <ThumbsUp size={18} aria-hidden="true" />
+        </button>
+      )
+    }
+    return (
+      <span
+        aria-label={`Pago: ${transaction.description}`}
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-positive"
+      >
+        <Check size={18} aria-hidden="true" />
+      </span>
+    )
+  }
+
   return (
     <>
-      {/* Mobile layout: stacked card row */}
+      {/* Mobile layout: stacked card row — sem pílula Casa; status discreto. */}
       <div
         className={cn(
           'lg:hidden flex items-start justify-between p-4 border-b border-border last:border-0 hover:bg-bg/60 cursor-pointer transition-colors duration-500',
@@ -177,36 +205,13 @@ export function TransactionRow({
           nome={transaction.category.name}
         />
         <div className="flex flex-col gap-1 flex-1 min-w-0 ml-3">
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                'text-xs font-medium rounded-full px-2 py-0.5 shrink-0',
-                isEntrada
-                  ? 'bg-positive/10 text-positive'
-                  : 'bg-red-50 text-red-600'
-              )}
-            >
-              {isEntrada ? 'ENTRADA' : 'SAÍDA'}
-            </span>
-            <span className="text-base text-text-primary font-medium truncate">
-              {transaction.description}
-            </span>
-          </div>
+          <span className="text-base text-text-primary font-medium truncate">
+            {transaction.description}
+          </span>
           <div className="flex items-center gap-2 flex-wrap text-sm text-text-secondary">
             <span>{transaction.category.name}</span>
             <span>·</span>
             <span className="font-sans">{formatDate(transaction.date)}</span>
-            <span>·</span>
-            <span
-              className={cn(
-                'text-xs rounded-full px-2 py-0.5',
-                transaction.empresaId === null
-                  ? 'bg-casa-light text-casa'
-                  : 'bg-empresa-light text-empresa'
-              )}
-            >
-              {transaction.empresaId === null ? 'Casa' : 'Empresa'}
-            </span>
           </div>
           {emAberto && (
             <div className="flex items-center gap-2 flex-wrap">
@@ -215,7 +220,7 @@ export function TransactionRow({
             </div>
           )}
         </div>
-        <div className="flex flex-col items-end gap-2 shrink-0 ml-3">
+        <div className="flex flex-col items-end gap-1 shrink-0 ml-3">
           <span
             className={cn(
               'font-mono text-sm font-medium',
@@ -224,26 +229,12 @@ export function TransactionRow({
           >
             {formatBRL(transaction.amountCents)}
           </span>
-          {emAberto && !modoSelecao && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                handleMarcarPago()
-              }}
-              disabled={pending}
-              aria-busy={pending}
-              aria-label={`Marcar pago: ${transaction.description}`}
-              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive hover:bg-positive/20 transition-colors disabled:opacity-60"
-            >
-              <Check size={16} aria-hidden="true" />
-              Marcar pago
-            </button>
-          )}
+          <StatusDiscreto />
         </div>
       </div>
 
-      {/* Desktop layout: table row */}
+      {/* Desktop layout: table row LEVE — ícone+descrição · valor · status.
+          Sem coluna Conta, sem coluna Ações, sem cabeçalho de colunas. */}
       <tr
         className={cn(
           'hidden lg:table-row hover:bg-bg/60 border-b border-border last:border-0 cursor-pointer transition-colors duration-500',
@@ -260,8 +251,9 @@ export function TransactionRow({
             : `Ver detalhes: ${transaction.description}`
         }
       >
-        <td className="px-4 py-3">
-          <span className="inline-flex items-center gap-2">
+        {/* Descrição com ícone redondo + selo/vencimento */}
+        <td className="px-4 py-4">
+          <div className="flex items-center gap-3 min-w-0">
             {modoSelecao && (
               <span
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 -my-2"
@@ -277,152 +269,57 @@ export function TransactionRow({
                 />
               </span>
             )}
-            <span
-              className={cn(
-                'text-xs font-medium rounded-full px-2 py-0.5',
-                isEntrada
-                  ? 'bg-positive/10 text-positive'
-                  : 'bg-red-50 text-red-600'
-              )}
-            >
-              {isEntrada ? 'ENTRADA' : 'SAÍDA'}
-            </span>
-          </span>
-        </td>
-        <td className="px-4 py-3 text-sm text-text-secondary font-sans whitespace-nowrap">
-          {formatDate(transaction.date)}
-        </td>
-        <td className="px-4 py-3 text-base text-text-primary max-w-[240px]">
-          <span className="block truncate">{transaction.description}</span>
-          {emAberto && (
-            <span className="mt-1 flex items-center gap-2 flex-wrap">
-              {selo}
-              {vencimento}
-            </span>
-          )}
-        </td>
-        <td className="px-4 py-3 text-sm text-text-secondary">
-          <span className="inline-flex items-center gap-2">
             <CategoriaIcone
               categoryId={transaction.categoryId}
               nome={transaction.category.name}
             />
-            {transaction.category.name}
-          </span>
+            <div className="flex flex-col gap-1 min-w-0">
+              <span className="block truncate text-base text-text-primary">
+                {transaction.description}
+              </span>
+              <div className="flex items-center gap-2 flex-wrap text-sm text-text-secondary">
+                <span>{transaction.category.name}</span>
+                {emAberto && (
+                  <>
+                    {selo}
+                    {vencimento}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
         </td>
-        <td className="px-4 py-3">
+        {/* Data */}
+        <td className="px-4 py-4 text-sm text-text-secondary font-sans whitespace-nowrap">
+          {formatDate(transaction.date)}
+        </td>
+        {/* Valor à direita (cor por tipo, mono) */}
+        <td className="px-4 py-4 text-right">
           <span
             className={cn(
-              'text-xs rounded-full px-2 py-0.5',
-              transaction.empresaId === null
-                ? 'bg-casa-light text-casa'
-                : 'bg-empresa-light text-empresa'
-            )}
-          >
-            {transaction.empresaId === null ? 'Casa' : 'Empresa'}
-          </span>
-        </td>
-        <td className="px-4 py-3">
-          <span
-            className={cn(
-              'font-mono text-sm',
+              'font-mono text-sm font-medium',
               isEntrada ? 'text-positive' : 'text-red-600'
             )}
           >
             {formatBRL(transaction.amountCents)}
           </span>
         </td>
-        <td className="px-4 py-3">
-          {modoSelecao ? (
-            <span className="block text-right text-sm text-text-secondary">—</span>
-          ) : (
-          <TooltipProvider delayDuration={200}>
-            <div className="flex items-center gap-1 justify-end">
-              {emAberto && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleMarcarPago()
-                  }}
-                  disabled={pending}
-                  aria-busy={pending}
-                  aria-label={`Marcar pago: ${transaction.description}`}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-positive/10 px-3 text-sm font-semibold text-positive hover:bg-positive/20 transition-colors disabled:opacity-60"
-                >
-                  <Check size={16} aria-hidden="true" />
-                  Marcar pago
-                </button>
-              )}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setSheetOpen(true)
-                    }}
-                    aria-label={`Editar ${transaction.description}`}
-                    className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-bg text-text-secondary hover:text-text-primary transition-colors"
-                  >
-                    <Pencil size={16} aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Editar</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setDeleteOpen(true)
-                    }}
-                    aria-label={`Excluir ${transaction.description}`}
-                    className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-red-50 text-red-600 transition-colors"
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Excluir</TooltipContent>
-              </Tooltip>
-            </div>
-          </TooltipProvider>
-          )}
+        {/* Status discreto à direita */}
+        <td className="px-4 py-4">
+          <div className="flex items-center justify-end">
+            <StatusDiscreto />
+          </div>
         </td>
       </tr>
 
-      {/* Drawer de detalhes (Fatia 3): clique na linha (fora do modo seleção)
-          abre este painel de leitura; o "Editar" dele abre o TransactionSheet. */}
+      {/* Drawer de detalhes (Fase 19): clique na linha (fora do modo seleção)
+          abre este painel; nele vivem Editar / Excluir / Marcar pago. */}
       <TransactionDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         transaction={transaction}
         categories={categories}
         empresaIdContexto={empresaIdContexto}
-      />
-
-      {/* Sheet for editing — ao editar, o contexto de categorias é o da própria
-          transação (empresaId dela); empresaIdContexto cobre o caso-base.
-          Aberto pelo lápis (desktop) e pelo "Editar" do drawer. */}
-      <TransactionSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        transaction={transaction}
-        categories={categories}
-        empresaIdContexto={transaction.empresaId ?? empresaIdContexto}
-      />
-
-      {/* Delete confirmation dialog */}
-      <DeleteDialog
-        open={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        transaction={{
-          id: transaction.id,
-          description: transaction.description,
-          amountCents: transaction.amountCents,
-          pairId: transaction.pairId,
-        }}
       />
 
       {/* "Marcar pago" para linhas "a definir" (fixa isVariableAmount): reusa o
