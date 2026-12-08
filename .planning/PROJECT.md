@@ -28,7 +28,13 @@ A Casa e a Empresa nunca se misturam — dinheiro só passa de uma para outra co
 - **Mobile**: PWA instalável; botões com no mínimo 44 px de altura.
 - **Separação de contas**: regra de negócio inviolável — Casa e Empresa nunca se misturam diretamente.
 
-## Current Milestone: v2.0 — Cara nova + usabilidade
+## Current Milestone: v3.0 — Fidelidade visual (Organizze)
+
+**Goal:** Deixar o Duas Contas **visualmente fiel ao Organizze** (layout, densidade, composição, espaçamento, componentes), mudando SÓ as cores (azul + branco, não o verde), as fontes (Manrope/IBM Plex Mono) e o nome/logo ("Duas Contas"). Referência: os 97 prints em `docs/research/2026-12-01-organizze-mapeamento/prints/` + `GUIA-VISUAL-UI.md`. Tela por tela, começando por Shell + Lançamentos. App Casa-only. Requisitos VISFID-01..05 em REQUIREMENTS.md.
+
+> Evolução: v2.0 (Cara nova + usabilidade) entregou Trilhas A (visual base, Fases 15–16) e B (usabilidade Casa, Fases 17–19); Empresa foi descontinuada; a Trilha D (transversais) segue pendente. A v3.0 eleva o visual de "inspiração" para **fidelidade** ao Organizze.
+
+### (histórico) Milestone v2.0 — Cara nova + usabilidade
 
 **Goal:** Renovar o visual e a usabilidade do Duas Contas usando o Organizze como referência (não cópia), sem mudar cores nem fontes, mantendo os diferenciais (separação Casa/Empresa, pró-labore atômico, DAS, consolidado, orçamento Contas/Variável/Metas, "posso gastar").
 

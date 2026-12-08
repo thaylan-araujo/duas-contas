@@ -183,6 +183,16 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 - [ ] **GER-04**: Usuário pode ver uma agenda/calendário de vencimentos (contas a pagar e receitas previstas) com marcar pago no item.
 - [ ] **GER-05**: Usuário pode importar extratos CSV/OFX, usar tags/subcategorias nos lançamentos e consultar um registro de atividades (audit log) com o que mudou.
 
+## v3.0 Milestone — Fidelidade visual (Organizze)
+
+> **Decisão (08/12/2026):** o objetivo passou de "inspiração" para **fidelidade visual** ao Organizze — layout, densidade, composição, espaçamento e componentes IGUAIS, mudando SÓ: cores (azul + branco do Duas Contas, não o verde), fontes (Manrope/IBM Plex Mono) e nome/logo ("Duas Contas", nunca o do Organizze). Referência direta: os 97 prints em `docs/research/2026-12-01-organizze-mapeamento/prints/` + `GUIA-VISUAL-UI.md`. Onde a estrutura difere (abas Casa, Metas), aplica-se o MESMO padrão visual adaptado. Telas que o Organizze tem e nós não (Contas, Cartões, Tags, Conexão bancária, Investimentos, IA) NÃO são replicadas.
+
+- [ ] **VISFID-01**: Usuário vê o menu lateral e a barra superior fiéis ao Organizze — menu flutuante com grupos rotulados, cartão do usuário no rodapé, ícones alinhados; barra superior com saudação/período/ações (prints 01/92), nas cores azul/branco.
+- [ ] **VISFID-02**: Usuário vê a tela de Lançamentos fiel — controles do topo em uma linha, filtros em chip bar único, lista limpa (sem cabeçalho de colunas), linhas leves com ícone redondo + status discreto, sem pílula "Casa", rodapé saldo/previsto (prints 04/21).
+- [ ] **VISFID-03**: Usuário vê a Visão Geral fiel — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com gráfico rosca + lista com %, bloco de despesas a pagar/próximos vencimentos, muito respiro (prints 92/93), com o conteúdo da Casa.
+- [ ] **VISFID-04**: Usuário vê os componentes fiéis — modal de lançamento (segmented control, ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze (prints 06/24/28).
+- [ ] **VISFID-05**: Usuário vê as demais telas (Metas, Contas fixas, Limites, Calendário, Relatório) no mesmo padrão visual fiel.
+
 ## Out of Scope
 
 | Feature | Motivo |

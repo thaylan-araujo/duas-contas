@@ -1,19 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: — Cara nova + usabilidade
-current_phase: 19
-status: in_progress
-stopped_at: 19-01 completo (seleção em massa — soma pura + services/actions de lote escopados por userId)
-last_updated: "2026-12-08T09:26:22.900Z"
-last_activity: 2026-12-01
-last_activity_desc: Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
+milestone: v3.0
+milestone_name: Fidelidade visual (Organizze)
+status: planning
+last_updated: "2026-12-08T12:12:38.677Z"
+last_activity: 2026-12-08
 progress:
-  total_phases: 27
-  completed_phases: 13
-  total_plans: 44
-  completed_plans: 43
-  percent: 48
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Duas Contas
@@ -33,10 +30,10 @@ progress:
 
 ## Current Position
 
-Phase: 15 — Tokens de forma + layout flutuante (not started)
+Phase: Not started (defining requirements)
 Plan: —
-Status: Roadmap do v2.0 criado (12 fases: 15–26) — aguardando planejamento da Fase 15
-Last activity: 2026-12-01 — Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
+Status: Defining requirements
+Last activity: 2026-12-08 — Milestone v3.0 started
 
 ## Performance Metrics
 
