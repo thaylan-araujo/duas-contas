@@ -24,6 +24,9 @@ import {
   createCategoryService,
   updateCategoryService,
   deleteCategoryService,
+  marcarPagoLoteService,
+  recategorizarLoteService,
+  excluirLoteService,
 } from './service'
 
 /**
@@ -234,6 +237,82 @@ export async function deleteCategoryAction(
     return {
       success: false,
       error: 'Não foi possível excluir a categoria. Verifique sua conexão e tente novamente.',
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Actions de LOTE (Fase 19 — seleção em massa / USO-04)
+// Finas: valida ids → userId da sessão (nunca de input) → service de lote →
+// revalida /lancamentos + /visao-geral. Mensagem de erro genérica pt-BR no catch.
+// ---------------------------------------------------------------------------
+
+export async function marcarPagoLoteAction(
+  ids: string[]
+): Promise<{ success: boolean; error?: string; marcadas?: number; puladas?: number }> {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return { success: false, error: 'Nenhum lançamento selecionado.' }
+  }
+
+  try {
+    const userId = await getUserId()
+    const { marcadas, puladas } = await marcarPagoLoteService(ids, userId)
+    revalidatePath('/lancamentos')
+    revalidatePath('/visao-geral')
+    return { success: true, marcadas, puladas }
+  } catch {
+    return {
+      success: false,
+      error: 'Não foi possível salvar. Verifique sua conexão e tente novamente.',
+    }
+  }
+}
+
+export async function recategorizarLoteAction(
+  ids: string[],
+  categoryId: string
+): Promise<{ success: boolean; error?: string; recategorizadas?: number }> {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return { success: false, error: 'Nenhum lançamento selecionado.' }
+  }
+  if (!categoryId) {
+    return { success: false, error: 'Selecione uma categoria.' }
+  }
+
+  try {
+    const userId = await getUserId()
+    const { recategorizadas } = await recategorizarLoteService(ids, categoryId, userId)
+    revalidatePath('/lancamentos')
+    revalidatePath('/visao-geral')
+    return { success: true, recategorizadas }
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Categoria não encontrada.') {
+      return { success: false, error: err.message }
+    }
+    return {
+      success: false,
+      error: 'Não foi possível salvar. Verifique sua conexão e tente novamente.',
+    }
+  }
+}
+
+export async function excluirLoteAction(
+  ids: string[]
+): Promise<{ success: boolean; error?: string; excluidas?: number; puladas?: number }> {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return { success: false, error: 'Nenhum lançamento selecionado.' }
+  }
+
+  try {
+    const userId = await getUserId()
+    const { excluidas, puladas } = await excluirLoteService(ids, userId)
+    revalidatePath('/lancamentos')
+    revalidatePath('/visao-geral')
+    return { success: true, excluidas, puladas }
+  } catch {
+    return {
+      success: false,
+      error: 'Não foi possível salvar. Verifique sua conexão e tente novamente.',
     }
   }
 }
