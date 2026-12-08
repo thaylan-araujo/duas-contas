@@ -140,6 +140,7 @@ None.
 | 261207-klo | Esconder Empresa da interface (app só pessoal / Casa) | 2026-12-07 | bb64802 | [261207-klo-esconder-empresa-da-interface-app-s-pess](./quick/261207-klo-esconder-empresa-da-interface-app-s-pess/) |
 | 261207-sb1 | Tirar contas fixas do gráfico semanal (só variável) | 2026-12-07 | e67b347 | [261207-sb1-tirar-contas-fixas-do-gr-fico-semanal-s-](./quick/261207-sb1-tirar-contas-fixas-do-gr-fico-semanal-s-/) |
 | 261207-t0c | Semanal correto: getCasaWeeklyTransactions só variável (corrige a função que alimenta o gráfico) | 2026-12-07 | d255ff6 | [261207-t0c-semanal-correto-getcasaweeklytransaction](./quick/261207-t0c-semanal-correto-getcasaweeklytransaction/) |
+| 261207-tle | Raiz / redireciona para /visao-geral (sem tela branca) | 2026-12-07 | 9566dec | [261207-tle-raiz-redireciona-para-visao-geral](./quick/261207-tle-raiz-redireciona-para-visao-geral/) |
 
 *Last activity: 2026-12-01 - Completed quick task 261201-mj6: Marcar pago na lista de Lançamentos*
 
