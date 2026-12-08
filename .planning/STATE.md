@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: — Cara nova + usabilidade
-current_phase: 15
+current_phase: 19
 status: in_progress
-stopped_at: 18-01 completo (fundação pura do lançamento rápido — valor.ts + categoria-provavel.ts + loader)
-last_updated: "2026-12-08T08:18:23.321Z"
-last_activity: 2026-12-08
-last_activity_desc: Fase 18 Plano 01 — parseBRLInput extraído, memória por estabelecimento (sem IA) e loader leve da Casa
+stopped_at: 19-01 completo (seleção em massa — soma pura + services/actions de lote escopados por userId)
+last_updated: "2026-12-08T09:26:22.900Z"
+last_activity: 2026-12-01
+last_activity_desc: Roadmap do milestone v2.0 criado (Fases 15–26, 17/17 requisitos v2.0 mapeados)
 progress:
   total_phases: 27
-  completed_phases: 12
-  total_plans: 41
-  completed_plans: 39
-  percent: 44
+  completed_phases: 13
+  total_plans: 44
+  completed_plans: 43
+  percent: 48
 ---
 
 # Project State: Duas Contas
@@ -53,6 +53,7 @@ Last activity: 2026-12-01 — Roadmap do milestone v2.0 criado (Fases 15–26, 1
 | Phase 17 P01 | 3min | 2 tasks | 2 files |
 | Phase 17 P02 | ~5 min | 2 tasks | 2 files |
 | Phase 18 P01 | ~4 min | 3 tasks | 6 files |
+| Phase 19 P01 | ~4 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -112,7 +113,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T08:18:23.314Z
+**Last session:** 2026-12-08T09:26:22.893Z
 **Stopped at:** 17-02 código completo (Tasks 1-2); Task 3 checkpoint visual pendente
 **Resume file:** None
 

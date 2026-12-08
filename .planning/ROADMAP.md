@@ -594,11 +594,11 @@ Plans:
   3. Usuário abre um painel lateral (drawer) de detalhes do lançamento em vez de trocar de página
   4. Quando o lançamento é parcelado, o drawer mostra um navegador de parcelas (parcela atual, faltam X de N, quando termina)
 
-**Plans**: 3 plans (1 fatia por plano; waves 1→2→3)
+**Plans**: 1/3 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 19-01-PLAN.md — Fatia 1 (TDD): soma pura dos selecionados + actions de lote (marcar pago/recategorizar/excluir) escopadas por userId, edges "a definir"/pró-labore (USO-04)
+- [x] 19-01-PLAN.md — Fatia 1 (TDD): soma pura dos selecionados + actions de lote (marcar pago/recategorizar/excluir) escopadas por userId, edges "a definir"/pró-labore (USO-04)
 
 **Wave 2** *(blocked on Wave 1 — usa a soma pura + as actions de lote)*
 
@@ -750,7 +750,7 @@ Plans:
 | 16. Componentes + microinterações | 3/3 | Complete   | 2026-12-02 |
 | 17. Filtros, busca e rodapé Saldo×Previsto | 2/2 | Complete   | 2026-12-07 |
 | 18. Lançamento rápido | 1/3 | In Progress|  |
-| 19. Seleção em massa + drawer de detalhes | 0/3 | Planned (3 fatias — actions de lote/soma, barra de lote, drawer+parcelas) | - |
+| 19. Seleção em massa + drawer de detalhes | 1/3 | In Progress|  |
 | 20. Contas a pagar/receber da Empresa | 0/? | Not started | - |
 | 21. DAS real + margem por canal | 0/? | Not started | - |
 | 22. Toasts, ocultar valores e tooltips | 0/? | Not started | - |

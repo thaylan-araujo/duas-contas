@@ -164,7 +164,7 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 - [x] **USO-01**: Usuário pode filtrar a lista de lançamentos por tipo, categoria e status, e buscar por texto na descrição; com filtro ativo, vê o total filtrado e um botão limpar.
 - [x] **USO-02**: Usuário vê o rodapé da lista com saldo (realizado/pago) e previsto (inclui em aberto) e os lançamentos agrupados por data, com "Hoje" destacado.
 - [ ] **USO-03**: Usuário pode registrar um lançamento rápido (FAB, foco no valor, só valor+categoria obrigatórios) com defaults (data=hoje, última conta/contexto, categoria provável por histórico do estabelecimento) e "salvar e criar outra"; atalhos de teclado no desktop.
-- [ ] **USO-04**: Usuário pode selecionar vários lançamentos e agir em lote (marcar pago, recategorizar, excluir) por uma barra flutuante que mostra a soma selecionada.
+- [x] **USO-04**: Usuário pode selecionar vários lançamentos e agir em lote (marcar pago, recategorizar, excluir) por uma barra flutuante que mostra a soma selecionada.
 - [ ] **USO-05**: Usuário pode abrir um painel lateral (drawer) de detalhes do lançamento, com navegador de parcelas quando for parcelado, em vez de trocar de página.
 
 ### NEG — Empresa (Simples Nacional) — ❌ FORA DE ESCOPO (01/12/2026)
