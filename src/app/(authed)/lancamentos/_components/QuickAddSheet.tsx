@@ -209,8 +209,35 @@ export function QuickAddSheet({
     })
   }
 
+  // Atalhos DENTRO do form (desktop):
+  //   Enter       → "Salvar" (salva e fecha)
+  //   Shift+Enter → "Salvar e criar outra" (salva e mantém aberto)
+  // Enter dentro de <textarea> continua inserindo quebra de linha (ignorado aqui;
+  // o rápido não tem textarea, mas a guarda deixa o comportamento explícito).
+  // O <Select> de categoria usa Enter para confirmar a opção — não submetemos
+  // quando o foco está nele (role="combobox"/listbox aberto).
+  function handleFormKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
+    if (e.key !== 'Enter') return
+    const alvo = e.target as HTMLElement | null
+    const tag = alvo?.tagName
+    if (tag === 'TEXTAREA') return
+    // Não roubar o Enter do Select (Radix combobox) nem de botões.
+    const role = alvo?.getAttribute?.('role')
+    if (role === 'combobox' || tag === 'BUTTON') return
+    if (isPending) {
+      e.preventDefault()
+      return
+    }
+    e.preventDefault()
+    if (e.shiftKey) {
+      handleSubmit(onSalvarECriarOutra)()
+    } else {
+      handleSubmit(onSalvar)()
+    }
+  }
+
   const conteudo = (
-    <form className="space-y-4 pb-6" noValidate>
+    <form className="space-y-4 pb-6" noValidate onKeyDown={handleFormKeyDown}>
       {/* Valor — foco inicial, grande, inputmode decimal, máscara R$ */}
       <div className="space-y-1.5">
         <Label

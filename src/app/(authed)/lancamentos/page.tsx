@@ -5,10 +5,15 @@
 // As abas Contas fixas / Limites são conceitos da Casa — só aparecem no contexto
 // Casa (empresaIdContexto === null, espelhando o gate isCasa da Visão Geral).
 import { createSupabaseServerClient } from '@/lib/supabase/server'
-import { getTransactions, getCategories } from './_lib/loader'
+import {
+  getTransactions,
+  getCategories,
+  getHistoricoCategoriasCasa,
+} from './_lib/loader'
 import { TransactionList } from './_components/TransactionList'
 import { MonthSelector } from './_components/MonthSelector'
 import { NewTransactionButton } from './_components/NewTransactionButton'
+import { QuickAddFab } from './_components/QuickAddFab'
 import { ManageCategoriesButton } from './_components/ManageCategoriesButton'
 import { LancamentosTabs } from './_components/LancamentosTabs'
 import { ContasFixasTabContent } from './_components/ContasFixasTabContent'
@@ -38,9 +43,13 @@ export default async function LancamentosPage({ searchParams }: PageProps) {
 
   const abaAtiva = aba ?? 'lancamentos'
 
-  const [transactions, categories] = await Promise.all([
+  // Histórico leve da Casa (empresaId null) p/ a memória por estabelecimento do
+  // lançamento rápido. App é Casa-only, então carregamos sempre (coerente com
+  // empresaIdContexto default null). Consumido pelo QuickAddFab → QuickAddSheet.
+  const [transactions, categories, historicoCasa] = await Promise.all([
     getTransactions(userId, currentMonth, empresaIdContexto),
     getCategories(userId),
+    getHistoricoCategoriasCasa(userId),
   ])
 
   // Corpo atual de Lançamentos → conteúdo da aba "Lançamentos" (verbatim).
@@ -90,6 +99,10 @@ export default async function LancamentosPage({ searchParams }: PageProps) {
           ) : null
         }
       />
+
+      {/* FAB de lançamento rápido (Fase 18) — flutua sobre tudo, fora das abas.
+          Nasce sempre na Casa; o "Novo lançamento" completo continua no header. */}
+      <QuickAddFab categories={categories} historico={historicoCasa} />
     </div>
   )
 }
