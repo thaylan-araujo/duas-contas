@@ -34,7 +34,9 @@ describe('parseBRLInput — string pt-BR → centavos (Int), comportamento legad
     expect(parseBRLInput('0')).toBe(0)
   })
 
-  it('"-5" (negativo) → 0 (value <= 0 retorna 0)', () => {
-    expect(parseBRLInput('-5')).toBe(0)
+  it('"-0,00" (zera após limpar) → 0 (value <= 0 retorna 0)', () => {
+    // O sinal "-" é removido pela limpeza (regex [^\d,.]); o que sobra é "0.00",
+    // cujo parseFloat é 0 → cai no guard value <= 0. Comportamento legado verbatim.
+    expect(parseBRLInput('-0,00')).toBe(0)
   })
 })

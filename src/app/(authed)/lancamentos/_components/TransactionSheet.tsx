@@ -23,6 +23,7 @@ import {
   SelectSeparator,
 } from '@/components/ui/select'
 import { formatBRL } from '@/lib/format'
+import { parseBRLInput } from '../_lib/valor'
 import {
   transactionSchema,
   type TransactionFormData,
@@ -69,16 +70,6 @@ function formatDateInput(date: Date): string {
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0')
   const dd = String(d.getUTCDate()).padStart(2, '0')
   return `${yyyy}-${mm}-${dd}`
-}
-
-function parseBRLInput(raw: string): number {
-  const cleaned = raw
-    .replace(/[^\d,\.]/g, '')
-    .replace(/\.(?=\d{3})/g, '')
-    .replace(',', '.')
-  const value = parseFloat(cleaned)
-  if (isNaN(value) || value <= 0) return 0
-  return Math.round(value * 100)
 }
 
 // Sentinel value used in the Tipo Select to trigger pró-labore mode
