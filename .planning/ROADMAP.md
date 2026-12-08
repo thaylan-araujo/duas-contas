@@ -852,6 +852,30 @@ Plans:
 
 ---
 
+### Phase 32: Contas fixas fiel
+
+**Goal**: Usuário vê a aba **Contas fixas** (dentro do hub Lançamentos) limpa e no mesmo padrão da Fase 28 (Lançamentos fiel): nota/`local` truncada (sem despejar), tabelas viram listas limpas (sem cabeçalho de colunas, selo "Débito automático" só quando ligado), status discreto e a aba organizada em seções com respiro — em azul/branco, SÓ apresentação.
+**Mode:** mvp
+**Milestone:** v3.0
+**Depends on**: Phase 28 (padrão de linha leve/status discreto reaproveitado). Spun out da Phase 31 (cobre VISFID-05 parcial — Contas fixas).
+**Design**: `32-UI-SPEC.md` + `GUIA-VISUAL-UI.md` §3/§4 + prints 59–62
+**Requirements**: VISFID-05
+**Success Criteria** (what must be TRUE):
+
+  1. A nota longa do campo `local` (ex.: a nota da Chácara) NÃO despeja mais na lista — fica truncada em uma linha com o texto completo no hover
+  2. `FixedAccountTable` e `AnnualExpenseTable` são listas limpas, sem cabeçalho de colunas (`<thead>`), com o selo "Débito automático" só quando `autoDebit=true` e editar/excluir discretos
+  3. Status das contas do mês fica discreto (selo pequeno + "Marcar pago" leve), no padrão da Fase 28
+  4. A aba fica organizada em seções com respiro, na ordem Contas do mês → Contas fixas cadastradas → Gastos do ano
+  5. Nenhuma lógica/cálculo/dado/schema muda; build + vitest verdes; pt-BR, R$/datas e toque ≥44px preservados
+
+**Plans**: 3 plans
+- [ ] 32-01-PLAN.md — ContasFixasBloco: truncar nota/`local` + status discreto (o mais crítico)
+- [ ] 32-02-PLAN.md — FixedAccountTable + AnnualExpenseTable viram listas limpas (sem thead; selo autoDebit condicional)
+- [ ] 32-03-PLAN.md — ContasFixasTabContent: organização em seções com respiro
+**UI hint**: yes
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -888,6 +912,7 @@ Plans:
 | 29. Visão Geral fiel | 0/? | Not started | - |
 | 30. Componentes fiéis | 0/? | Not started | - |
 | 31. Demais telas fiéis | 0/? | Not started | - |
+| 32. Contas fixas fiel | 0/3 | Planned | - |
 
 ---
 
