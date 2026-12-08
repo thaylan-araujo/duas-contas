@@ -4,12 +4,14 @@ import { useEffect, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Check } from 'lucide-react'
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { SegmentedControl } from './SegmentedControl'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -37,7 +39,6 @@ import {
   deleteProLaboreAction,
   createCategoryAction,
 } from '../_lib/actions'
-import { cn } from '@/lib/utils'
 import type { Category } from '@prisma/client'
 
 interface ExistingTransaction {
@@ -190,6 +191,12 @@ export function TransactionSheet({
   // Pró-labore multi-empresa (04c-02): habilitado quando o contexto ativo é uma
   // empresa (empresaIdContexto != null) — a empresa de origem É o contexto ativo.
   // No contexto Casa não há empresa de origem, então a opção fica desabilitada.
+  //
+  // NOTA (30-02): o segmento Pró-labore foi REMOVIDO da UI do modal porque é
+  // empresa-only e a Casa não tem pró-labore. O mecanismo abaixo (isProLabore,
+  // handleTipoChange, PRO_LABORE_SENTINEL, ramo no onSubmit) permanece PRESERVADO
+  // e inerte na Casa (empresaIdContexto === null → no-op), pronto para quando o
+  // contexto de empresa chegar. O segmented control só expõe Despesa|Receita.
   function handleTipoChange(value: string) {
     if (value === PRO_LABORE_SENTINEL) {
       if (empresaIdContexto === null) {
@@ -330,14 +337,11 @@ export function TransactionSheet({
     }
 
     return (
-      <Sheet open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
-        <SheetContent
-          side="right"
-          className="w-full lg:w-[420px] overflow-y-auto"
-        >
-          <SheetHeader className="mb-6">
-            <SheetTitle>Editar lançamento</SheetTitle>
-          </SheetHeader>
+      <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader className="mb-2">
+            <DialogTitle>Editar lançamento</DialogTitle>
+          </DialogHeader>
 
           <div className="space-y-4">
             <div className="rounded-lg bg-bg border border-border p-4">
@@ -357,8 +361,8 @@ export function TransactionSheet({
               {isPending ? 'Excluindo…' : 'Excluir pró-labore'}
             </Button>
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     )
   }
 
@@ -378,6 +382,7 @@ export function TransactionSheet({
     errors,
     watchedCategoryId,
     watchedStatus,
+    watchedType,
     filteredCategories,
     amountPreview,
     setValue,
@@ -395,37 +400,21 @@ export function TransactionSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => { if (!isOpen && !isPending) onClose() }}>
-      <SheetContent
-        side="bottom"
-        className="lg:hidden max-h-[90vh] overflow-y-auto rounded-t-2xl"
-      >
-        <SheetHeader className="mb-6">
-          <SheetTitle>
+    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen && !isPending) onClose() }}>
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="mb-2">
+          <DialogTitle>
             {isEditing ? 'Editar lançamento' : 'Novo lançamento'}
-          </SheetTitle>
-        </SheetHeader>
+          </DialogTitle>
+        </DialogHeader>
         <SheetFormContent {...sharedFormProps} />
-      </SheetContent>
-
-      {/* Desktop: side="right" */}
-      <SheetContent
-        side="right"
-        className="hidden lg:flex flex-col w-[420px] overflow-y-auto"
-      >
-        <SheetHeader className="mb-6">
-          <SheetTitle>
-            {isEditing ? 'Editar lançamento' : 'Novo lançamento'}
-          </SheetTitle>
-        </SheetHeader>
-        <SheetFormContent {...sharedFormProps} />
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
 
 // ---------------------------------------------------------------------------
-// Extracted form content (shared between mobile and desktop sides)
+// Extracted form content (rendered once inside the centered Dialog)
 // ---------------------------------------------------------------------------
 interface SheetFormContentProps {
   isEditing: boolean
@@ -447,6 +436,7 @@ interface SheetFormContentProps {
   >['formState']['errors']
   watchedCategoryId: string
   watchedStatus: 'PAGO' | 'EM_ABERTO'
+  watchedType: 'ENTRADA' | 'SAIDA'
   filteredCategories: Category[]
   amountPreview: string | null
   setValue: ReturnType<
@@ -479,12 +469,11 @@ function SheetFormContent({
   errors,
   watchedCategoryId,
   watchedStatus,
+  watchedType,
   filteredCategories,
   amountPreview,
   setValue,
-  clearErrors,
   displayTipoValue,
-  handleTipoChange,
   handleCategoryChange,
   showNewCategoryInput,
   newCategoryName,
@@ -494,62 +483,114 @@ function SheetFormContent({
   handleAddCategory,
 }: SheetFormContentProps) {
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pb-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
 
       {/* O contexto (Casa/empresa) vem do seletor global, não é escolhido aqui.
           O toggle Casa/Empresa foi removido nesta fatia (04-02). */}
 
-      {/* Tipo — a opção Pró-labore é habilitada no contexto de empresa (04c-02) */}
+      {/* Tipo — segmented control Despesa (SAIDA) | Receita (ENTRADA), fiel ao
+          print 06 (azul no ativo). Substitui o antigo <Select> de Tipo.
+          Pró-labore NÃO aparece aqui: é empresa-only e a Casa não tem; o
+          mecanismo (isProLabore/handleTipoChange/ramo no onSubmit) segue
+          preservado no componente pai para quando o contexto de empresa chegar.
+          displayTipoValue segue derivado para manter o estado pró-labore inerte. */}
       <div className="space-y-1.5">
-        <Label htmlFor="type" className="text-sm font-medium text-text-primary">
+        <Label className="text-sm font-medium text-text-primary">
           Tipo
         </Label>
-        <Select
+        <SegmentedControl
+          options={[
+            { value: 'SAIDA', label: 'Despesa' },
+            { value: 'ENTRADA', label: 'Receita' },
+          ]}
           value={displayTipoValue}
-          onValueChange={handleTipoChange}
-        >
-          <SelectTrigger id="type" className="min-h-[44px]">
-            <SelectValue placeholder="Selecione o tipo" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ENTRADA">Entrada</SelectItem>
-            <SelectItem value="SAIDA">Saída</SelectItem>
-            {/* Pró-labore: habilitado só no contexto de empresa (a origem é a
-                empresa ativa). Na Casa não há empresa de origem → desabilitado. */}
-            <SelectItem
-              value={PRO_LABORE_SENTINEL}
-              disabled={empresaIdContexto === null}
-            >
-              {empresaIdContexto === null
-                ? 'Pró-labore (selecione uma empresa)'
-                : 'Pró-labore (saída → Casa)'}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+          onChange={(v) =>
+            setValue('type', v as 'ENTRADA' | 'SAIDA', { shouldValidate: false })
+          }
+          ariaLabel="Tipo do lançamento"
+        />
         {errors.type && (
           <p className="text-sm text-destructive" role="alert">{errors.type.message}</p>
         )}
       </div>
 
-      {/* Data */}
-      <div className="space-y-1.5">
-        <Label htmlFor="date" className="text-sm font-medium text-text-primary">
-          Data
-        </Label>
-        <Input
-          id="date"
-          type="date"
-          className="min-h-[44px]"
-          {...register('date')}
-        />
-        {errors.date && (
-          <p className="text-sm text-destructive" role="alert">{errors.date.message}</p>
-        )}
+      {/* Descrição — largura total (fiel ao print 06).
+          Oculta no modo pró-labore (descrição fixa "Pró-labore"). */}
+      {!isProLabore && (
+        <div className="space-y-1.5">
+          <Label htmlFor="description" className="text-sm font-medium text-text-primary">
+            Descrição
+          </Label>
+          <Input
+            id="description"
+            type="text"
+            placeholder="Ex.: Mercado"
+            maxLength={120}
+            className="min-h-[44px]"
+            {...register('description')}
+          />
+          {errors.description && (
+            <p className="text-sm text-destructive" role="alert">{errors.description.message}</p>
+          )}
+        </div>
+      )}
+
+      {/* Valor + Data lado a lado (grid 2 colunas no desktop; empilha no mobile),
+          fiel ao print 06. Handlers/register inalterados. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Valor */}
+        <div className="space-y-1.5">
+          <Label htmlFor="amountInput" className="text-sm font-medium text-text-primary">
+            Valor
+          </Label>
+          <Input
+            id="amountInput"
+            type="text"
+            inputMode="decimal"
+            placeholder="0,00"
+            className="min-h-[44px] font-mono"
+            onChange={(e) => {
+              const cents = parseBRLInput(e.target.value)
+              setValue('amountCents', cents, { shouldValidate: true })
+            }}
+            defaultValue=""
+          />
+          {amountPreview && (
+            <p className="text-sm font-mono text-text-secondary">{amountPreview}</p>
+          )}
+          {/* Helper text — pró-labore only */}
+          {isProLabore && (
+            <p className="text-xs text-text-secondary">
+              Uma única operação cria os dois lançamentos atomicamente.
+            </p>
+          )}
+          {errors.amountCents && (
+            <p className="text-sm text-destructive" role="alert">{errors.amountCents.message}</p>
+          )}
+        </div>
+
+        {/* Data */}
+        <div className="space-y-1.5">
+          <Label htmlFor="date" className="text-sm font-medium text-text-primary">
+            Data
+          </Label>
+          <Input
+            id="date"
+            type="date"
+            className="min-h-[44px]"
+            {...register('date')}
+          />
+          {errors.date && (
+            <p className="text-sm text-destructive" role="alert">{errors.date.message}</p>
+          )}
+        </div>
       </div>
 
       {/* Status (pago / em aberto) + Vencimento (C1) — ocultos no pró-labore
           (par atômico sempre efetivado como PAGO; não ganha status). Default
-          desligado = PAGO (lançamento comum já aconteceu). */}
+          desligado = PAGO (lançamento comum já aconteceu).
+          Rótulo mantido como "Deixar em aberto" para preservar o valor gravado
+          em `status` (ligado = EM_ABERTO), conforme UI-SPEC. */}
       {!isProLabore && (
         <>
           <div className="flex items-center justify-between min-h-[44px]">
@@ -602,57 +643,6 @@ function SheetFormContent({
           )}
         </>
       )}
-
-      {/* Descrição — hidden in pró-labore mode (description is fixed "Pró-labore") */}
-      {!isProLabore && (
-        <div className="space-y-1.5">
-          <Label htmlFor="description" className="text-sm font-medium text-text-primary">
-            Descrição
-          </Label>
-          <Input
-            id="description"
-            type="text"
-            placeholder="Ex.: Mercado"
-            maxLength={120}
-            className="min-h-[44px]"
-            {...register('description')}
-          />
-          {errors.description && (
-            <p className="text-sm text-destructive" role="alert">{errors.description.message}</p>
-          )}
-        </div>
-      )}
-
-      {/* Valor */}
-      <div className="space-y-1.5">
-        <Label htmlFor="amountInput" className="text-sm font-medium text-text-primary">
-          Valor
-        </Label>
-        <Input
-          id="amountInput"
-          type="text"
-          inputMode="decimal"
-          placeholder="0,00"
-          className="min-h-[44px] font-mono"
-          onChange={(e) => {
-            const cents = parseBRLInput(e.target.value)
-            setValue('amountCents', cents, { shouldValidate: true })
-          }}
-          defaultValue=""
-        />
-        {amountPreview && (
-          <p className="text-sm font-mono text-text-secondary">{amountPreview}</p>
-        )}
-        {/* Helper text — pró-labore only */}
-        {isProLabore && (
-          <p className="text-xs text-text-secondary">
-            Uma única operação cria os dois lançamentos atomicamente.
-          </p>
-        )}
-        {errors.amountCents && (
-          <p className="text-sm text-destructive" role="alert">{errors.amountCents.message}</p>
-        )}
-      </div>
 
       {/* Categoria — oculta no modo pró-labore (categoria fixa "Pró-labore",
           resolvida no service via getOrCreate; PL-02) */}
@@ -759,21 +749,29 @@ function SheetFormContent({
         </p>
       )}
 
-      {/* Submit */}
-      <Button
-        type="submit"
-        disabled={isPending}
-        aria-busy={isPending}
-        className="w-full min-h-[44px]"
-      >
-        {isPending
-          ? 'Salvando…'
-          : isProLabore
-          ? 'Registrar Pró-labore'
-          : isEditing
-          ? 'Salvar alterações'
-          : 'Salvar lançamento'}
-      </Button>
+      {/* Rodapé: botão de confirmar CIRCULAR azul (✓), centralizado, ≥44px,
+          fiel ao print 06. Estado "salvando" via aria-busy/disabled. Dispara o
+          MESMO handleSubmit(onSubmit). O aria-label dá o texto acessível
+          equivalente aos antigos rótulos. */}
+      <div className="flex justify-center pt-2">
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-busy={isPending}
+          aria-label={
+            isPending
+              ? 'Salvando…'
+              : isProLabore
+              ? 'Registrar Pró-labore'
+              : isEditing
+              ? 'Salvar alterações'
+              : 'Salvar lançamento'
+          }
+          className="flex h-14 w-14 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-casa text-white shadow-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-60 disabled:hover:scale-100"
+        >
+          <Check size={24} aria-hidden="true" />
+        </button>
+      </div>
     </form>
   )
 }
