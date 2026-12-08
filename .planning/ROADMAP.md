@@ -69,7 +69,7 @@
 - [x] **Phase 30: Componentes fiéis** — modal de lançamento (segmented control + ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze. Prints 06/24/28. (completed 2026-12-08)
 - [x] **Phase 31: Demais telas fiéis** — **Metas** e **Limites** no padrão visual fiel (prints 60/61/62). Contas fixas já feita na Fase 32. Calendário e Relatório são telas VAZIAS (stubs) → adiadas como features novas (mantidas com "em breve" no menu), fora do escopo visual da v3.0. (completed 2026-12-08)
 - [x] **Phase 32: Contas fixas fiel** — aba Contas fixas vira só cadastro (listas limpas de contas fixas + gastos do ano, nota/status discretos); contas do mês ficam só na Visão Geral (leitura) e Lançamentos. Spun out da Phase 31 (VISFID-05 parcial). (completed 2026-12-08)
-- [ ] **Phase 33: Relatório mensal** — tela `/relatorio` (feature nova, Casa-only) com 4 blocos: Resumo do mês, Entradas × Saídas, Gastos por categoria (rosca + lista %) e Evolução dos últimos ~6 meses (receita vs despesa). Reusa getTotalEntradas/getTotalSpent/getCategorySpending/MaioresGastosCard/MonthSelector; única consulta nova = getEvolucaoMensal.
+- [x] **Phase 33: Relatório mensal** — tela `/relatorio` (feature nova, Casa-only) com 4 blocos: Resumo do mês, Entradas × Saídas, Gastos por categoria (rosca + lista %) e Evolução dos últimos ~6 meses (receita vs despesa). Reusa getTotalEntradas/getTotalSpent/getCategorySpending/MaioresGastosCard/MonthSelector; única consulta nova = getEvolucaoMensal. (completed 2026-12-08)
 
 ---
 
@@ -809,10 +809,12 @@ Plans:
 **Prints de referência**: 92 (visão geral com dados — barra de resumo + masonry + rosca), 93 (visão geral próximos vencimentos — bloco de despesas a pagar)
 
 **Plans**: 4 plans
+
 - [ ] 29-01-PLAN.md — Fundação: wrapper client CardColapsavel (card branco colapsável) + destravar categorySpending do loader na página
 - [ ] 29-02-PLAN.md — Barra de resumo do topo (ResumoMesBar: Receita/Despesa + olho + + Novo lançamento) + mecanismo client "ocultar valores"
 - [ ] 29-03-PLAN.md — Card "Maiores gastos": rosca (recharts donut) + lista valor/%/cor por categoria
 - [ ] 29-04-PLAN.md — Recompor page.tsx no padrão Organizze: barra no topo + 2 colunas masonry re-embrulhando os blocos existentes (checkpoint visual)
+
 **UI hint**: yes
 
 ### Phase 30: Componentes fiéis
@@ -833,10 +835,12 @@ Plans:
 **Prints de referência**: 06 (novo lançamento despesa — modal + segmented + ação circular), 24 (painel lateral de detalhes — drawer), 28 (barra de ações em lote)
 
 **Plans:** 4 plans
+
 - [ ] 30-01-PLAN.md — SegmentedControl compartilhado (trilho cinza + aba ativa azul, print 06)
 - [ ] 30-02-PLAN.md — Modal de lançamento Sheet→Dialog centralizado + segmented Despesa|Receita + grid Valor/Data + botão circular (print 06; checkpoint humano)
 - [ ] 30-03-PLAN.md — Drawer de detalhes no padrão do print 24 (valor grande + selo + lista com divisórias + rodapé CTA/ícones)
 - [ ] 30-04-PLAN.md — Barra de ações em lote para o topo + ações em ícone (print 28)
+
 **UI hint**: yes
 
 ### Phase 31: Demais telas fiéis
@@ -860,8 +864,10 @@ Plans:
 **Escopo (narrowed 08/12/2026)**: desta fase só **Metas** e **Limites** recebem fidelidade visual. **Contas fixas** foi coberta na Fase 32. **Calendário** e **Relatório** são telas VAZIAS ("em breve") — construí-las é feature nova (dados/cálculo/gráficos), fora do escopo "só visual" da v3.0 → adiadas e mantidas com "em breve" no menu.
 
 **Plans**: 2 plans
+
 - [ ] 31-01-PLAN.md — Metas: elevar GoalCard + metas/page ao padrão fiel (respiro, barra azul/verde, +Nova meta dashed) — só apresentação
 - [ ] 31-02-PLAN.md — Limites: reescrever CategoriaTetoList no padrão "Limite de gastos" (ícone redondo + nome + barra largura total + gastei X de Y + editor inline), preservando o modo readOnly da Visão Geral — só apresentação
+
 **UI hint**: yes
 
 ---
@@ -908,11 +914,11 @@ Plans:
   4. Gastos por categoria reusa MaioresGastosCard (getCategorySpending) com o link interno "Ver relatório completo" oculto; a única consulta nova é getEvolucaoMensal (helpers de meses puros e testados)
   5. Nenhum schema novo; lógica das funções reusadas intacta; build + vitest verdes; pt-BR, R$/datas e toque ≥44px preservados; spec.md §8 atualizado
 
-**Plans**: 3 plans
+**Plans**: 3/3 plans complete
 
-- [ ] 33-01-PLAN.md — camada de dados: getEvolucaoMensal + helpers puros (evolucao.ts: montarMesesAte/rotuloMesAno) + testes
-- [ ] 33-02-PLAN.md — gráficos client (recharts): EntradasSaidasChart (barras Entrou×Saiu + saldo) + EvolucaoMensalChart (receita vs despesa por mês)
-- [ ] 33-03-PLAN.md — montar /relatorio (Server Component, 4 blocos + MonthSelector, reuso MaioresGastosCard com link oculto) + spec.md
+- [x] 33-01-PLAN.md — camada de dados: getEvolucaoMensal + helpers puros (evolucao.ts: montarMesesAte/rotuloMesAno) + testes
+- [x] 33-02-PLAN.md — gráficos client (recharts): EntradasSaidasChart (barras Entrou×Saiu + saldo) + EvolucaoMensalChart (receita vs despesa por mês)
+- [x] 33-03-PLAN.md — montar /relatorio (Server Component, 4 blocos + MonthSelector, reuso MaioresGastosCard com link oculto) + spec.md
 
 **UI hint**: yes
 
@@ -955,7 +961,7 @@ Plans:
 | 30. Componentes fiéis | 0/? | Not started | - |
 | 31. Demais telas fiéis | 0/? | Not started | - |
 | 32. Contas fixas fiel | 1/3 | In Progress|  |
-| 33. Relatório mensal | 0/3 | Planned | - |
+| 33. Relatório mensal | 3/3 | Complete   | 2026-12-08 |
 
 ---
 

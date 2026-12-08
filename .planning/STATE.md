@@ -6,15 +6,15 @@ current_phase: 28
 current_phase_name: Organizze
 status: In Progress
 stopped_at: Completed 28-02-PLAN.md (filtros em chip bar único) — falta 28-03
-last_updated: "2026-12-08T13:45:34.099Z"
+last_updated: "2026-12-08T22:43:37.385Z"
 last_activity: 2026-12-08
 last_activity_desc: Executada a Fatia 2 da Fase 28 (FilterBar como chip bar único)
 progress:
-  total_phases: 33
-  completed_phases: 15
-  total_plans: 52
-  completed_plans: 49
-  percent: 45
+  total_phases: 34
+  completed_phases: 19
+  total_plans: 65
+  completed_plans: 62
+  percent: 56
 ---
 
 # Project State: Duas Contas
