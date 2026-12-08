@@ -7,6 +7,7 @@ import { Sidebar } from './_components/Sidebar'
 import { BottomNav } from './_components/BottomNav'
 import { TopBar } from './_components/TopBar'
 import { QuickAddFab } from './lancamentos/_components/QuickAddFab'
+import { ToasterProvider } from './_components/ToasterProvider'
 import {
   getCategories,
   getHistoricoCategoriasCasa,
@@ -54,6 +55,9 @@ export default async function AuthedLayout({
       {/* FAB de lançamento rápido GLOBAL — flutua sobre todas as telas autenticadas.
           O próprio QuickAddFab posiciona acima do BottomNav no mobile. */}
       <QuickAddFab categories={categoriasCasa} historico={historicoCasa} />
+      {/* Toaster global (Fase 35, Fatia 1 / UXL-01): feedback de sucesso no
+          canto. Wrapper 'use client' — RSC pode renderizar Client Components. */}
+      <ToasterProvider />
     </div>
   )
 }

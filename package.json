@@ -38,6 +38,7 @@
     "react-hook-form": "^7.91.0",
     "recharts": "^3.11.1",
     "serwist": "^9.5.13",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "zod": "^3.25.76",
     "zustand": "^5.0.16"
