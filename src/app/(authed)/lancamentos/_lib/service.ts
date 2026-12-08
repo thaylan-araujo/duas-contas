@@ -329,3 +329,105 @@ export async function deleteCategoryService(id: string, userId: string) {
     where: { id },
   })
 }
+
+// ---------------------------------------------------------------------------
+// Services de LOTE (Fase 19 — seleção em massa / USO-04)
+// Todos escopados por userId (IDOR, T-19-01): TODO where de
+// updateMany/deleteMany/findMany inclui o userId lido da sessão (as actions
+// passam o userId; nunca vem de input de form).
+// ---------------------------------------------------------------------------
+
+/**
+ * Marca PAGO em lote apenas os lançamentos elegíveis do usuário (T-19-02):
+ * elegível = status EM_ABERTO e NÃO é "a definir" (fixa isVariableAmount).
+ * As "a definir" ficam de fora — nunca marcadas PAGO com valor 0 (invariante
+ * da Fase 10). updateMany sempre com userId no where (IDOR). Devolve quantas
+ * foram marcadas e quantas foram puladas (a definir / já pagas / fora do escopo).
+ */
+export async function marcarPagoLoteService(
+  ids: string[],
+  userId: string
+): Promise<{ marcadas: number; puladas: number }> {
+  if (ids.length === 0) return { marcadas: 0, puladas: 0 }
+
+  const linhas = await prisma.transaction.findMany({
+    where: { id: { in: ids }, userId },
+    select: {
+      id: true,
+      status: true,
+      fixedAccount: { select: { isVariableAmount: true } },
+    },
+  })
+
+  const elegiveis = linhas.filter(
+    (l) => l.status === 'EM_ABERTO' && !(l.fixedAccount?.isVariableAmount ?? false)
+  )
+  const puladas = ids.length - elegiveis.length
+
+  if (elegiveis.length === 0) return { marcadas: 0, puladas }
+
+  const { count } = await prisma.transaction.updateMany({
+    where: { id: { in: elegiveis.map((l) => l.id) }, userId },
+    data: { status: 'PAGO' },
+  })
+
+  return { marcadas: count, puladas }
+}
+
+/**
+ * Recategoriza em lote os lançamentos do usuário (T-19-04): valida que
+ * `categoryId` pertence ao usuário (findFirst {id, userId}) ANTES do updateMany;
+ * senão lança 'Categoria não encontrada.'. updateMany sempre com userId no where.
+ */
+export async function recategorizarLoteService(
+  ids: string[],
+  categoryId: string,
+  userId: string
+): Promise<{ recategorizadas: number }> {
+  if (ids.length === 0) return { recategorizadas: 0 }
+
+  const categoria = await prisma.category.findFirst({
+    where: { id: categoryId, userId },
+  })
+  if (!categoria) {
+    throw new Error('Categoria não encontrada.')
+  }
+
+  const { count } = await prisma.transaction.updateMany({
+    where: { id: { in: ids }, userId },
+    data: { categoryId },
+  })
+
+  return { recategorizadas: count }
+}
+
+/**
+ * Exclui em lote os lançamentos AVULSOS do usuário (T-19-03): lê os ids do
+ * usuário (findMany {id, pairId}), separa avulsos (pairId null) de pareados
+ * (par atômico de pró-labore). Exclui só os avulsos com deleteMany; os pareados
+ * são PULADOS (nunca meio-apaga um par). Tudo escopado por userId (IDOR).
+ */
+export async function excluirLoteService(
+  ids: string[],
+  userId: string
+): Promise<{ excluidas: number; puladas: number }> {
+  if (ids.length === 0) return { excluidas: 0, puladas: 0 }
+
+  const linhas = await prisma.transaction.findMany({
+    where: { id: { in: ids }, userId },
+    select: { id: true, pairId: true },
+  })
+
+  const avulsos = linhas.filter((l) => l.pairId === null).map((l) => l.id)
+  const pareados = linhas.filter((l) => l.pairId !== null)
+
+  if (avulsos.length === 0) {
+    return { excluidas: 0, puladas: pareados.length }
+  }
+
+  const { count } = await prisma.transaction.deleteMany({
+    where: { id: { in: avulsos }, userId },
+  })
+
+  return { excluidas: count, puladas: pareados.length }
+}
