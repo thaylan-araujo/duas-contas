@@ -124,13 +124,16 @@ São 9 telas. Um menu lateral fixo agrupa as telas em Visão geral, Casa, Empres
 - Lista lateral com os compromissos do mês e seus valores.
 - Alertas configuráveis: avisar 3 dias antes, avisar no dia às 9h e, futuramente, avisar pelo WhatsApp.
 
-### 8. Relatório mensal (Geral)
+### 8. Relatório mensal (Casa)
 
-- Escolha do mês e botão "Baixar PDF".
-- Cartões: gasto da casa contra o planejado, comparação com o mês anterior, faturamento da empresa e lucro após dívidas.
-- Tabela da casa: planejado, gasto, diferença e comparação com o mês anterior, por categoria.
-- Gráfico dos últimos 6 meses (gasto da casa e faturamento da empresa).
-- Destaques: o que ficou dentro do plano, o que passou e o maior gasto do mês.
+Relatório da Casa no padrão Organiza+ (não mistura a Empresa). No topo, o **seletor de mês** (MonthSelector) escolhe o mês analisado — tudo abaixo se refere a esse mês, exceto a evolução, que olha os últimos ~6 meses até ele. Quatro blocos:
+
+- **1. Resumo do mês:** Receita total (verde), Despesa total (vermelho, só o que foi pago) e **Saldo** = Receita − Despesa — verde com "sobrou" quando ≥ 0, vermelho com "faltou" quando < 0. Valores em R$ 1.234,56.
+- **2. Entradas × Saídas:** gráfico de barras "Entrou" (verde) × "Saiu" (vermelho) do mês, com o saldo em destaque abaixo.
+- **3. Gastos por categoria:** rosca (donut) + lista com nome, valor e % de cada categoria, **todas juntas** (fixas + variáveis), do maior pro menor. Reusa o mesmo card "Maiores gastos" da Visão Geral.
+- **4. Evolução dos meses:** gráfico dos últimos ~6 meses (até o mês escolhido) comparando Receita vs Despesa por mês, para ver a tendência; eixo com rótulo "Mês/AA".
+
+**Fora desta versão (adiado — features futuras, ainda não entregues):** exportação em PDF; tabela de planejado × gasto por categoria; faturamento/lucro da Empresa e lucro após dívidas; comparativo com o mês anterior. O relatório atual é Casa-only e não promete esses itens.
 
 ### 9. Importar extrato (Geral)
 
