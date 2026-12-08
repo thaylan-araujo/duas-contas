@@ -101,24 +101,31 @@ export function calcularTotais(
 
 /**
  * Filtros da barra da lista. Cada campo tem um valor NEUTRO que não filtra:
- * tipo/status = 'TODOS', categoriaId = 'TODAS', q = '' (ou só espaços).
+ * tipo/status = 'TODOS', categoriaId = 'TODAS', q = '' (ou só espaços),
+ * tagId = 'TODAS'.
  */
 export interface FiltrosLista {
   tipo: 'TODOS' | 'ENTRADA' | 'SAIDA'
   categoriaId: string
   status: 'TODOS' | 'PAGO' | 'EM_ABERTO'
   q: string
+  tagId: string
 }
 
 /**
  * Filtra os lançamentos já carregados aplicando E lógico entre os critérios
  * ATIVOS — critérios neutros não removem nada. Busca por `description` é
- * case-insensitive e por substring; q vazia/espaços não filtra. Pura: devolve
- * um novo array (via filter) e não muta a entrada.
+ * case-insensitive e por substring; q vazia/espaços não filtra. O filtro por
+ * tag é single-tag (MVP): com `tagId` ativo (≠ 'TODAS') mantém só os itens cujo
+ * array `tags` contém uma tag com esse id; item sem tags nunca casa um tagId
+ * ativo. O item aceita `tags?: { id: string }[]` de forma OPCIONAL — a forma
+ * mínima, sem acoplar ao Prisma. Pura: devolve um novo array (via filter) e não
+ * muta a entrada.
  */
 export function filtrarLancamentos<
   T extends Pick<LinhaLista, 'type' | 'status' | 'categoryId'> & {
     description: string
+    tags?: { id: string }[]
   },
 >(lista: readonly T[], f: FiltrosLista): T[] {
   const termo = f.q.trim().toLowerCase()
@@ -127,6 +134,7 @@ export function filtrarLancamentos<
     if (f.categoriaId !== 'TODAS' && item.categoryId !== f.categoriaId) return false
     if (f.status !== 'TODOS' && item.status !== f.status) return false
     if (termo !== '' && !item.description.toLowerCase().includes(termo)) return false
+    if (f.tagId !== 'TODAS' && !item.tags?.some((t) => t.id === f.tagId)) return false
     return true
   })
 }

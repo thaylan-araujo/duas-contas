@@ -206,6 +206,7 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
     categoriaId: 'TODAS',
     status: 'TODOS' as const,
     q: '',
+    tagId: 'TODAS',
   }
 
   it('Test A (tipo): SAIDA devolve só saídas; TODOS devolve tudo', () => {
@@ -266,6 +267,7 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
       categoriaId: 'moradia',
       status: 'PAGO',
       q: 'luz',
+      tagId: 'TODAS',
     })
     expect(r.map((i) => i.id)).toEqual(['2'])
   })
@@ -277,6 +279,7 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
       categoriaId: 'mercado', // nenhuma ENTRADA é de mercado
       status: 'TODOS',
       q: '',
+      tagId: 'TODAS',
     })
     expect(r).toEqual([])
   })
@@ -290,6 +293,130 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
     expect(itens).toEqual(antes)
     itens.forEach((item, idx) => expect(item).toBe(antes[idx]))
     // Resultado é um array novo (não a mesma referência)
+    expect(r).not.toBe(itens)
+  })
+})
+
+describe('filtrarLancamentos — filtro por tag (single-tag, MVP); TODAS é o neutro', () => {
+  // Linha com `tags` opcional — espelha a forma mínima que a lib aceita
+  // (item?.tags: { id: string }[]). Itens sem `tags` nunca casam um tagId ativo.
+  type LinhaComTags = LinhaComDesc & { tags?: { id: string }[] }
+
+  function linhaTag(
+    over: Partial<LinhaComTags> & Pick<LinhaLista, 'id' | 'date'>
+  ): LinhaComTags {
+    return {
+      type: 'SAIDA',
+      status: 'PAGO',
+      amountCents: 0,
+      categoryId: 'cat',
+      description: 'x',
+      ...over,
+    }
+  }
+
+  // Base: id '1' e '2' têm a tag 'viagem'; '2' tem também 'brinde'; '3' só
+  // 'brinde'; '4' sem tags.
+  function base() {
+    return [
+      linhaTag({
+        id: '1',
+        date: new Date(2026, 0, 1),
+        type: 'SAIDA',
+        status: 'PAGO',
+        description: 'Passagem',
+        tags: [{ id: 'viagem' }],
+      }),
+      linhaTag({
+        id: '2',
+        date: new Date(2026, 0, 2),
+        type: 'SAIDA',
+        status: 'EM_ABERTO',
+        description: 'Hotel',
+        tags: [{ id: 'viagem' }, { id: 'brinde' }],
+      }),
+      linhaTag({
+        id: '3',
+        date: new Date(2026, 0, 3),
+        type: 'ENTRADA',
+        status: 'PAGO',
+        description: 'Reembolso',
+        tags: [{ id: 'brinde' }],
+      }),
+      linhaTag({
+        id: '4',
+        date: new Date(2026, 0, 4),
+        type: 'SAIDA',
+        status: 'PAGO',
+        description: 'Café',
+      }),
+    ]
+  }
+
+  const neutro = {
+    tipo: 'TODOS' as const,
+    categoriaId: 'TODAS',
+    status: 'TODOS' as const,
+    q: '',
+    tagId: 'TODAS',
+  }
+
+  it('Test T1 (neutro): tagId TODAS devolve tudo (não filtra)', () => {
+    const itens = base()
+    const r = filtrarLancamentos(itens, { ...neutro, tagId: 'TODAS' })
+    expect(r.map((i) => i.id)).toEqual(['1', '2', '3', '4'])
+  })
+
+  it('Test T2 (tag ativa): devolve só quem possui a tag', () => {
+    const itens = base()
+    const viagem = filtrarLancamentos(itens, { ...neutro, tagId: 'viagem' })
+    expect(viagem.map((i) => i.id)).toEqual(['1', '2'])
+    const brinde = filtrarLancamentos(itens, { ...neutro, tagId: 'brinde' })
+    expect(brinde.map((i) => i.id)).toEqual(['2', '3'])
+  })
+
+  it('Test T3 (sem tags nunca casa): item sem tags fora de um tagId ativo', () => {
+    const itens = base()
+    const viagem = filtrarLancamentos(itens, { ...neutro, tagId: 'viagem' })
+    // id '4' não tem tags → nunca casa
+    expect(viagem.map((i) => i.id)).not.toContain('4')
+  })
+
+  it('Test T4 (tag inexistente): nenhum casa → []', () => {
+    const itens = base()
+    const r = filtrarLancamentos(itens, { ...neutro, tagId: 'inexistente' })
+    expect(r).toEqual([])
+  })
+
+  it('Test T5 (E lógico): tag + tipo + status ao mesmo tempo', () => {
+    const itens = base()
+    // tag 'brinde' + ENTRADA + PAGO → só o id '3'
+    const r = filtrarLancamentos(itens, {
+      ...neutro,
+      tagId: 'brinde',
+      tipo: 'ENTRADA',
+      status: 'PAGO',
+    })
+    expect(r.map((i) => i.id)).toEqual(['3'])
+  })
+
+  it('Test T6 (E lógico com busca): tag + q', () => {
+    const itens = base()
+    // tag 'viagem' + q 'hotel' → só o id '2'
+    const r = filtrarLancamentos(itens, {
+      ...neutro,
+      tagId: 'viagem',
+      q: 'hotel',
+    })
+    expect(r.map((i) => i.id)).toEqual(['2'])
+  })
+
+  it('Test T7 (pureza): filtro por tag não muta a entrada', () => {
+    const itens = base()
+    const antes = itens.slice()
+    const r = filtrarLancamentos(itens, { ...neutro, tagId: 'viagem' })
+    expect(itens).toEqual(antes)
+    itens.forEach((item, idx) => expect(item).toBe(antes[idx]))
     expect(r).not.toBe(itens)
   })
 })
