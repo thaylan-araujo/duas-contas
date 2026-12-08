@@ -1,9 +1,9 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionList.tsx
 // 'use client' needed because it contains TransactionRow which requires client-side interactions
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { ArrowLeftRight, Plus } from 'lucide-react'
+import { ArrowLeftRight, CheckSquare, Plus } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,8 @@ import { formatBRL, formatDate } from '@/lib/format'
 import { TransactionRow } from './TransactionRow'
 import { TransactionSheet } from './TransactionSheet'
 import { FilterBar, FILTROS_NEUTROS } from './FilterBar'
+import { BatchActionBar } from './BatchActionBar'
+import { RecategorizarDialog } from './RecategorizarDialog'
 import {
   agruparPorData,
   calcularTotais,
@@ -18,6 +20,16 @@ import {
   filtrarLancamentos,
   type FiltrosLista,
 } from '../_lib/lista-visual'
+import {
+  somaSelecionados,
+  toggleSelecionado,
+  selecionarTodos,
+} from '../_lib/selecao'
+import {
+  marcarPagoLoteAction,
+  recategorizarLoteAction,
+  excluirLoteAction,
+} from '../_lib/actions'
 import type { Category } from '@prisma/client'
 
 interface TransactionWithCategory {
@@ -60,6 +72,24 @@ export function TransactionList({
   // mês já carregados, via a função pura filtrarLancamentos (Fatia 1).
   const [filtros, setFiltros] = useState<FiltrosLista>(FILTROS_NEUTROS)
 
+  // Estado da seleção em massa (Fase 19, Fatia 2 / USO-04) — vive aqui (levantado),
+  // igual ao dos filtros. `modoSelecao` liga os checkboxes nas linhas; `selecionados`
+  // guarda os ids marcados (Set imutável, via helpers puros da Fatia 1). A soma e as
+  // ações de lote operam sobre este Set.
+  const [modoSelecao, setModoSelecao] = useState(false)
+  const [selecionados, setSelecionados] = useState<Set<string>>(new Set())
+  const [recategorizarOpen, setRecategorizarOpen] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [loteP, startLote] = useTransition()
+
+  // Sai do modo seleção e limpa tudo (usado pelo "Cancelar" do header e da barra).
+  function sairDaSelecao() {
+    setModoSelecao(false)
+    setSelecionados(new Set())
+    setRecategorizarOpen(false)
+    setAviso(null)
+  }
+
   // Destaque da linha recém-criada: lê ?novo=<id> uma única vez, guarda o id em
   // estado efêmero e limpa o param da URL para não repetir no refresh. Não toca
   // nos deep-links ?aba/?month/?empresaId.
@@ -89,6 +119,78 @@ export function TransactionList({
   const grupos = agruparPorData(filtradas)
   const { saldoCents, previstoCents } = calcularTotais(filtradas)
   const hoje = new Date()
+
+  // Seleção em massa: ids das linhas FILTRADAS visíveis + soma dos selecionados.
+  const idsVisiveis = filtradas.map((t) => t.id)
+  const somaCents = somaSelecionados(filtradas, selecionados)
+  const todosVisiveisMarcados =
+    idsVisiveis.length > 0 && idsVisiveis.every((id) => selecionados.has(id))
+
+  function handleToggleSelecao(id: string) {
+    setSelecionados((atual) => toggleSelecionado(atual, id))
+  }
+
+  function handleSelecionarTodos() {
+    setSelecionados((atual) => selecionarTodos(idsVisiveis, atual))
+  }
+
+  // Marcar pago em lote: "a definir" (fixa variável, valor 0) é pulado pelo service
+  // — se houver puladas, avisa em pt-BR. Limpa a seleção no sucesso; a lista reflete
+  // via revalidatePath das actions (Fatia 1).
+  function handleMarcarPagoLote() {
+    const ids = Array.from(selecionados)
+    if (ids.length === 0) return
+    setAviso(null)
+    startLote(async () => {
+      const res = await marcarPagoLoteAction(ids)
+      if (res.success) {
+        setSelecionados(new Set())
+        if ((res.puladas ?? 0) > 0) {
+          setAviso(
+            `${res.puladas} lançamento(s) "a definir" não foram marcados — informe o valor individualmente.`
+          )
+        }
+      } else {
+        setAviso(res.error ?? 'Não foi possível marcar como pago.')
+      }
+    })
+  }
+
+  function handleRecategorizarLote(categoryId: string) {
+    const ids = Array.from(selecionados)
+    if (ids.length === 0 || !categoryId) return
+    setAviso(null)
+    startLote(async () => {
+      const res = await recategorizarLoteAction(ids, categoryId)
+      if (res.success) {
+        setRecategorizarOpen(false)
+        setSelecionados(new Set())
+      } else {
+        setAviso(res.error ?? 'Não foi possível recategorizar.')
+      }
+    })
+  }
+
+  // Excluir em lote: o par de pró-labore (pairId) é pulado pelo service — avisa se
+  // houver puladas. A confirmação acontece dentro da BatchActionBar.
+  function handleExcluirLote() {
+    const ids = Array.from(selecionados)
+    if (ids.length === 0) return
+    setAviso(null)
+    startLote(async () => {
+      const res = await excluirLoteAction(ids)
+      if (res.success) {
+        setSelecionados(new Set())
+        if ((res.puladas ?? 0) > 0) {
+          setAviso(
+            `${res.puladas} lançamento(s) de pró-labore não foram excluídos (exclua pelo par).`
+          )
+        }
+      } else {
+        setAviso(res.error ?? 'Não foi possível excluir.')
+      }
+    })
+  }
 
   function handleNewTransaction() {
     if (onNewTransaction) {
@@ -161,6 +263,52 @@ export function TransactionList({
     <FilterBar filtros={filtros} onChange={setFiltros} categorias={categories} />
   )
 
+  // Controle "Selecionar" no cabeçalho do cartão: liga o modo seleção; ligado,
+  // vira "Cancelar" (sai e limpa). Reusado no header mobile e desktop.
+  const botaoSelecionar = (
+    <Button
+      type="button"
+      variant={modoSelecao ? 'secondary' : 'outline'}
+      size="sm"
+      onClick={() => (modoSelecao ? sairDaSelecao() : setModoSelecao(true))}
+      className="min-h-[44px]"
+      aria-pressed={modoSelecao}
+    >
+      {modoSelecao ? (
+        'Cancelar'
+      ) : (
+        <>
+          <CheckSquare size={16} className="mr-2" aria-hidden="true" />
+          Selecionar
+        </>
+      )}
+    </Button>
+  )
+
+  // Cabeçalho do cartão: título + (no modo seleção) "Selecionar todos (N)" + o
+  // botão Selecionar/Cancelar. N = nº de linhas FILTRADAS visíveis.
+  const cabecalhoCartao = (
+    <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+      <div className="flex items-center gap-3">
+        <h2 className="text-sm font-semibold text-text-primary">
+          Lançamentos de {monthLabel}
+        </h2>
+        {modoSelecao && idsVisiveis.length > 0 && (
+          <button
+            type="button"
+            onClick={handleSelecionarTodos}
+            className="text-sm font-medium text-casa underline-offset-2 hover:underline"
+          >
+            {todosVisiveisMarcados
+              ? 'Limpar seleção'
+              : `Selecionar todos (${idsVisiveis.length})`}
+          </button>
+        )}
+      </div>
+      {botaoSelecionar}
+    </div>
+  )
+
   // Estado vazio curto quando o filtro não casa nada (a barra continua visível).
   const estadoVazioFiltrado = (
     <div className="px-4 py-12 text-center">
@@ -193,11 +341,7 @@ export function TransactionList({
       <div className="lg:hidden space-y-3">
         {barraFiltros}
         <div className="bg-card rounded-card border border-border overflow-hidden">
-          <div className="border-b border-border px-4 py-3">
-            <h2 className="text-sm font-semibold text-text-primary">
-              Lançamentos de {monthLabel}
-            </h2>
-          </div>
+          {cabecalhoCartao}
           {semResultadoFiltro
             ? estadoVazioFiltrado
             : grupos.map((grupo) => (
@@ -210,6 +354,9 @@ export function TransactionList({
                       categories={categories}
                       empresaIdContexto={empresaIdContexto}
                       destacar={t.id === novoId}
+                      modoSelecao={modoSelecao}
+                      selecionado={selecionados.has(t.id)}
+                      onToggleSelecao={handleToggleSelecao}
                     />
                   ))}
                 </div>
@@ -222,11 +369,7 @@ export function TransactionList({
       <div className="hidden lg:block space-y-3">
         {barraFiltros}
         <div className="bg-card rounded-card border border-border overflow-hidden overflow-x-auto">
-          <div className="border-b border-border px-4 py-3">
-            <h2 className="text-sm font-semibold text-text-primary">
-              Lançamentos de {monthLabel}
-            </h2>
-          </div>
+          {cabecalhoCartao}
           {semResultadoFiltro ? (
             estadoVazioFiltrado
           ) : (
@@ -281,6 +424,9 @@ export function TransactionList({
                     categories={categories}
                     empresaIdContexto={empresaIdContexto}
                     destacar={t.id === novoId}
+                    modoSelecao={modoSelecao}
+                    selecionado={selecionados.has(t.id)}
+                    onToggleSelecao={handleToggleSelecao}
                   />
                 ))}
               </tbody>
@@ -291,6 +437,41 @@ export function TransactionList({
           {rodapeTotais}
         </div>
       </div>
+
+      {/* Aviso discreto pt-BR de edges (a definir / pró-labore pulados ou erro). */}
+      {modoSelecao && aviso && (
+        <div
+          role="status"
+          className="fixed inset-x-0 bottom-40 z-40 flex justify-center px-4 lg:bottom-24"
+        >
+          <p className="max-w-2xl rounded-lg bg-warning/15 px-4 py-2 text-center text-sm text-warning">
+            {aviso}
+          </p>
+        </div>
+      )}
+
+      {/* Barra de lote flutuante — só com modo ligado e ao menos 1 selecionado. */}
+      {modoSelecao && (
+        <BatchActionBar
+          count={selecionados.size}
+          somaCents={somaCents}
+          pending={loteP}
+          onMarcarPago={handleMarcarPagoLote}
+          onRecategorizar={() => setRecategorizarOpen(true)}
+          onExcluir={handleExcluirLote}
+          onCancelar={sairDaSelecao}
+        />
+      )}
+
+      {/* Seletor de categoria da Casa para recategorizar em lote. */}
+      <RecategorizarDialog
+        open={recategorizarOpen}
+        onClose={() => setRecategorizarOpen(false)}
+        count={selecionados.size}
+        categories={categories}
+        pending={loteP}
+        onConfirm={handleRecategorizarLote}
+      />
 
       <TransactionSheet
         open={createSheetOpen}

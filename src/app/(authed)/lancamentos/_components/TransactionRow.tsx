@@ -1,10 +1,12 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionRow.tsx
 // Note: 'use client' is needed because this component handles click events (edit/delete triggers)
+import type { KeyboardEvent } from 'react'
 import { useEffect, useState, useTransition } from 'react'
 import { Check, Pencil, Trash2 } from 'lucide-react'
 import { formatBRL, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Tooltip,
   TooltipContent,
@@ -44,6 +46,12 @@ interface TransactionRowProps {
   // true quando esta é a linha recém-criada (?novo=<id>) — pisca ~1,5s na
   // cor-clara do contexto e volta ao normal. Sem cor nova.
   destacar?: boolean
+  // Modo seleção em massa (Fase 19, Fatia 2). Quando ligado, a linha mostra um
+  // checkbox e o clique MARCA/DESMARCA (não abre o sheet). Estado levantado na
+  // TransactionList; a linha só reflete `selecionado` e reporta via `onToggleSelecao`.
+  modoSelecao?: boolean
+  selecionado?: boolean
+  onToggleSelecao?: (id: string) => void
 }
 
 export function TransactionRow({
@@ -51,6 +59,9 @@ export function TransactionRow({
   categories,
   empresaIdContexto = null,
   destacar = false,
+  modoSelecao = false,
+  selecionado = false,
+  onToggleSelecao,
 }: TransactionRowProps) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -89,6 +100,22 @@ export function TransactionRow({
     }
   }
 
+  // Gate do clique na linha: no modo seleção, clicar MARCA o checkbox (não abre
+  // o sheet). Fora do modo, mantém o comportamento atual (abre a edição).
+  function handleRowClick() {
+    if (modoSelecao) {
+      onToggleSelecao?.(transaction.id)
+    } else {
+      setSheetOpen(true)
+    }
+  }
+
+  function handleRowKeyDown(e: KeyboardEvent) {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    handleRowClick()
+  }
+
   // Pílula âmbar do selo por TIPO (mesmo visual do EM_ABERTO do StatusPill).
   const selo = emAberto ? (
     <span className="inline-flex items-center rounded-full bg-[var(--color-empresa-ambar-light)] px-2 py-0.5 text-xs font-semibold text-warning shrink-0">
@@ -109,14 +136,34 @@ export function TransactionRow({
       <div
         className={cn(
           'lg:hidden flex items-start justify-between p-4 border-b border-border last:border-0 hover:bg-bg/60 cursor-pointer transition-colors duration-500',
+          selecionado && 'bg-casa-light/60',
           destaqueClasse
         )}
-        onClick={() => setSheetOpen(true)}
+        onClick={handleRowClick}
         role="button"
         tabIndex={0}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSheetOpen(true) }}
-        aria-label={`Editar lançamento: ${transaction.description}`}
+        onKeyDown={handleRowKeyDown}
+        aria-label={
+          modoSelecao
+            ? `Selecionar lançamento: ${transaction.description}`
+            : `Editar lançamento: ${transaction.description}`
+        }
       >
+        {modoSelecao && (
+          <span
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 -ml-1"
+            onClick={(e) => {
+              e.stopPropagation()
+              onToggleSelecao?.(transaction.id)
+            }}
+          >
+            <Checkbox
+              checked={selecionado}
+              aria-label={`Selecionar ${transaction.description}`}
+              className="h-5 w-5 pointer-events-none"
+            />
+          </span>
+        )}
         <CategoriaIcone
           categoryId={transaction.categoryId}
           nome={transaction.category.name}
@@ -169,7 +216,7 @@ export function TransactionRow({
           >
             {formatBRL(transaction.amountCents)}
           </span>
-          {emAberto && (
+          {emAberto && !modoSelecao && (
             <button
               type="button"
               onClick={(e) => {
@@ -192,19 +239,45 @@ export function TransactionRow({
       <tr
         className={cn(
           'hidden lg:table-row hover:bg-bg/60 border-b border-border last:border-0 transition-colors duration-500',
+          modoSelecao && 'cursor-pointer',
+          selecionado && 'bg-casa-light/60',
           destaqueClasse
         )}
+        onClick={modoSelecao ? handleRowClick : undefined}
+        role={modoSelecao ? 'button' : undefined}
+        tabIndex={modoSelecao ? 0 : undefined}
+        onKeyDown={modoSelecao ? handleRowKeyDown : undefined}
+        aria-label={
+          modoSelecao ? `Selecionar ${transaction.description}` : undefined
+        }
       >
         <td className="px-4 py-3">
-          <span
-            className={cn(
-              'text-xs font-medium rounded-full px-2 py-0.5',
-              isEntrada
-                ? 'bg-positive/10 text-positive'
-                : 'bg-red-50 text-red-600'
+          <span className="inline-flex items-center gap-2">
+            {modoSelecao && (
+              <span
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 -my-2"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onToggleSelecao?.(transaction.id)
+                }}
+              >
+                <Checkbox
+                  checked={selecionado}
+                  aria-label={`Selecionar ${transaction.description}`}
+                  className="h-5 w-5 pointer-events-none"
+                />
+              </span>
             )}
-          >
-            {isEntrada ? 'ENTRADA' : 'SAÍDA'}
+            <span
+              className={cn(
+                'text-xs font-medium rounded-full px-2 py-0.5',
+                isEntrada
+                  ? 'bg-positive/10 text-positive'
+                  : 'bg-red-50 text-red-600'
+              )}
+            >
+              {isEntrada ? 'ENTRADA' : 'SAÍDA'}
+            </span>
           </span>
         </td>
         <td className="px-4 py-3 text-sm text-text-secondary font-sans whitespace-nowrap">
@@ -251,6 +324,9 @@ export function TransactionRow({
           </span>
         </td>
         <td className="px-4 py-3">
+          {modoSelecao ? (
+            <span className="block text-right text-sm text-text-secondary">—</span>
+          ) : (
           <TooltipProvider delayDuration={200}>
             <div className="flex items-center gap-1 justify-end">
               {emAberto && (
@@ -297,6 +373,7 @@ export function TransactionRow({
               </Tooltip>
             </div>
           </TooltipProvider>
+          )}
         </td>
       </tr>
 
