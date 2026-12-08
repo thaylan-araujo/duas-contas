@@ -1,4 +1,7 @@
-// Middleware handles all redirects: unauthenticated → /login, authenticated → /visao-geral
+import { redirect } from 'next/navigation'
+
+// Raiz do app: o middleware manda o não-logado para /login; o logado é
+// redirecionado aqui para a Visão Geral (home do app, só Casa).
 export default function RootPage() {
-  return null
+  redirect('/visao-geral')
 }
