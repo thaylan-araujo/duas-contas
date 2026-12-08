@@ -148,6 +148,7 @@ None.
 | 261208-c7i | Clique na linha de desktop abre o drawer (fix Fase 19) | 2026-12-08 | 88dcf0c | [261208-c7i-clique-na-linha-de-desktop-abre-o-drawer](./quick/261208-c7i-clique-na-linha-de-desktop-abre-o-drawer/) |
 | 261208-fbi | Aba Contas fixas vira só cadastro (tira a lista do mês duplicada) | 2026-12-08 | 075e116 | [261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d](./quick/261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d/) |
 | 261208-ief | Visão Geral: contas fixas vira prévia + "Ver todas" em modal | 2026-12-08 | 1e491d1 | [261208-ief-contas-fixas-na-visao-geral-previa-ver-m](./quick/261208-ief-contas-fixas-na-visao-geral-previa-ver-m/) |
+| 261208-ls5 | Rebrand Organiza+ (paleta, fontes Inter/Montserrat, logo, ícones, nome) | 2026-12-08 | 1313c35 | [261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom](./quick/261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom/) |
 
 *Last activity: 2026-12-08 — Roadmap v3.0 criado (Fases 27–31)*
 
