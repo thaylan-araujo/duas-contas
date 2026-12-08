@@ -37,6 +37,39 @@ export async function getTransactions(
 }
 
 /**
+ * Leitura LEVE do histórico de categorias da Casa para a memória por
+ * estabelecimento (Fase 18, Fatia 1) — sem schema novo, só leitura.
+ *
+ * Lê os lançamentos recentes da CASA (empresaId: null) dos últimos `mesesAtras`
+ * meses e devolve SÓ os campos necessários ({ description, categoryId }) via
+ * `select` — nada de include pesado. Ordenado por data decrescente (recência).
+ *
+ * O retorno é consumido por `construirHistoricoCategoria` (categoria-provavel.ts)
+ * NO CLIENTE — este loader não importa aquele módulo, preservando a separação
+ * server/pure. A janela default (6 meses) é ajustável via parâmetro.
+ */
+export async function getHistoricoCategoriasCasa(
+  userId: string,
+  mesesAtras = 6
+): Promise<{ description: string; categoryId: string }[]> {
+  const desde = new Date()
+  desde.setMonth(desde.getMonth() - mesesAtras)
+
+  return prisma.transaction.findMany({
+    where: {
+      userId,
+      empresaId: null, // Casa
+      date: { gte: desde },
+    },
+    select: {
+      description: true,
+      categoryId: true,
+    },
+    orderBy: { date: 'desc' },
+  })
+}
+
+/**
  * Returns all categories for the given user, ordered by name.
  * Used by page.tsx to pass to TransactionSheet.
  */
