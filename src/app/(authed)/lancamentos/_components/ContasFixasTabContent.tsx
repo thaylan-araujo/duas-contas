@@ -36,21 +36,26 @@ export async function ContasFixasTabContent({
   const { contasFixasLinhas, temFixasCadastradas } = dashboard
   const { fixedAccounts, annualExpenses, categories } = contasFixasData
 
+  // Três seções com título e respiro, na ordem D-06: Contas do mês → Contas fixas
+  // cadastradas → Gastos do ano. `gap-8` dá o respiro da aba Lançamentos (Fase 28);
+  // cada seção é um cartão `rounded-card border border-border bg-card` sem sombra.
+  // ContasFixasBloco já traz o próprio cabeçalho/section ("Contas fixas" do mês),
+  // por isso não recebe um wrapper extra aqui.
   return (
-    <div className="flex flex-col gap-6">
-      {/* Bloco "Contas fixas" do mês — INTERATIVO (gerar / marcar pago) */}
+    <div className="flex flex-col gap-8">
+      {/* 1. Contas do mês — INTERATIVO (gerar contas do mês / marcar pago) */}
       <ContasFixasBloco
         month={currentMonth}
         linhas={contasFixasLinhas}
         temFixasCadastradas={temFixasCadastradas}
       />
 
-      {/* 3.1 Contas fixas e assinaturas */}
+      {/* 2. Contas fixas cadastradas */}
       <section className="rounded-card border border-border bg-card p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-semibold text-text-primary">
-              Contas fixas e assinaturas
+              Contas fixas cadastradas
             </h2>
             <p className="text-sm text-text-secondary">
               Entram sozinhas no planejamento todo mês
@@ -61,12 +66,12 @@ export async function ContasFixasTabContent({
         <FixedAccountTable accounts={fixedAccounts} categories={categories} />
       </section>
 
-      {/* 3.2 Gastos do ano, divididos em 12 */}
+      {/* 3. Gastos do ano */}
       <section className="rounded-card border border-border bg-card p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-semibold text-text-primary">
-              Gastos do ano, divididos em 12
+              Gastos do ano
             </h2>
             <p className="text-sm text-text-secondary">
               Guarde um pouco por mês e não leve susto quando vencer
