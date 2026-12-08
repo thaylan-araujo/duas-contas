@@ -1,15 +1,12 @@
 'use client'
 // src/app/(authed)/contas-fixas/_components/AnnualExpenseTable.tsx
+// Lista LIMPA (Fase 32, Fatia 2 — D-04): sem cabeçalho de colunas. Cada gasto é
+// uma linha com nome (negrito) + valor no ano (R$ mono) à direita e a linha de
+// apoio "guardar R$/mês" (via computeAnnualMonthly — cálculo intacto). Editar/
+// Excluir discretos no hover, reusando AnnualExpenseSheet/DeleteEntityDialog. Só
+// apresentação — nenhuma lógica/cálculo/dado muda. Azul/branco; ≥44px; pt-BR.
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { formatBRL } from '@/lib/format'
 import { computeAnnualMonthly } from '../_lib/service'
 import { AnnualExpenseSheet, type ExistingAnnualExpense } from './AnnualExpenseSheet'
@@ -38,63 +35,29 @@ export function AnnualExpenseTable({ expenses }: AnnualExpenseTableProps) {
 
   return (
     <>
-      {/* Desktop table */}
-      <div className="hidden lg:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col" className="text-xs uppercase tracking-wide text-text-secondary">GASTO</TableHead>
-              <TableHead scope="col" className="text-xs uppercase tracking-wide text-text-secondary">VALOR NO ANO</TableHead>
-              <TableHead scope="col" className="text-xs uppercase tracking-wide text-text-secondary">POR MÊS</TableHead>
-              <TableHead scope="col" className="w-20" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {expenses.map((exp) => (
-              <TableRow key={exp.id} className="group">
-                <TableCell className="text-base font-semibold text-text-primary">{exp.name}</TableCell>
-                <TableCell>
-                  <span className="font-mono text-sm font-semibold text-text-primary">
-                    {formatBRL(exp.yearlyCents)}
-                  </span>{' '}
-                  <span className="font-mono text-sm text-text-secondary">÷ 12</span>
-                </TableCell>
-                <TableCell className="font-mono text-sm text-casa">
-                  {formatBRL(computeAnnualMonthly(exp.yearlyCents))}
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                    <button
-                      type="button"
-                      aria-label={`Editar ${exp.name}`}
-                      onClick={() => setEditing(exp)}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-bg"
-                    >
-                      <Pencil size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Excluir ${exp.name}`}
-                      onClick={() => setDeleting(exp)}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-red-600 hover:bg-bg"
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* Mobile card-list */}
-      <div className="flex flex-col gap-3 lg:hidden">
+      <ul className="divide-y divide-border">
         {expenses.map((exp) => (
-          <div key={exp.id} className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-base font-semibold text-text-primary">{exp.name}</p>
-              <div className="flex items-center gap-1">
+          <li
+            key={exp.id}
+            className="group flex items-center justify-between gap-3 py-3"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold text-text-primary">
+                {exp.name}
+              </p>
+              <p className="mt-0.5 font-mono text-sm text-casa">
+                guardar {formatBRL(computeAnnualMonthly(exp.yearlyCents))}/mês
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <span className="font-mono text-sm font-semibold text-text-primary">
+                {formatBRL(exp.yearlyCents)}
+                <span className="ml-1 text-xs font-sans font-normal text-text-secondary">
+                  /ano
+                </span>
+              </span>
+              <div className="flex items-center gap-1 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100">
                 <button
                   type="button"
                   aria-label={`Editar ${exp.name}`}
@@ -113,21 +76,9 @@ export function AnnualExpenseTable({ expenses }: AnnualExpenseTableProps) {
                 </button>
               </div>
             </div>
-            <div className="mt-2 flex items-center justify-between text-sm">
-              <span>
-                <span className="font-mono font-semibold text-text-primary">
-                  {formatBRL(exp.yearlyCents)}
-                </span>{' '}
-                <span className="font-mono text-text-secondary">÷ 12</span>
-              </span>
-              <span className="font-mono text-casa">
-                {formatBRL(computeAnnualMonthly(exp.yearlyCents))}
-                <span className="ml-1 text-xs text-text-secondary">/mês</span>
-              </span>
-            </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {editing && (
         <AnnualExpenseSheet
