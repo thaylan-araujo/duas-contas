@@ -55,6 +55,7 @@ model User {
   annualExpenses  AnnualExpense[]
   goals           Goal[]
   whatsappContacts WhatsappContact[]
+  tags            Tag[]
   createdAt       DateTime         @default(now())
 }
 
@@ -139,6 +140,8 @@ model Transaction {
   origin      String          @default("manual")
   pairId      String?
   notes       String?
+  // Fase 34 — Tags (M2M, Casa-only): etiquetas livres por usuário.
+  tags        Tag[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
@@ -147,6 +150,20 @@ model Transaction {
   // vencimento. Lançamentos sem fixa (fixedAccountId null) não colidem — o Postgres
   // trata NULLs como distintos, então avulsos/pró-labore ficam livres.
   @@unique([fixedAccountId, dueDate])
+}
+
+// Fase 34 — Tag (etiqueta livre do usuário). M2M com Transaction (join implícito
+// _TagToTransaction). Casa-only; escopada por userId. Nome único por usuário.
+model Tag {
+  id           String        @id @default(cuid())
+  name         String
+  color        String? // cor opcional (chave da paleta Organiza+ ou hex)
+  user         User          @relation(fields: [userId], references: [id])
+  userId       String
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+
+  @@unique([userId, name])
 }
 
 model MonthlyBudget {
