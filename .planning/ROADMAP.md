@@ -780,7 +780,10 @@ Plans:
 
 **Prints de referência**: 04 (lançamentos — lista + controles do topo), 21 (lista com parcela e previsto — linha + rodapé), 38 (filtro de categoria aplicado — chip bar + Limpar)
 
-**Plans**: TBD
+**Plans**: 3 plans
+- [ ] 28-01-PLAN.md — Controles do topo em 1 linha (Novo · mês · Selecionar · ⋮) + "Gerenciar categorias" no ⋮
+- [ ] 28-02-PLAN.md — Filtros em chip bar único (Tipo/Categoria/Status + busca), lógica da Fase 17 intacta
+- [ ] 28-03-PLAN.md — Lista leve: sem cabeçalho de colunas, sem pílula "Casa", status discreto (1 clique), editar/excluir no drawer, rodapé saldo/previsto
 **UI hint**: yes
 
 ### Phase 29: Visão Geral fiel
