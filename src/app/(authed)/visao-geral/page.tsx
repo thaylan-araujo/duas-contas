@@ -18,6 +18,15 @@ import type { AcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader
 import { loadContasFixasData } from '@/app/(authed)/contas-fixas/_lib/loader'
 // Seletor de mês (reaproveitado de Lançamentos) — preserva empresaId na URL.
 import { MonthSelector } from '@/app/(authed)/lancamentos/_components/MonthSelector'
+// 📂 Categorias p/ o "+ Novo lançamento" da barra de resumo (reuso de Lançamentos).
+import { getCategories } from '@/app/(authed)/lancamentos/_lib/loader'
+// 🔵 Fase 29 — fundações da Visão Geral fiel (prints 92/93): barra de resumo no
+// topo (ResumoMesBar + olho + + Novo), cards colapsáveis (CardColapsavel), rosca
+// "Maiores gastos" (MaioresGastosCard) e o provider do "ocultar valores".
+import { ResumoMesBar } from './_components/ResumoMesBar'
+import { CardColapsavel } from './_components/CardColapsavel'
+import { MaioresGastosCard } from './_components/MaioresGastosCard'
+import { OcultarValoresProvider } from './_components/OcultarValoresContext'
 
 interface PageProps {
   searchParams: Promise<{ month?: string; empresaId?: string }>
@@ -74,6 +83,7 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
     rendaFamiliar,
     acompanhamento,
     { goals },
+    categories,
   ] = await Promise.all([
     loadDashboardData(userId, currentMonth, empresaIdContexto),
     isCasa
@@ -89,97 +99,143 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
       : Promise.resolve<{
           goals: Awaited<ReturnType<typeof loadContasFixasData>>['goals']
         }>({ goals: [] }),
+    // 📂 Categorias p/ o "+ Novo lançamento" da barra (reuso; sem cálculo novo).
+    getCategories(userId),
   ])
 
-  // categorySpending já é computado por getCategorySpending e devolvido pelo
-  // loader; a partir daqui passa a ser destructurado (deixa de ser dado morto).
-  // Consumido em 29-03 (rosca "Maiores gastos") / recomposição em 29-04 — ainda
-  // não renderizado nesta fatia (fundação), por isso a referência inócua abaixo.
-  void categorySpending
+  // ─── Contexto EMPRESA ────────────────────────────────────────────────────
+  // A fidelidade ao Organizze é da Casa (Casa-only). No contexto de empresa
+  // mantemos o comportamento simples atual (sem barra fiel, sem 2 colunas): só o
+  // dashboard de acompanhamento da Casa (DashboardCards isEmpresa). Não quebra.
+  if (!isCasa) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <h1 className="text-xl font-semibold text-text-primary">Visão Geral</h1>
+          <MonthSelector currentMonth={currentMonth} />
+        </div>
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-xl font-semibold text-text-primary">Visão Geral</h1>
-        <MonthSelector currentMonth={currentMonth} />
-      </div>
-
-      {isCasa && (
-        <HeroPossoGastar
-          possoGastarCents={possoGastarCents}
-          comprometidoCents={comprometidoCents}
+        <DashboardCards
           dinheiroMesCents={dinheiroMesCents}
-          contasFixasCents={contasFixasCents}
-          variavelCents={variavelCents}
-          jaPagoCents={jaPagoCents}
+          totalSpentCents={totalSpentCents}
+          restanteCents={restanteCents}
+          isEmpresa
         />
-      )}
+      </div>
+    )
+  }
 
-      {/* 📄 Contas (UI-SPEC §2) — status + vencimento, SEM barra de limite.
-          Modo leitura (readOnly): sem botões de ação; a edição fica em Lançamentos. */}
-      {isCasa && (
-        <div className="flex flex-col gap-2">
-          <ContasFixasBloco
-            month={currentMonth}
-            linhas={contasFixasLinhas}
-            temFixasCadastradas={temFixasCadastradas}
-            readOnly
-          />
-          <Link
-            href={editarContasFixasHref}
-            className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
-          >
-            Gerir contas →
-          </Link>
+  // ─── Contexto CASA — layout Organizze (prints 92/93) ───────────────────────
+  // Topo: barra de resumo (Receita/Despesa + olho + + Novo). Abaixo: 2 colunas
+  // (masonry via CSS columns) de cards no desktop, 1 coluna no mobile. Tudo
+  // envolto no OcultarValoresProvider para o olho atuar na barra e nos cards.
+  //
+  // Dupla-moldura (interface_context): os blocos ContasFixasBloco /
+  // VariavelCategoryChart / WeeklyBarChart / MetasBloco / RendaFamiliarPorOrigem
+  // JÁ renderizam seu próprio <section rounded-card> com título. Para evitar
+  // "card dentro de card", eles são posicionados DIRETAMENTE na coluna (cada um
+  // aparece UMA vez, UM card, UM título, sem sombra) — SEM re-embrulhar no
+  // CardColapsavel. O "Posso gastar" (HeroPossoGastar, hero azul sem título de
+  // card branco) vira o 1º card da esquerda via CardColapsavel titulo="Posso
+  // gastar" (decisão travada 08/12). "Maiores gastos" (MaioresGastosCard) já usa
+  // o CardColapsavel internamente — não embrulhar de novo. Nenhuma lógica/dado
+  // dos filhos é alterada.
+  return (
+    <OcultarValoresProvider>
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-end">
+          <MonthSelector currentMonth={currentMonth} />
         </div>
-      )}
 
-      {/* 🛒 Variável (UI-SPEC §3) — GRÁFICO de barras por categoria VARIAVEL
-          (VariavelCategoryChart): gasto/limite com cor por ritmo (verde/âmbar/
-          vermelho), vindo do leitor dedicado getVariavelCategorySpending
-          (variavelCategorias do loader). Abaixo, o GRÁFICO semanal
-          (WeeklyBarChart, 4 semanas) — ÚNICA representação semanal da Visão Geral
-          (substitui a lista GastoSemanalAuto). Tudo só-leitura (Fase 11). */}
-      {isCasa && (
-        <div className="flex flex-col gap-2">
-          <VariavelCategoryChart categorias={variavelCategorias} />
-          <Link
-            href={definirLimitesHref}
-            className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
-          >
-            Definir limites →
-          </Link>
-          {acompanhamento && (
-            <WeeklyBarChart
-              data={acompanhamento.semanas.map((semana) => ({
-                week: semana.label,
-                totalCents: semana.categorias.reduce(
-                  (sum, c) => sum + c.totalCents,
-                  0
-                ),
-              }))}
-            />
-          )}
+        {/* Topo — barra de resumo fiel ao print 92 (ResumoMesBar). */}
+        <ResumoMesBar
+          dinheiroMesCents={dinheiroMesCents}
+          totalSpentCents={totalSpentCents}
+          categories={categories}
+          empresaIdContexto={empresaIdContexto}
+        />
+
+        {/* 2 colunas (masonry) no desktop · 1 coluna no mobile. `columns-*`
+            quebra os cards entre colunas equilibrando a altura; `gap-6` e o
+            `mb-6` de cada item dão muito respiro (UI-SPEC §3). A ordem lógica
+            (DOM) preserva a leitura no mobile: Posso gastar primeiro. */}
+        <div className="columns-1 gap-6 lg:columns-2">
+          {/* ── Coluna esquerda ─────────────────────────────────────────── */}
+
+          {/* Posso gastar — 1º card (hero azul dentro do CardColapsavel). */}
+          <div className="mb-6 break-inside-avoid">
+            <CardColapsavel titulo="Posso gastar">
+              <HeroPossoGastar
+                possoGastarCents={possoGastarCents}
+                comprometidoCents={comprometidoCents}
+                dinheiroMesCents={dinheiroMesCents}
+                contasFixasCents={contasFixasCents}
+                variavelCents={variavelCents}
+                jaPagoCents={jaPagoCents}
+              />
+            </CardColapsavel>
+          </div>
+
+          {/* Maiores gastos — rosca + lista (já é um CardColapsavel). */}
+          <div className="mb-6 break-inside-avoid">
+            <MaioresGastosCard categorias={categorySpending} />
+          </div>
+
+          {/* Despesas a pagar — ContasFixasBloco (readOnly) já é um card próprio.
+              "Gerir contas →" discreto logo abaixo (como hoje). */}
+          <div className="mb-6 break-inside-avoid">
+            <div className="flex flex-col gap-2">
+              <ContasFixasBloco
+                month={currentMonth}
+                linhas={contasFixasLinhas}
+                temFixasCadastradas={temFixasCadastradas}
+                readOnly
+              />
+              <Link
+                href={editarContasFixasHref}
+                className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
+              >
+                Gerir contas →
+              </Link>
+            </div>
+          </div>
+
+          {/* Variável e limites + semanal — cada gráfico já é um card próprio.
+              "Definir limites →" discreto (como hoje). */}
+          <div className="mb-6 break-inside-avoid">
+            <div className="flex flex-col gap-2">
+              <VariavelCategoryChart categorias={variavelCategorias} />
+              <Link
+                href={definirLimitesHref}
+                className="inline-flex min-h-[44px] items-center self-start text-sm font-medium text-casa underline-offset-2 hover:underline"
+              >
+                Definir limites →
+              </Link>
+              {acompanhamento && (
+                <WeeklyBarChart
+                  data={acompanhamento.semanas.map((semana) => ({
+                    week: semana.label,
+                    totalCents: semana.categorias.reduce(
+                      (sum, c) => sum + c.totalCents,
+                      0
+                    ),
+                  }))}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Metas — MetasBloco já é um card próprio (título + "Ver metas →"). */}
+          <div className="mb-6 break-inside-avoid">
+            <MetasBloco metas={goals} verMetasHref={verMetasHref} />
+          </div>
+
+          {/* Renda familiar por origem — card próprio. */}
+          <div className="mb-6 break-inside-avoid">
+            <RendaFamiliarPorOrigem linhas={rendaFamiliar} />
+          </div>
         </div>
-      )}
-
-      {/* 🎯 Metas (UI-SPEC §4) — só acompanhamento, NÃO subtraído do posso gastar. */}
-      {isCasa && <MetasBloco metas={goals} verMetasHref={verMetasHref} />}
-
-      <DashboardCards
-        dinheiroMesCents={dinheiroMesCents}
-        totalSpentCents={totalSpentCents}
-        restanteCents={restanteCents}
-        isEmpresa={empresaIdContexto !== null}
-      />
-
-      {isCasa && <RendaFamiliarPorOrigem linhas={rendaFamiliar} />}
-
-      {/* UI-SPEC §5: no máximo UM gráfico por categoria. O bloco 🛒 Variável já é
-          esse gráfico (VariavelCategoryChart), então o CategorySpendingBars do
-          rodapé (que duplicava a visão por categoria) foi REMOVIDO (12-04).
-          A única representação semanal é o WeeklyBarChart dentro do bloco
-          Variável — sem semanal duplicado. */}
-    </div>
+      </div>
+    </OcultarValoresProvider>
   )
 }
