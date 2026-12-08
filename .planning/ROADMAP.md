@@ -67,7 +67,7 @@
 - [x] **Phase 28: Lançamentos fiel** — controles do topo em 1 linha, filtros em chip bar único, lista limpa SEM cabeçalho de colunas, linhas leves (ícone redondo + status discreto), SEM pílula "Casa", rodapé saldo/previsto. Prints 04/21/38. (completed 2026-12-08)
 - [x] **Phase 29: Visão Geral fiel** — barra de resumo (receita/despesa + ocultar valores + Novo), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com rosca + lista %, despesas a pagar com prévia + "ver todas" em modal, muito respiro; conteúdo da Casa. Prints 92/93. (completed 2026-12-08)
 - [x] **Phase 30: Componentes fiéis** — modal de lançamento (segmented control + ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze. Prints 06/24/28. (completed 2026-12-08)
-- [ ] **Phase 31: Demais telas fiéis** — Metas, Contas fixas, Limites, Calendário e Relatório no mesmo padrão visual fiel. Prints 59–62 (limites) e relacionados.
+- [ ] **Phase 31: Demais telas fiéis** — **Metas** e **Limites** no padrão visual fiel (prints 60/61/62). Contas fixas já feita na Fase 32. Calendário e Relatório são telas VAZIAS (stubs) → adiadas como features novas (mantidas com "em breve" no menu), fora do escopo visual da v3.0.
 - [x] **Phase 32: Contas fixas fiel** — aba Contas fixas vira só cadastro (listas limpas de contas fixas + gastos do ano, nota/status discretos); contas do mês ficam só na Visão Geral (leitura) e Lançamentos. Spun out da Phase 31 (VISFID-05 parcial). (completed 2026-12-08)
 
 ---
@@ -856,7 +856,11 @@ Plans:
 
 **Prints de referência**: 59 (limite vazio), 60 (limite por categorias), 61 (limite definir valor), 62 (limite com previsão) e os prints relacionados de cada tela (Agenda, Relatórios) no MAPEAMENTO-ORGANIZZE.md
 
-**Plans**: TBD
+**Escopo (narrowed 08/12/2026)**: desta fase só **Metas** e **Limites** recebem fidelidade visual. **Contas fixas** foi coberta na Fase 32. **Calendário** e **Relatório** são telas VAZIAS ("em breve") — construí-las é feature nova (dados/cálculo/gráficos), fora do escopo "só visual" da v3.0 → adiadas e mantidas com "em breve" no menu.
+
+**Plans**: 2 plans
+- [ ] 31-01-PLAN.md — Metas: elevar GoalCard + metas/page ao padrão fiel (respiro, barra azul/verde, +Nova meta dashed) — só apresentação
+- [ ] 31-02-PLAN.md — Limites: reescrever CategoriaTetoList no padrão "Limite de gastos" (ícone redondo + nome + barra largura total + gastei X de Y + editor inline), preservando o modo readOnly da Visão Geral — só apresentação
 **UI hint**: yes
 
 ---
