@@ -2,7 +2,12 @@
 // Pure TypeScript business logic — no 'use server'
 import { parseISO } from 'date-fns'
 import { prisma } from '@/lib/prisma'
-import type { TransactionFormData, ProLaboreFormData, CategoryCreateData } from './schema'
+import type {
+  TransactionFormData,
+  ProLaboreFormData,
+  CategoryCreateData,
+  TagCreateData,
+} from './schema'
 
 /**
  * Returns all categories for the given user, ordered by name.
@@ -23,12 +28,15 @@ export async function createTransactionService(
 ) {
   // `status` flui por ...rest (default PAGO já aplicado pelo schema). `dueDate`
   // precisa de parseISO (string YYYY-MM-DD → Date) e é pulado quando vazio.
-  const { date, userId, dueDate, ...rest } = data
+  // `tagIds` (Fase 34) é desestruturado para fora do ...rest: só vira
+  // `tags.connect` quando há itens (NÃO toca valor/status/vencimento/parcela).
+  const { date, userId, dueDate, tagIds, ...rest } = data
   return prisma.transaction.create({
     data: {
       ...rest,
       date: parseISO(date),
       ...(dueDate ? { dueDate: parseISO(dueDate) } : {}),
+      ...(tagIds?.length ? { tags: { connect: tagIds.map((id) => ({ id })) } } : {}),
       userId,
     },
   })
@@ -57,7 +65,9 @@ export async function updateTransactionService(
 
   // `status` flui por ...rest. `date`/`dueDate` são condicionais (parseISO só
   // quando presentes — string vazia/ausente não grava, evita data inválida).
-  const { date, dueDate, ...rest } = data
+  // `tagIds` (Fase 34): `set` substitui o conjunto de vínculos. undefined NÃO
+  // mexe nas tags; [] limpa; [ids] substitui. Não toca valor/status/parcela.
+  const { date, dueDate, tagIds, ...rest } = data
 
   return prisma.transaction.update({
     where: { id },
@@ -65,6 +75,7 @@ export async function updateTransactionService(
       ...rest,
       ...(date ? { date: parseISO(date) } : {}),
       ...(dueDate ? { dueDate: parseISO(dueDate) } : {}),
+      ...(tagIds !== undefined ? { tags: { set: tagIds.map((id) => ({ id })) } } : {}),
     },
   })
 }
@@ -430,4 +441,78 @@ export async function excluirLoteService(
   })
 
   return { excluidas: count, puladas: pareados.length }
+}
+
+// ---------------------------------------------------------------------------
+// Tag services (Fase 34 — TAGS-01/TAGS-02)
+// Todos escopados por userId (IDOR, ASVS V4). Diferente de Category: excluir uma
+// tag é SEMPRE permitido — remove só a tag e os vínculos M2M (_TagToTransaction),
+// nunca apaga lançamento. Unique @@unique([userId, name]) no schema; o erro de
+// duplicado sobe cru e a action o traduz para mensagem amigável pt-BR.
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns all tags for the given user, ordered by name.
+ */
+export async function getTags(userId: string) {
+  return prisma.tag.findMany({
+    where: { userId },
+    orderBy: { name: 'asc' },
+  })
+}
+
+/**
+ * Creates a new tag for the user.
+ * T-34-02: userId is always set (lido da sessão na action), so tags are user-scoped.
+ * O erro de unique (@@unique([userId, name])) sobe cru — a action o traduz.
+ */
+export async function createTagService(data: TagCreateData & { userId: string }) {
+  return prisma.tag.create({
+    data: {
+      name: data.name,
+      color: data.color ?? null,
+      userId: data.userId,
+    },
+  })
+}
+
+/**
+ * Renames a user tag.
+ * T-34-01 (IDOR): findFirst with { id, userId } ensures ownership — id de outro
+ * usuário → 'Tag não encontrada.' (nunca opera cross-user).
+ */
+export async function renameTagService(id: string, userId: string, name: string) {
+  const record = await prisma.tag.findFirst({
+    where: { id, userId },
+  })
+
+  if (!record) {
+    throw new Error('Tag não encontrada.')
+  }
+
+  return prisma.tag.update({
+    where: { id },
+    data: { name },
+  })
+}
+
+/**
+ * Deletes a user tag.
+ * T-34-01 (IDOR): findFirst with { id, userId } ensures ownership.
+ * T-34-04: excluir uma tag remove SÓ a tag e os vínculos M2M implícitos
+ * (_TagToTransaction, resolvidos pelo Prisma) — NENHUM lançamento é apagado.
+ * Não há guard de "tem lançamento" (diferente de categoria): excluir é sempre OK.
+ */
+export async function deleteTagService(id: string, userId: string) {
+  const record = await prisma.tag.findFirst({
+    where: { id, userId },
+  })
+
+  if (!record) {
+    throw new Error('Tag não encontrada.')
+  }
+
+  return prisma.tag.delete({
+    where: { id },
+  })
 }

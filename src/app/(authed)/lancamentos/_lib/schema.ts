@@ -15,6 +15,9 @@ export const transactionSchema = z.object({
   status: z.enum(['PAGO', 'EM_ABERTO']).default('PAGO'),
   // Vencimento opcional (string vazia = sem vencimento); relevante quando EM_ABERTO.
   dueDate: z.string().optional(),
+  // Fase 34 (TAGS-01): tags opcionais — array de ids. Ausente/undefined = não mexe
+  // nos vínculos; [] = limpa; [ids] = conecta/substitui o conjunto (M2M).
+  tagIds: z.array(z.string()).optional(),
 })
 
 // Output type (status obrigatório — default já aplicado). Usado no service/actions.
@@ -66,3 +69,20 @@ export const categoryUpdateSchema = z.object({
 })
 
 export type CategoryUpdateData = z.infer<typeof categoryUpdateSchema>
+
+// --- Tag schemas (Fase 34 / TAGS-01) ---
+// Espelham os de Category: nome 1..50, escopo por userId (lido da sessão na action).
+
+export const tagCreateSchema = z.object({
+  name: z.string().min(1, 'Nome obrigatório').max(50, 'Máximo 50 caracteres'),
+  color: z.string().optional(),
+})
+
+export type TagCreateData = z.infer<typeof tagCreateSchema>
+
+export const tagUpdateSchema = z.object({
+  id: z.string().min(1, 'ID obrigatório'),
+  name: z.string().min(1, 'Nome obrigatório').max(50, 'Máximo 50 caracteres'),
+})
+
+export type TagUpdateData = z.infer<typeof tagUpdateSchema>

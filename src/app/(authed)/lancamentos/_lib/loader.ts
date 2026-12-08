@@ -30,6 +30,9 @@ export async function getTransactions(
     },
     include: {
       category: true,
+      // Fase 34: as tags de cada lançamento alimentam os chips (34-02) e o
+      // filtro (34-03). Include leve (M2M) — não mexe no where/orderBy/mês.
+      tags: true,
       // Select LEVE da fixa: isVariableAmount (a definir) + os 3 escalares de
       // parcela (Fase 19, Fatia 3) para o navegador do drawer. Sem include
       // pesado, sem schema novo — o where/orderBy/intervalo de mês ficam iguais.
@@ -85,6 +88,18 @@ export async function getHistoricoCategoriasCasa(
  */
 export async function getCategories(userId: string) {
   return prisma.category.findMany({
+    where: { userId },
+    orderBy: { name: 'asc' },
+  })
+}
+
+/**
+ * Returns all tags for the given user, ordered by name (Fase 34 / TAGS-01).
+ * Usado por page.tsx para alimentar o modal de tags (34-02) e o filtro (34-03).
+ * Escopado por userId (IDOR) — mesmo padrão de getCategories.
+ */
+export async function getTags(userId: string) {
+  return prisma.tag.findMany({
     where: { userId },
     orderBy: { name: 'asc' },
   })

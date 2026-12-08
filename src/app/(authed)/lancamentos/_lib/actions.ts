@@ -9,11 +9,15 @@ import {
   proLaboreSchema,
   categoryCreateSchema,
   categoryUpdateSchema,
+  tagCreateSchema,
+  tagUpdateSchema,
   type TransactionFormData,
   type UpdateTransactionFormData,
   type ProLaboreFormData,
   type CategoryCreateInput,
   type CategoryUpdateData,
+  type TagCreateData,
+  type TagUpdateData,
 } from './schema'
 import {
   createTransactionService,
@@ -24,6 +28,9 @@ import {
   createCategoryService,
   updateCategoryService,
   deleteCategoryService,
+  createTagService,
+  renameTagService,
+  deleteTagService,
   marcarPagoLoteService,
   recategorizarLoteService,
   excluirLoteService,
@@ -237,6 +244,85 @@ export async function deleteCategoryAction(
     return {
       success: false,
       error: 'Não foi possível excluir a categoria. Verifique sua conexão e tente novamente.',
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tag actions (Fase 34 — TAGS-01)
+// Finas, espelham as de Category: userId SEMPRE da sessão (getUserId, nunca de
+// input — T-02-04/T-34-02), parse com o schema, chama o service, revalidatePath.
+// ---------------------------------------------------------------------------
+
+export async function createTagAction(
+  _prev: unknown,
+  data: TagCreateData
+): Promise<{ success: boolean; tagId?: string; error?: string }> {
+  const parsed = tagCreateSchema.safeParse(data)
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message }
+  }
+
+  try {
+    const userId = await getUserId()
+    const tag = await createTagService({ ...parsed.data, userId })
+    revalidatePath('/lancamentos')
+    return { success: true, tagId: tag.id }
+  } catch (err) {
+    if (err instanceof Error && err.message.includes('Unique constraint')) {
+      return { success: false, error: 'Já existe uma tag com este nome.' }
+    }
+    return {
+      success: false,
+      error: 'Não foi possível criar a tag. Verifique sua conexão e tente novamente.',
+    }
+  }
+}
+
+export async function renameTagAction(
+  _prev: unknown,
+  data: TagUpdateData
+): Promise<{ success: boolean; error?: string }> {
+  const parsed = tagUpdateSchema.safeParse(data)
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message }
+  }
+
+  try {
+    const userId = await getUserId()
+    const { id, name } = parsed.data
+    await renameTagService(id, userId, name)
+    revalidatePath('/lancamentos')
+    return { success: true }
+  } catch (err) {
+    if (err instanceof Error && err.message.includes('Unique constraint')) {
+      return { success: false, error: 'Já existe uma tag com este nome.' }
+    }
+    if (err instanceof Error && err.message === 'Tag não encontrada.') {
+      return { success: false, error: err.message }
+    }
+    return {
+      success: false,
+      error: 'Não foi possível renomear a tag. Verifique sua conexão e tente novamente.',
+    }
+  }
+}
+
+export async function deleteTagAction(
+  id: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const userId = await getUserId()
+    await deleteTagService(id, userId)
+    revalidatePath('/lancamentos')
+    return { success: true }
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Tag não encontrada.') {
+      return { success: false, error: err.message }
+    }
+    return {
+      success: false,
+      error: 'Não foi possível excluir a tag. Verifique sua conexão e tente novamente.',
     }
   }
 }
