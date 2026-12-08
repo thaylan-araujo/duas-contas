@@ -146,6 +146,7 @@ None.
 | 261207-tle | Raiz / redireciona para /visao-geral (sem tela branca) | 2026-12-07 | 9566dec | [261207-tle-raiz-redireciona-para-visao-geral](./quick/261207-tle-raiz-redireciona-para-visao-geral/) |
 | 261208-8bg | FAB de lançamento rápido global no shell (todas as telas) | 2026-12-08 | 4639b3a | [261208-8bg-fab-lan-amento-r-pido-global-no-shell](./quick/261208-8bg-fab-lan-amento-r-pido-global-no-shell/) |
 | 261208-c7i | Clique na linha de desktop abre o drawer (fix Fase 19) | 2026-12-08 | 88dcf0c | [261208-c7i-clique-na-linha-de-desktop-abre-o-drawer](./quick/261208-c7i-clique-na-linha-de-desktop-abre-o-drawer/) |
+| 261208-fbi | Aba Contas fixas vira só cadastro (tira a lista do mês duplicada) | 2026-12-08 | 075e116 | [261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d](./quick/261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d/) |
 
 *Last activity: 2026-12-08 — Roadmap v3.0 criado (Fases 27–31)*
 
