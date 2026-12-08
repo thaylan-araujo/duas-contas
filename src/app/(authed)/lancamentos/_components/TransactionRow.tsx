@@ -246,17 +246,18 @@ export function TransactionRow({
       {/* Desktop layout: table row */}
       <tr
         className={cn(
-          'hidden lg:table-row hover:bg-bg/60 border-b border-border last:border-0 transition-colors duration-500',
-          modoSelecao && 'cursor-pointer',
+          'hidden lg:table-row hover:bg-bg/60 border-b border-border last:border-0 cursor-pointer transition-colors duration-500',
           selecionado && 'bg-casa-light/60',
           destaqueClasse
         )}
-        onClick={modoSelecao ? handleRowClick : undefined}
-        role={modoSelecao ? 'button' : undefined}
-        tabIndex={modoSelecao ? 0 : undefined}
-        onKeyDown={modoSelecao ? handleRowKeyDown : undefined}
+        onClick={handleRowClick}
+        role="button"
+        tabIndex={0}
+        onKeyDown={handleRowKeyDown}
         aria-label={
-          modoSelecao ? `Selecionar ${transaction.description}` : undefined
+          modoSelecao
+            ? `Selecionar lançamento: ${transaction.description}`
+            : `Ver detalhes: ${transaction.description}`
         }
       >
         <td className="px-4 py-3">
@@ -357,7 +358,10 @@ export function TransactionRow({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={() => setSheetOpen(true)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setSheetOpen(true)
+                    }}
                     aria-label={`Editar ${transaction.description}`}
                     className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-bg text-text-secondary hover:text-text-primary transition-colors"
                   >
@@ -370,7 +374,10 @@ export function TransactionRow({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={() => setDeleteOpen(true)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setDeleteOpen(true)
+                    }}
                     aria-label={`Excluir ${transaction.description}`}
                     className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-red-50 text-red-600 transition-colors"
                   >
