@@ -1,10 +1,10 @@
-# Duas Contas — Instruções para o Claude Code
+# Organiza+ — Instruções para o Claude Code
 
 28/10/2026 · Thaylan
 
 ## Como usar este documento
 
-Este documento é a especificação completa do Duas Contas, para entregar ao Claude Code no Antigravity. Siga estes passos:
+Este documento é a especificação completa do Organiza+, para entregar ao Claude Code no Antigravity. Siga estes passos:
 
 1. Salve este arquivo na pasta do projeto com o nome `spec.md`.
 2. Salve também o `CLAUDE.md` na raiz do projeto. O Claude Code lê esse arquivo sozinho em toda conversa: ele traz as regras fixas, como investigar antes de corrigir qualquer problema.
@@ -18,7 +18,7 @@ Este documento é a especificação completa do Duas Contas, para entregar ao Cl
 Cole este texto no modo de planejamento do Claude Code:
 
 ```text
-Quero criar uma ferramenta web de organização financeira chamada "Duas Contas", para uso pessoal.
+Quero criar uma ferramenta web de organização financeira chamada "Organiza+", para uso pessoal.
 Ela organiza duas contas separadas: a CASA (meu orçamento doméstico) e a EMPRESA (minha empresa no Simples Nacional, que trabalha com afiliados Shopee e Shein por grupos de WhatsApp e anúncios no Meta).
 
 A regra central do sistema: dinheiro da empresa só passa para a casa como pró-labore, registrado como uma transferência. As duas contas nunca se misturam.

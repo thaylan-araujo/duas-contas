@@ -1,6 +1,6 @@
 'use client'
 // src/app/(authed)/_components/TopBar.tsx
-// Barra superior fiel ao Organizze (print 92), em azul/branco do Duas Contas:
+// Barra superior fiel ao Organizze (print 92), em azul/branco do Organiza+:
 // à esquerda a saudação por hora + o primeiro nome, um separador discreto, e o
 // "Período atual: <Mês Ano>" (mês por extenso pt-BR). À direita, espaço
 // RESERVADO (vazio) para o controle de modo escuro que vem na Trilha D — não há

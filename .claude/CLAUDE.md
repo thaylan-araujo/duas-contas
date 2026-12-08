@@ -2,7 +2,7 @@
 
 ## Project
 
-**Duas Contas**
+**Organiza+**
 
 Ferramenta web pessoal de organização financeira que separa rigorosamente duas contas: **Casa** (orçamento doméstico) e **Empresa** (negócio no Simples Nacional com canais de afiliados Shopee/Shein via grupos de WhatsApp e anúncios no Meta). Começou como uso pessoal do Thaylan, mas foi projetada para poder evoluir para outros usuários. Interface em português do Brasil, valores em R$ (formato 1.234,56) e datas em dd/mm/aaaa.
 

@@ -1,4 +1,4 @@
-# Duas Contas — regras do projeto
+# Organiza+ — regras do projeto
 
 Estas regras valem para todas as conversas neste projeto, sem eu precisar repetir.
 

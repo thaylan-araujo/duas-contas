@@ -1,7 +1,7 @@
 'use client'
 // src/app/(authed)/_components/Sidebar.tsx
-// Menu lateral fiel ao Organizze (prints 01/95), em azul/branco do Duas Contas:
-// topo com "Duas Contas" + botão de recolher; grupos rotulados Principal/CASA/
+// Menu lateral fiel ao Organizze (prints 01/95), em azul/branco do Organiza+:
+// topo com "Organiza+" + botão de recolher; grupos rotulados Principal/CASA/
 // GERAL; item = ícone + rótulo (ativo = pílula bg-casa-light + text-casa); e o
 // CARTÃO DO USUÁRIO no rodapé (avatar de iniciais + nome + email, vindos do
 // Supabase via prop do layout). App Casa-only — nenhum item inexistente.
@@ -79,11 +79,14 @@ export function Sidebar({ email }: SidebarProps) {
       } hidden lg:flex flex-col bg-card rounded-sidebar m-3 h-[calc(100vh-1.5rem)] sticky top-3 overflow-y-auto shrink-0 transition-[width]`}
       aria-label="Navegação principal"
     >
-      {/* Topo: logo Organiza+ + botão de recolher */}
+      {/* Topo: logo Organiza+ + botão de recolher.
+          Recolhido (72px): empilha símbolo + botão na vertical p/ caber sem apertar. */}
       <div
-        className={`flex items-center ${
-          recolhido ? 'justify-center' : 'justify-between'
-        } gap-2 px-4 py-5 border-b border-border`}
+        className={`flex border-b border-border ${
+          recolhido
+            ? 'flex-col items-center gap-2 px-2 py-4'
+            : 'flex-row items-center justify-between gap-2 px-4 py-5'
+        }`}
       >
         {recolhido ? (
           <Image
