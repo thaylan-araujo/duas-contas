@@ -191,7 +191,7 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 - [ ] **VISFID-02**: Usuário vê a tela de Lançamentos fiel — controles do topo em uma linha, filtros em chip bar único, lista limpa (sem cabeçalho de colunas), linhas leves com ícone redondo + status discreto, sem pílula "Casa", rodapé saldo/previsto (prints 04/21/38). → **Fase 28**
 - [x] **VISFID-03**: Usuário vê a Visão Geral fiel — barra de resumo (receita/despesa + ações), cards em 2 colunas (masonry) colapsáveis, "maiores gastos" com gráfico rosca + lista com %, bloco de despesas a pagar/próximos vencimentos, muito respiro (prints 92/93), com o conteúdo da Casa. → **Fase 29**
 - [x] **VISFID-04**: Usuário vê os componentes fiéis — modal de lançamento (segmented control, ação circular), drawer de detalhes e barra de ações em lote no padrão Organizze (prints 06/24/28). → **Fase 30**
-- [ ] **VISFID-05**: Usuário vê as demais telas (Metas, Contas fixas, Limites, Calendário, Relatório) no mesmo padrão visual fiel (prints 59–62 e relacionados). → **Fase 31**
+- [x] **VISFID-05**: Usuário vê as demais telas (Metas, Contas fixas, Limites, Calendário, Relatório) no mesmo padrão visual fiel (prints 59–62 e relacionados). → **Fase 31**
 
 ## Out of Scope
 
@@ -286,7 +286,7 @@ Requisitos da Fatia 1 (fundação) do bloco multi-empresa. Ver `docs/superpowers
 | VISFID-02 | Fase 28 | Pendente |
 | VISFID-03 | Fase 29 | Concluído |
 | VISFID-04 | Fase 30 | Concluído |
-| VISFID-05 | Fase 31 | Pendente |
+| VISFID-05 | Fase 31/32 | Concluído (visual; Calendário/Relatório adiados como features) |
 
 **Coverage:**
 
