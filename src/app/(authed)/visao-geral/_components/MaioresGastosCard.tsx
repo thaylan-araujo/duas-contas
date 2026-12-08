@@ -20,21 +20,32 @@ import {
 interface MaioresGastosCardProps {
   /** `categorySpending` do loader: já filtrado por userId/empresaId/PAGO e ordenado desc. */
   categorias: GastoCategoria[]
+  /**
+   * Mostra o link interno "Ver relatório completo" (default true — preserva o uso
+   * na Visão Geral). Dentro do Relatório (33-03) passa `false` para ocultá-lo, já
+   * que a própria tela de relatório não precisa apontar para outra. NÃO muda o
+   * cálculo nem o layout da rosca/lista.
+   */
+  mostrarLink?: boolean
 }
 
-export function MaioresGastosCard({ categorias }: MaioresGastosCardProps) {
+export function MaioresGastosCard({
+  categorias,
+  mostrarLink = true,
+}: MaioresGastosCardProps) {
   // Preparo PURO (em memória, só p/ exibição): cor estável + % parte/total + cauda "Outros".
   const linhas = prepararMaioresGastos(categorias)
 
   // Link discreto "Ver relatório completo" → /planejamento (discrição do builder).
-  const acao = (
+  // Oculto no Relatório (mostrarLink=false): sem `acao` passada ao CardColapsavel.
+  const acao = mostrarLink ? (
     <Link
       href="/planejamento"
       className="flex min-h-[44px] items-center whitespace-nowrap text-sm text-casa"
     >
       Ver relatório completo
     </Link>
-  )
+  ) : undefined
 
   return (
     <CardColapsavel titulo="Maiores gastos" acao={acao}>
