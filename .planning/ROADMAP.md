@@ -831,7 +831,11 @@ Plans:
 
 **Prints de referência**: 06 (novo lançamento despesa — modal + segmented + ação circular), 24 (painel lateral de detalhes — drawer), 28 (barra de ações em lote)
 
-**Plans**: TBD
+**Plans:** 4 plans
+- [ ] 30-01-PLAN.md — SegmentedControl compartilhado (trilho cinza + aba ativa azul, print 06)
+- [ ] 30-02-PLAN.md — Modal de lançamento Sheet→Dialog centralizado + segmented Despesa|Receita + grid Valor/Data + botão circular (print 06; checkpoint humano)
+- [ ] 30-03-PLAN.md — Drawer de detalhes no padrão do print 24 (valor grande + selo + lista com divisórias + rodapé CTA/ícones)
+- [ ] 30-04-PLAN.md — Barra de ações em lote para o topo + ações em ícone (print 28)
 **UI hint**: yes
 
 ### Phase 31: Demais telas fiéis
