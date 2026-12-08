@@ -37,7 +37,7 @@ export function GoalCard({ goal }: GoalCardProps) {
 
   return (
     <>
-      <div className="group relative flex min-h-[160px] flex-col gap-3 rounded-card border border-border bg-card p-4">
+      <div className="group relative flex min-h-[160px] flex-col gap-4 rounded-card border border-border bg-card p-6">
         {/* Header: name + actions */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -68,20 +68,20 @@ export function GoalCard({ goal }: GoalCardProps) {
           </div>
         </div>
 
-        {/* Guardado / meta */}
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-text-secondary">
-            Guardado{' '}
+        {/* Guardado / meta — rótulo cinza em cima, valor mono embaixo (hierarquia) */}
+        <div className="flex items-end justify-between gap-2">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-text-secondary">Guardado</span>
             <span className="font-mono text-text-primary">
               {goal.savedCents > 0 ? formatBRL(goal.savedCents) : 'R$ [—]'}
             </span>
-          </span>
-          <span className="text-text-secondary">
-            meta{' '}
+          </div>
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="text-xs text-text-secondary">meta</span>
             <span className="font-mono text-text-primary">
               {hasTarget ? formatBRL(goal.targetCents) : 'R$ [—]'}
             </span>
-          </span>
+          </div>
         </div>
 
         {/* Progress bar (manual idiom from CategorySpendingBars) */}
@@ -102,7 +102,7 @@ export function GoalCard({ goal }: GoalCardProps) {
         </div>
 
         {/* Guardar por mês */}
-        <p className="text-sm text-text-secondary">
+        <p className="mt-auto text-sm text-text-secondary">
           Guardar{' '}
           <span className="font-mono text-text-primary">
             {monthly !== null ? formatBRL(monthly) : 'R$ [—]'}

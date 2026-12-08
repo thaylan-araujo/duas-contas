@@ -29,13 +29,13 @@ export default async function MetasPage() {
 
       {/* Metas e reserva */}
       <section className="rounded-card border border-border bg-card p-6">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="mb-6">
           <h2 className="text-xl font-semibold text-text-primary">Metas e reserva</h2>
-          <p className="text-sm text-text-secondary">
+          <p className="mt-1 text-sm text-text-secondary">
             Caixinhas separadas do dinheiro do dia a dia
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {goals.map((goal) => (
             <GoalCard
               key={goal.id}
