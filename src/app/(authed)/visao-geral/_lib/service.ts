@@ -299,7 +299,7 @@ export async function getWeeklySpending(
   }))
 
   for (const tx of transactions) {
-    const day = new Date(tx.date).getDate()
+    const day = new Date(tx.date).getUTCDate()
     const index = weekIndexForDay(day)
     buckets[index].totalCents += tx.amountCents
   }

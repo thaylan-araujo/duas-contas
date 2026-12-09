@@ -56,10 +56,11 @@ describe('agruparPorData — agrupa lançamentos por dia, mais recente primeiro'
   })
 
   it('preserva a ordem de entrada dentro de cada grupo', () => {
+    // Datas de lançamento são @db.Date → meia-noite UTC (chaveDia lê em UTC).
     const items = [
-      linha({ id: 'x', date: new Date(2026, 0, 5, 8) }),
-      linha({ id: 'y', date: new Date(2026, 0, 5, 7) }),
-      linha({ id: 'z', date: new Date(2026, 0, 5, 23) }),
+      linha({ id: 'x', date: new Date(Date.UTC(2026, 0, 5, 8)) }),
+      linha({ id: 'y', date: new Date(Date.UTC(2026, 0, 5, 7)) }),
+      linha({ id: 'z', date: new Date(Date.UTC(2026, 0, 5, 23)) }),
     ]
     const grupos = agruparPorData(items)
     expect(grupos[0].items.map((i) => i.id)).toEqual(['x', 'y', 'z'])
@@ -72,7 +73,8 @@ describe('agruparPorData — agrupa lançamentos por dia, mais recente primeiro'
 
 describe('ehHoje — compara ano/mês/dia local (data de referência injetável)', () => {
   it('mesma data → true', () => {
-    expect(ehHoje(new Date(2026, 11, 2, 23, 59), new Date(2026, 11, 2, 0, 1))).toBe(true)
+    // `date` = @db.Date (UTC); `hoje` = agora local do usuário.
+    expect(ehHoje(new Date(Date.UTC(2026, 11, 2, 23, 59)), new Date(2026, 11, 2, 0, 1))).toBe(true)
   })
 
   it('outro dia do mesmo mês → false', () => {
@@ -304,14 +306,14 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
 })
 
 describe('filtrarLancamentos — filtro por intervalo de datas (de–até); vazio é o neutro', () => {
-  // Base: quatro dias consecutivos de janeiro/2026, com hora LOCAL variada para
-  // provar que a comparação é por dia local (sem drift de fuso), não por UTC.
+  // Base: quatro dias consecutivos de janeiro/2026. Datas são @db.Date → UTC
+  // (Date.UTC); a comparação do filtro é por dia-calendário UTC (hora ignorada).
   function base() {
     return [
-      linha({ id: '1', date: new Date(2026, 0, 10, 0, 30) }),
-      linha({ id: '2', date: new Date(2026, 0, 11, 12, 0) }),
-      linha({ id: '3', date: new Date(2026, 0, 12, 23, 59) }),
-      linha({ id: '4', date: new Date(2026, 0, 13, 9, 0) }),
+      linha({ id: '1', date: new Date(Date.UTC(2026, 0, 10, 0, 30)) }),
+      linha({ id: '2', date: new Date(Date.UTC(2026, 0, 11, 12, 0)) }),
+      linha({ id: '3', date: new Date(Date.UTC(2026, 0, 12, 23, 59)) }),
+      linha({ id: '4', date: new Date(Date.UTC(2026, 0, 13, 9, 0)) }),
     ]
   }
 

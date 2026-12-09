@@ -35,9 +35,11 @@ function pad2(n: number): string {
   return n < 10 ? `0${n}` : String(n)
 }
 
-/** Chave de dia local (YYYY-MM-DD) — não usa UTC para casar com o fuso do usuário. */
+// Chave de dia (YYYY-MM-DD) lida em UTC: a data de lançamento é @db.Date
+// (data-calendário) e o Prisma a devolve como meia-noite UTC; ler em local
+// "puxa um dia" em fusos negativos (Brasil UTC-3) — agrupava no dia errado.
 function chaveDia(date: Date): string {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
+  return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`
 }
 
 /**
@@ -64,14 +66,15 @@ export function agruparPorData<T extends { date: Date }>(
 }
 
 /**
- * Verdadeiro se `date` cai no mesmo dia local que `hoje`. A data de referência
- * é injetável para os testes não dependerem do relógio.
+ * Verdadeiro se o lançamento (`date`, @db.Date lido em UTC) cai no mesmo dia-
+ * calendário que `hoje` (o "agora" do usuário, lido em local). `hoje` é injetável
+ * para os testes não dependerem do relógio.
  */
 export function ehHoje(date: Date, hoje: Date): boolean {
   return (
-    date.getFullYear() === hoje.getFullYear() &&
-    date.getMonth() === hoje.getMonth() &&
-    date.getDate() === hoje.getDate()
+    date.getUTCFullYear() === hoje.getFullYear() &&
+    date.getUTCMonth() === hoje.getMonth() &&
+    date.getUTCDate() === hoje.getDate()
   )
 }
 

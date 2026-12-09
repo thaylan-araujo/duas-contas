@@ -104,7 +104,7 @@ export function groupWeeklyByCategory(
   )
 
   for (const tx of transactions) {
-    const day = new Date(tx.date).getDate()
+    const day = new Date(tx.date).getUTCDate()
     const weekIndex = weekIndexForDay(day)
     const bucket = totalsByWeek[weekIndex]
     const existing = bucket.get(tx.categoryId)

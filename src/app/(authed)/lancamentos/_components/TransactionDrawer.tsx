@@ -6,7 +6,6 @@
 // nova aqui: marcarPagoAction / MarcarPagoDialog (a definir) / TransactionSheet
 // (Editar) / DeleteDialog (Excluir). App Casa-only; pt-BR; ≥44px.
 import { useState, useTransition } from 'react'
-import { format } from 'date-fns'
 import { Check, Pencil, Trash2, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -82,10 +81,12 @@ export function TransactionDrawer({
   const ehADefinir =
     emAberto && (transaction.fixedAccount?.isVariableAmount ?? false)
 
-  // Mês da linha 'YYYY-MM' via date-fns (nunca UTC/toISOString — evita drift de
-  // timezone no dia 1º). O navegador só aparece quando a fixa é PARCELADA e o mês
-  // cai dentro da faixa [1..total].
-  const mesDaLinha = format(transaction.date, 'yyyy-MM')
+  // Mês da linha 'YYYY-MM' lido em UTC — a data é @db.Date (meia-noite UTC);
+  // ler em local puxava o dia 1º para o mês anterior no Brasil (UTC-3). O
+  // navegador só aparece quando a fixa é PARCELADA e o mês cai na faixa [1..total].
+  const mesDaLinha = `${transaction.date.getUTCFullYear()}-${String(
+    transaction.date.getUTCMonth() + 1
+  ).padStart(2, '0')}`
   const parcela = derivarParcela(transaction.fixedAccount, mesDaLinha)
 
   // Marcar pago: mesmo gate da Row — "a definir" abre o dialog (pede valor real),
