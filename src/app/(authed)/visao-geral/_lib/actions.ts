@@ -87,6 +87,7 @@ export async function marcarPagoAction(
     revalidatePath('/planejamento')
     revalidatePath('/lancamentos')
     revalidatePath('/a-pagar') // quick 261209-j5u: a nova tela "A pagar" reusa esta action
+    revalidatePath('/calendario') // quick 261209-nvq: o calendário também marca pago por dia
 
     return { success: true }
   } catch (err) {

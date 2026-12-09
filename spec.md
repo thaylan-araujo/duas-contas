@@ -122,9 +122,15 @@ São 9 telas. Um menu lateral fixo agrupa as telas em Visão geral, Casa, Empres
 
 ### 7. Calendário de vencimentos (Geral)
 
-- Calendário mensal que mostra os vencimentos e gastos programados da Casa e da Empresa, cada conta com uma cor.
-- Lista lateral com os compromissos do mês e seus valores.
-- Alertas configuráveis: avisar 3 dias antes, avisar no dia às 9h e, futuramente, avisar pelo WhatsApp.
+**Entregue (quick 261209-nvq — Casa-only):**
+
+- Grade mensal (7 colunas, começando no domingo) das **saídas da Casa** por **data de vencimento** (dueDate), no mês escolhido pelo seletor de mês (MonthSelector, parâmetro `?month`).
+- Cada dia com vencimento mostra marcador(es) por status — **a vencer** (azul), **vencido** (vermelho) e **pago** (verde) — mais o **contador de itens** e uma **legenda**; a cor nunca é o único canal (sempre acompanha número/legenda).
+- O **dia de hoje** aparece destacado na grade.
+- Clicar num dia abre o **detalhe do dia** com a lista das contas (descrição, status, valor ou "a definir") e o botão **"Marcar pago"** por item — reusa o mesmo diálogo de pagamento das outras telas (nas contas "a definir", exige o valor real antes de marcar).
+- Janela do mês em UTC sobre o vencimento; "hoje/vencido" pelo relógio local — contas de hoje não contam como vencidas.
+
+**Futuro (ainda não entregue):** incluir a **Empresa** na grade e as cores por conta; **alertas** configuráveis (avisar 3 dias antes, avisar no dia às 9h); aviso pelo **WhatsApp**.
 
 ### 8. Relatório mensal (Casa)
 
