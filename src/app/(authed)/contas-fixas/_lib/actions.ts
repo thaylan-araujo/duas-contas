@@ -33,6 +33,7 @@ import {
   deleteGoalService,
   aportarMeta,
   retirarMeta,
+  getGoalMovements,
 } from './service'
 
 const GENERIC_ERROR =
@@ -281,6 +282,50 @@ export async function retirarMetaAction(
       (err.message === 'Meta não encontrada.' ||
         err.message === 'Valor maior que o saldo da meta.')
     ) {
+      return { success: false, error: err.message }
+    }
+    return { success: false, error: GENERIC_ERROR }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Histórico de movimentos de uma meta (Fase 36 — META-01)
+// ---------------------------------------------------------------------------
+// Wrapper de leitura: escopa por userId da sessão (T-36-08 / IDOR) e devolve só
+// campos serializáveis da própria meta (T-36-09). `date` (Date @db.Date do
+// Prisma) vira string ISO 'yyyy-MM-dd' para não passar Date cru ao client.
+
+/** Movimento serializável enviado ao client (sem userId / dados de terceiros). */
+export interface MovimentoMetaView {
+  id: string
+  tipo: 'APORTE' | 'RETIRADA'
+  amountCents: number
+  date: string // 'yyyy-MM-dd'
+  note: string | null
+}
+
+type ListarMovimentosResult =
+  | { success: true; movimentos: MovimentoMetaView[] }
+  | { success: false; error: string }
+
+export async function listarMovimentosMetaAction(
+  goalId: string
+): Promise<ListarMovimentosResult> {
+  try {
+    const userId = await getUserId()
+    const movimentos = await getGoalMovements(goalId, userId)
+    return {
+      success: true,
+      movimentos: movimentos.map((m) => ({
+        id: m.id,
+        tipo: m.tipo,
+        amountCents: m.amountCents,
+        date: m.date.toISOString().slice(0, 10),
+        note: m.note,
+      })),
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Meta não encontrada.') {
       return { success: false, error: err.message }
     }
     return { success: false, error: GENERIC_ERROR }
