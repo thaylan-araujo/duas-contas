@@ -11,6 +11,8 @@ import {
   Menu,
   Calendar,
   FileText,
+  Receipt,
+  Gauge,
 } from 'lucide-react'
 import {
   Sheet,
@@ -31,7 +33,11 @@ const primaryItems: NavItem[] = [
   { label: 'Metas', href: '/metas', icon: Target },
 ]
 
+// "Mais" espelha o restante do menu lateral (paridade desktop/celular): os itens
+// CASA que não estão na barra (Contas fixas, Limites) + os GERAIS.
 const sheetItems: NavItem[] = [
+  { label: 'Contas fixas', href: '/contas-fixas', icon: Receipt },
+  { label: 'Limites', href: '/limites', icon: Gauge },
   { label: 'Calendário', href: '/calendario', icon: Calendar },
   { label: 'Relatório mensal', href: '/relatorio', icon: FileText },
 ]
