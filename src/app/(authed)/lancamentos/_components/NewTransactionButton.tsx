@@ -11,11 +11,15 @@ interface NewTransactionButtonProps {
   categories: Category[]
   // empresaId do contexto ativo (null = Casa) — o novo lançamento nasce nele.
   empresaIdContexto?: string | null
+  // Tipo inicial ao abrir (default 'SAIDA' = comportamento atual). Repassado ao
+  // TransactionSheet; usado pelos atalhos de teclado (Fase 35, Fatia 3).
+  initialType?: 'ENTRADA' | 'SAIDA'
 }
 
 export function NewTransactionButton({
   categories,
   empresaIdContexto = null,
+  initialType = 'SAIDA',
 }: NewTransactionButtonProps) {
   const [open, setOpen] = useState(false)
 
@@ -31,6 +35,7 @@ export function NewTransactionButton({
         onClose={() => setOpen(false)}
         categories={categories}
         empresaIdContexto={empresaIdContexto}
+        initialType={initialType}
       />
     </>
   )

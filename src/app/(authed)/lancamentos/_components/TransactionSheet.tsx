@@ -72,6 +72,10 @@ interface TransactionSheetProps {
   // empresaId do contexto ativo (null = Casa). Nesta fatia (04-02) o default é a
   // Casa; o Plano 04-04 liga o contexto real de empresa selecionada.
   empresaIdContexto?: string | null
+  // Tipo inicial ao ABRIR no modo criar (Fase 35, Fatia 3 — atalhos de teclado):
+  // D → 'SAIDA', R → 'ENTRADA'. Default 'SAIDA' = comportamento atual. Só governa
+  // a abertura inicial; não afeta edição nem o "Salvar e criar outra".
+  initialType?: 'ENTRADA' | 'SAIDA'
 }
 
 function formatDateInput(date: Date): string {
@@ -94,6 +98,7 @@ export function TransactionSheet({
   categories: initialCategories,
   tags: initialTags = [],
   empresaIdContexto = null,
+  initialType = 'SAIDA',
 }: TransactionSheetProps) {
   const isEditing = !!transaction
   const isPaired = transaction?.pairId !== null && transaction?.pairId !== undefined
@@ -158,7 +163,7 @@ export function TransactionSheet({
       date: new Date().toISOString().slice(0, 10),
       description: '',
       amountCents: 0,
-      type: 'SAIDA',
+      type: initialType,
       empresaId: empresaIdContexto,
       categoryId: '',
       notes: '',
@@ -197,7 +202,7 @@ export function TransactionSheet({
           date: new Date().toISOString().slice(0, 10),
           description: '',
           amountCents: 0,
-          type: 'SAIDA',
+          type: initialType,
           empresaId: empresaIdContexto,
           categoryId: '',
           notes: '',
@@ -207,7 +212,7 @@ export function TransactionSheet({
         })
       }
     }
-  }, [open, transaction, reset, empresaIdContexto])
+  }, [open, transaction, reset, empresaIdContexto, initialType])
 
   const watchedType = watch('type')
   const watchedAmountCents = watch('amountCents')
