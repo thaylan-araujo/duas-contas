@@ -13,15 +13,22 @@ import { formatBRL } from '@/lib/format'
 
 interface WeekData {
   week: string
+  startDay: number
+  endDay: number
   totalCents: number
 }
 
 interface WeeklyBarChartProps {
   data: WeekData[]
+  /** Mês abreviado pt-BR p/ o tooltip (ex.: 'dez'). */
+  mesAbreviado: string
 }
 
-export function WeeklyBarChart({ data }: WeeklyBarChartProps) {
+export function WeeklyBarChart({ data, mesAbreviado }: WeeklyBarChartProps) {
   const hasData = data.length > 0 && data.some((d) => d.totalCents > 0)
+
+  // Mapa week → intervalo, p/ montar rótulo do eixo e tooltip.
+  const rangeByWeek = new Map(data.map((d) => [d.week, d]))
 
   return (
     <div className="rounded-card border border-border p-6 bg-card">
@@ -32,7 +39,14 @@ export function WeeklyBarChart({ data }: WeeklyBarChartProps) {
       ) : (
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={data}>
-            <XAxis dataKey="week" tick={{ fontFamily: 'var(--font-sans)', fontSize: 12, fill: 'var(--color-text-secondary)' }} />
+            <XAxis
+              dataKey="week"
+              tickFormatter={(week: string) => {
+                const d = rangeByWeek.get(week)
+                return d ? `${week} (${d.startDay}–${d.endDay})` : week
+              }}
+              tick={{ fontFamily: 'var(--font-sans)', fontSize: 12, fill: 'var(--color-text-secondary)' }}
+            />
             <YAxis
               tickFormatter={(v: number) => formatBRL(v)}
               tick={{ fontFamily: 'var(--font-sans)', fontSize: 11, fill: 'var(--color-text-secondary)' }}
@@ -40,6 +54,11 @@ export function WeeklyBarChart({ data }: WeeklyBarChartProps) {
             />
             <Tooltip
               formatter={(v) => [formatBRL(Number(v ?? 0)), 'Gasto']}
+              labelFormatter={(week) => {
+                const key = String(week ?? '')
+                const d = rangeByWeek.get(key)
+                return d ? `${d.startDay} a ${d.endDay} de ${mesAbreviado}` : key
+              }}
               contentStyle={{
                 fontFamily: 'var(--font-mono)',
                 background: 'var(--color-card)',

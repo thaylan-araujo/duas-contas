@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { loadDashboardData, loadRendaFamiliar } from './_lib/loader'
 import { DashboardCards } from './_components/DashboardCards'
@@ -30,6 +32,12 @@ import { OcultarValoresProvider } from './_components/OcultarValoresContext'
 
 interface PageProps {
   searchParams: Promise<{ month?: string; empresaId?: string }>
+}
+
+/** Mês abreviado pt-BR a partir de 'YYYY-MM' (ex.: '2026-12' → 'dez'). */
+function formatMesAbreviado(month: string): string {
+  const [year, m] = month.split('-').map(Number)
+  return format(new Date(year, m - 1, 1), 'MMM', { locale: ptBR }).replace(/\.$/, '')
 }
 
 export default async function VisaoGeralPage({ searchParams }: PageProps) {
@@ -212,8 +220,11 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
               </Link>
               {acompanhamento && (
                 <WeeklyBarChart
-                  data={acompanhamento.semanas.map((semana) => ({
-                    week: semana.label,
+                  mesAbreviado={formatMesAbreviado(currentMonth)}
+                  data={acompanhamento.semanas.map((semana, i) => ({
+                    week: `Sem ${i + 1}`,
+                    startDay: semana.dayRange.startDay,
+                    endDay: semana.dayRange.endDay,
                     totalCents: semana.categorias.reduce(
                       (sum, c) => sum + c.totalCents,
                       0
