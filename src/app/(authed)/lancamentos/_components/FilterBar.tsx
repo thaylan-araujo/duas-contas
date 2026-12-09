@@ -206,9 +206,12 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
           <button
             type="button"
             aria-label="Filtrar por data"
-            className={chipTriggerClass(temData)}
+            className={cn(
+              'inline-flex items-center',
+              chipTriggerClass(temData)
+            )}
           >
-            <Calendar size={16} aria-hidden="true" />
+            <Calendar size={16} aria-hidden="true" className="shrink-0" />
             <span className="text-sm">
               {rotuloChipData(filtros.dataInicio, filtros.dataFim)}
             </span>
