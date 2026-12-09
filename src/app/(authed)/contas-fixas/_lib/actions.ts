@@ -12,12 +12,14 @@ import {
   updateAnnualExpenseSchema,
   goalSchema,
   updateGoalSchema,
+  goalMovementSchema,
   type FixedAccountFormData,
   type UpdateFixedAccountFormData,
   type AnnualExpenseFormData,
   type UpdateAnnualExpenseFormData,
   type GoalFormData,
   type UpdateGoalFormData,
+  type GoalMovementFormData,
 } from './schema'
 import {
   createFixedAccountService,
@@ -29,6 +31,8 @@ import {
   createGoalService,
   updateGoalService,
   deleteGoalService,
+  aportarMeta,
+  retirarMeta,
 } from './service'
 
 const GENERIC_ERROR =
@@ -222,6 +226,61 @@ export async function deleteGoalAction(id: string): Promise<ActionResult> {
     return { success: true }
   } catch (err) {
     if (err instanceof Error && err.message === 'Meta não encontrada.') {
+      return { success: false, error: err.message }
+    }
+    return { success: false, error: GENERIC_ERROR }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Movimento de meta: aporte/retirada (Fase 36 — META-01)
+// ---------------------------------------------------------------------------
+// userId SEMPRE da sessão (T-36-01). Revalida /metas (e /visao-geral p/ a
+// reserva no dashboard) diretamente — NÃO usa revalidate() (que só cobre
+// /contas-fixas e /planejamento). Aportes/retiradas não criam Transaction.
+
+export async function aportarMetaAction(
+  _prev: unknown,
+  data: GoalMovementFormData
+): Promise<ActionResult> {
+  const parsed = goalMovementSchema.safeParse(data)
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message }
+  }
+  try {
+    const userId = await getUserId()
+    await aportarMeta({ ...parsed.data, userId })
+    revalidatePath('/metas')
+    revalidatePath('/visao-geral')
+    return { success: true }
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Meta não encontrada.') {
+      return { success: false, error: err.message }
+    }
+    return { success: false, error: GENERIC_ERROR }
+  }
+}
+
+export async function retirarMetaAction(
+  _prev: unknown,
+  data: GoalMovementFormData
+): Promise<ActionResult> {
+  const parsed = goalMovementSchema.safeParse(data)
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message }
+  }
+  try {
+    const userId = await getUserId()
+    await retirarMeta({ ...parsed.data, userId })
+    revalidatePath('/metas')
+    revalidatePath('/visao-geral')
+    return { success: true }
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.message === 'Meta não encontrada.' ||
+        err.message === 'Valor maior que o saldo da meta.')
+    ) {
       return { success: false, error: err.message }
     }
     return { success: false, error: GENERIC_ERROR }
