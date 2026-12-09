@@ -5,6 +5,7 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { loadContasFixasData } from '../contas-fixas/_lib/loader'
 import { GoalCard } from '../contas-fixas/_components/GoalCard'
+import { ReservaTotalCard } from '../contas-fixas/_components/ReservaTotalCard'
 import { NewGoalAddCard } from '../contas-fixas/_components/NewEntityButtons'
 
 export default async function MetasPage() {
@@ -27,6 +28,9 @@ export default async function MetasPage() {
         <h1 className="text-xl font-semibold text-text-primary">Metas</h1>
       </div>
 
+      {/* Reserva total (agregado das metas) */}
+      <ReservaTotalCard goals={goals} />
+
       {/* Metas e reserva */}
       <section className="rounded-card border border-border bg-card p-6">
         <div className="mb-6">
@@ -45,6 +49,7 @@ export default async function MetasPage() {
                 targetCents: goal.targetCents,
                 savedCents: goal.savedCents,
                 deadline: goal.deadline,
+                icon: goal.icon,
               }}
             />
           ))}
