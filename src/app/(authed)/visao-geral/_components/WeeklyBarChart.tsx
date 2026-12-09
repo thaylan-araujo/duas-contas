@@ -41,11 +41,12 @@ export function WeeklyBarChart({ data, mesAbreviado }: WeeklyBarChartProps) {
           <BarChart data={data}>
             <XAxis
               dataKey="week"
+              interval={0}
               tickFormatter={(week: string) => {
                 const d = rangeByWeek.get(week)
                 return d ? `${week} (${d.startDay}–${d.endDay})` : week
               }}
-              tick={{ fontFamily: 'var(--font-sans)', fontSize: 12, fill: 'var(--color-text-secondary)' }}
+              tick={{ fontFamily: 'var(--font-sans)', fontSize: 10, fill: 'var(--color-text-secondary)' }}
             />
             <YAxis
               tickFormatter={(v: number) => formatBRL(v)}

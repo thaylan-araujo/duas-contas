@@ -79,7 +79,7 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
     <div className="flex items-center gap-2 overflow-x-auto rounded-full bg-bg px-2 py-1.5">
       {/* Tipo (chip) */}
       <Select
-        value={filtros.tipo}
+        value={filtros.tipo === 'TODOS' ? undefined : filtros.tipo}
         onValueChange={(v) =>
           onChange({ ...filtros, tipo: v as FiltrosLista['tipo'] })
         }
@@ -99,7 +99,7 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
 
       {/* Categoria (só da Casa) (chip) */}
       <Select
-        value={filtros.categoriaId}
+        value={filtros.categoriaId === 'TODAS' ? undefined : filtros.categoriaId}
         onValueChange={(v) => onChange({ ...filtros, categoriaId: v })}
       >
         <SelectTrigger
@@ -120,7 +120,7 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
 
       {/* Status (chip) */}
       <Select
-        value={filtros.status}
+        value={filtros.status === 'TODOS' ? undefined : filtros.status}
         onValueChange={(v) =>
           onChange({ ...filtros, status: v as FiltrosLista['status'] })
         }
@@ -140,7 +140,7 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
 
       {/* Tags (chip) — Fase 34, Fatia 3. Single-tag; "Todas" é o neutro. */}
       <Select
-        value={filtros.tagId}
+        value={filtros.tagId === 'TODAS' ? undefined : filtros.tagId}
         onValueChange={(v) => onChange({ ...filtros, tagId: v })}
       >
         <SelectTrigger
