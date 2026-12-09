@@ -46,6 +46,13 @@ import { valoresReinicioSheet } from '../_lib/sheet-reset'
 import { cn } from '@/lib/utils'
 import type { Category, Tag } from '@prisma/client'
 
+// Default ESTÁVEL para `tags` não passadas (NewTransactionButton/QuickAddFab não
+// carregam tags). Um `[]` literal como default recriaria a referência a cada
+// render → o useEffect de sync de `tags` (dep [initialTags]) rodaria infinitamente
+// ("Maximum update depth exceeded"), travando o React e a navegação em toda tela
+// que monta o TransactionSheet. Uma referência fixa quebra o loop.
+const EMPTY_TAGS: Tag[] = []
+
 interface ExistingTransaction {
   id: string
   date: Date
@@ -96,7 +103,7 @@ export function TransactionSheet({
   onClose,
   transaction,
   categories: initialCategories,
-  tags: initialTags = [],
+  tags: initialTags = EMPTY_TAGS,
   empresaIdContexto = null,
   initialType = 'SAIDA',
 }: TransactionSheetProps) {
