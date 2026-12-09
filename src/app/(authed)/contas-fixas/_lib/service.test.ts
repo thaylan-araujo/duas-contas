@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest'
 import {
   computeAnnualMonthly,
   computeGoalMonthly,
+  computeReservaTotal,
+  podeRetirar,
   SEED_GOAL_NAMES,
 } from './service'
 import { goalSchema, fixedAccountSchema, annualExpenseSchema } from './schema'
@@ -79,6 +81,53 @@ describe('computeGoalMonthly ((meta−guardado)/meses — META-01, Pitfall 3)', 
       new Date(2026, 10, 15) // Nov 15 2026, local
     )
     expect(result).toBeNull()
+  })
+})
+
+describe('computeReservaTotal (Σ guardado / Σ metas / % geral — Fase 36)', () => {
+  it('lista vazia → tudo zero (sem divisão por zero)', () => {
+    expect(computeReservaTotal([])).toEqual({
+      guardadoCents: 0,
+      metaCents: 0,
+      pct: 0,
+    })
+  })
+
+  it('soma simples de várias metas; pct nunca passa de 100', () => {
+    const r = computeReservaTotal([
+      { savedCents: 500, targetCents: 1000 },
+      { savedCents: 1500, targetCents: 1000 },
+    ])
+    expect(r.guardadoCents).toBe(2000)
+    expect(r.metaCents).toBe(2000)
+    expect(r.pct).toBe(100)
+  })
+
+  it('calcula o pct geral (250/1000 → 25)', () => {
+    expect(computeReservaTotal([{ savedCents: 250, targetCents: 1000 }]).pct).toBe(25)
+  })
+
+  it('metaCents 0 → pct 0 (sem divisão por zero)', () => {
+    expect(computeReservaTotal([{ savedCents: 500, targetCents: 0 }]).pct).toBe(0)
+  })
+})
+
+describe('podeRetirar (valor ≤ saldo e positivo — Fase 36)', () => {
+  it('valor menor que o saldo → true', () => {
+    expect(podeRetirar(500, 1000)).toBe(true)
+  })
+
+  it('valor igual ao saldo → true (igual é permitido)', () => {
+    expect(podeRetirar(1000, 1000)).toBe(true)
+  })
+
+  it('valor maior que o saldo → false', () => {
+    expect(podeRetirar(1500, 1000)).toBe(false)
+  })
+
+  it('valor não-positivo → false (0 e negativo)', () => {
+    expect(podeRetirar(0, 1000)).toBe(false)
+    expect(podeRetirar(-100, 1000)).toBe(false)
   })
 })
 

@@ -57,6 +57,37 @@ export function computeGoalMonthly(
   return Math.round((goal.targetCents - goal.savedCents) / months)
 }
 
+/** Shape mínimo de uma meta para o cálculo da reserva total. */
+export interface ReservaGoalInput {
+  savedCents: number
+  targetCents: number
+}
+
+/**
+ * Reserva total (Fase 36): soma o guardado e a meta de todas as metas e calcula
+ * o % geral. Espelha o idioma do pct de GoalCard: Math.min(100, Math.round(...))
+ * e guarda a divisão por zero (metaCents === 0 → pct 0). Lista vazia → tudo 0.
+ */
+export function computeReservaTotal(goals: ReservaGoalInput[]): {
+  guardadoCents: number
+  metaCents: number
+  pct: number
+} {
+  const guardadoCents = goals.reduce((sum, g) => sum + g.savedCents, 0)
+  const metaCents = goals.reduce((sum, g) => sum + g.targetCents, 0)
+  const pct =
+    metaCents === 0 ? 0 : Math.min(100, Math.round((guardadoCents / metaCents) * 100))
+  return { guardadoCents, metaCents, pct }
+}
+
+/**
+ * Validação da retirada (Fase 36 / T-36-02): só pode retirar um valor positivo
+ * e menor ou igual ao saldo cacheado — o saldo nunca fica negativo.
+ */
+export function podeRetirar(amountCents: number, savedCents: number): boolean {
+  return amountCents > 0 && amountCents <= savedCents
+}
+
 // ---------------------------------------------------------------------------
 // FixedAccount CRUD (FIXA-01) — ownership-guarded (IDOR: T-03-06)
 // ---------------------------------------------------------------------------
