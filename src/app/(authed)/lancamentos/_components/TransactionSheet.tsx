@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   Dialog,
   DialogContent,
@@ -382,6 +383,8 @@ export function TransactionSheet({
       }
 
       if (result.success) {
+        // Toast de sucesso no client (Fase 35, Fatia 1) — editar vs criar.
+        toast.success(isEditing ? 'Alterações salvas' : 'Lançamento adicionado')
         onClose()
         reset()
         // Destaque da linha recém-criada: só na CRIAÇÃO e quando há id novo.

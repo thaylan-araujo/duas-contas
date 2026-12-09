@@ -8,6 +8,7 @@
 import { useState, useTransition } from 'react'
 import { format } from 'date-fns'
 import { Check, Pencil, Trash2, ChevronRight } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   Sheet,
   SheetContent,
@@ -94,7 +95,11 @@ export function TransactionDrawer({
       setMarcarOpen(true)
     } else {
       startTransition(async () => {
-        await marcarPagoAction(transaction.id)
+        const result = await marcarPagoAction(transaction.id)
+        // Toast de sucesso no client (Fase 35, Fatia 1) — só no success.
+        if (result?.success) {
+          toast.success('Marcado como pago')
+        }
         onClose()
       })
     }

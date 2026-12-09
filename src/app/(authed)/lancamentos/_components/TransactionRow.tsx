@@ -9,6 +9,7 @@
 import type { KeyboardEvent } from 'react'
 import { useEffect, useState, useTransition } from 'react'
 import { Check, ThumbsUp } from 'lucide-react'
+import { toast } from 'sonner'
 import { formatBRL, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -103,7 +104,11 @@ export function TransactionRow({
       setMarcarOpen(true)
     } else {
       startTransition(async () => {
-        await marcarPagoAction(transaction.id)
+        const result = await marcarPagoAction(transaction.id)
+        // Toast de sucesso no client (Fase 35, Fatia 1) — só no success.
+        if (result?.success) {
+          toast.success('Marcado como pago')
+        }
       })
     }
   }

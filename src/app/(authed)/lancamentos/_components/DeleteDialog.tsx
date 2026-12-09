@@ -9,6 +9,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { formatBRL } from '@/lib/format'
 import { deleteTransactionAction, deleteProLaboreAction } from '../_lib/actions'
@@ -40,6 +41,8 @@ export function DeleteDialog({ open, onClose, transaction }: DeleteDialogProps) 
         result = await deleteTransactionAction(transaction.id)
       }
       if (result.success) {
+        // Toast de sucesso no client (Fase 35, Fatia 1).
+        toast.success('Lançamento excluído')
         onClose()
       } else {
         setErrorMsg(result.error ?? 'Não foi possível excluir o lançamento.')
