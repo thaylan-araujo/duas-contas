@@ -72,6 +72,7 @@
 - [x] **Phase 33: Relatório mensal** — tela `/relatorio` (feature nova, Casa-only) com 4 blocos: Resumo do mês, Entradas × Saídas, Gastos por categoria (rosca + lista %) e Evolução dos últimos ~6 meses (receita vs despesa). Reusa getTotalEntradas/getTotalSpent/getCategorySpending/MaioresGastosCard/MonthSelector; única consulta nova = getEvolucaoMensal. (completed 2026-12-08)
 - [x] **Phase 34: Tags** — etiquetas livres nos lançamentos (modelo Tag + M2M; migração aditiva), atribuir no modal (criar na hora), chips no drawer e na linha, filtro por tag na barra (rodapé vira total por tag) e "Gerenciar tags" no ⋮. Casa-only. (completed 2026-12-08)
 - [x] **Phase 35: UX do lançamento** — toasts de sucesso (sonner), "Salvar e criar outra" (mantém o modal, preserva tipo+data) e atalhos de teclado (D=despesa, R=receita) em Lançamentos. Casa-only. (completed 2026-12-08)
+- [x] **Phase 36: Metas & Reserva** — aportes/retiradas nas metas (GoalMovement + savedCents atômico, escopo userId, retirada ≤ saldo), card "Reserva total" (Σ guardado/Σ metas/barra/%), GoalCard repaginado (emoji + barra + % + selo + botões Aportar/Retirar), MovimentoMetaDialog, histórico de movimentos e campo emoji no GoalSheet. Schema/migração já aplicados (a6ad730) — só app. Casa-only. (completed 2026-12-09)
 
 ---
 
@@ -921,6 +922,31 @@ Plans:
 - [x] 33-01-PLAN.md — camada de dados: getEvolucaoMensal + helpers puros (evolucao.ts: montarMesesAte/rotuloMesAno) + testes
 - [x] 33-02-PLAN.md — gráficos client (recharts): EntradasSaidasChart (barras Entrou×Saiu + saldo) + EvolucaoMensalChart (receita vs despesa por mês)
 - [x] 33-03-PLAN.md — montar /relatorio (Server Component, 4 blocos + MonthSelector, reuso MaioresGastosCard com link oculto) + spec.md
+
+**UI hint**: yes
+
+---
+
+### Phase 36: Metas & Reserva
+
+**Goal**: Usuário abre `/metas` e, em cada meta, pode **aportar** e **retirar** dinheiro (movimento + saldo atualizados atomicamente, escopo userId, retirada nunca negativa) com toast de confirmação; vê um card **"Reserva total"** no topo (Σ guardado, Σ metas, barra geral, %), um **GoalCard repaginado** (emoji opcional + barra + % + selo "Concluída" + botões Aportar/Retirar ≥44px) e o **histórico** de movimentos da meta; o GoalSheet ganha um campo emoji opcional. Aportes/retiradas são caixinhas à parte — NÃO viram lançamento nem mexem no "posso gastar". Padrão visual Organiza+ (azul/off-white, Inter), pt-BR, R$ 1.234,56, datas dd/mm/aaaa.
+**Milestone:** pós-v3.0
+**Depends on**: Fase 3 (Goal/GoalCard/GoalSheet/computeGoalMonthly/DeleteEntityDialog), Fase 11 (rota /metas + loadContasFixasData) e Fase 35 (sonner/toast). Schema (GoalMovement + Goal.icon) e migração aditiva já aplicados fora desta fase (commit a6ad730) — esta fase é SÓ camada de app.
+**Design**: `36-UI-SPEC.md` + `36-CONTEXT.md`
+**Requirements**: META-01 (estende a feature de metas entregue na Fase 3; sem requisito novo próprio)
+**Success Criteria** (what must be TRUE):
+
+  1. `aportarMeta`/`retirarMeta` criam um GoalMovement e atualizam `savedCents` numa **transação Prisma** (aporte: increment; retirada: decrement), escopadas por userId (IDOR) com `revalidatePath('/metas')`; retirada valida `valor ≤ savedCents` e devolve erro amigável pt-BR sem negativar o saldo
+  2. Aportes/retiradas **não** criam Transaction nem alteram o "posso gastar" — metas seguem como caixinhas separadas
+  3. `/metas` mostra um card **"Reserva total"** (Σ guardado em destaque azul, Σ metas, barra geral + %, nº de metas) e o GoalCard repaginado (emoji quando houver, barra azul/verde, %, selo "Concluída", botões Aportar/Retirar ≥44px além de editar/excluir)
+  4. O **MovimentoMetaDialog** (valor com máscara R$, data default hoje, nota opcional) chama a action e dá toast "Aporte registrado"/"Retirada registrada" (sonner); o histórico lista os movimentos da meta (tipo, valor, data, nota) do mais recente ao mais antigo, com estado vazio pt-BR; o GoalSheet ganha campo emoji opcional via `getGoalMovements(goalId, userId)`
+  5. Nenhum schema novo; lógica pura (cálculo da reserva total Σ e validação de retirada ≤ saldo) testada em vitest (node); build (sem turbopack) + vitest verdes; pt-BR, R$ 1.234,56, datas dd/mm/aaaa e toque ≥44px preservados
+
+**Plans**: 3/3 plans complete
+
+- [x] 36-01-PLAN.md — camada de dados: actions aportarMeta/retirarMeta ($transaction + savedCents increment/decrement, escopo userId, retirada ≤ saldo) + getGoalMovements + goalMovementSchema (zod) + helpers puros computeReservaTotal/podeRetirar com testes vitest
+- [x] 36-02-PLAN.md — UI: card "Reserva total" (Σ guardado/Σ metas/barra/%) + GoalCard repaginado (emoji + botões Aportar/Retirar ≥44px) + MovimentoMetaDialog (valor R$/data/nota → action → toast sonner) + campo emoji no GoalSheet
+- [x] 36-03-PLAN.md — histórico de movimentos: HistoricoMeta (tipo/valor/data/nota, recente→antigo, estado vazio pt-BR) via listarMovimentosMetaAction (escopo userId), montado no MovimentoMetaDialog
 
 **UI hint**: yes
 
