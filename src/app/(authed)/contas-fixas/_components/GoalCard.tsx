@@ -4,10 +4,12 @@ import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { format, parse } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { Button } from '@/components/ui/button'
 import { formatBRL } from '@/lib/format'
 import { computeGoalMonthly } from '../_lib/service'
 import { GoalSheet, type ExistingGoal } from './GoalSheet'
 import { DeleteEntityDialog } from './DeleteEntityDialog'
+import { MovimentoMetaDialog, type MovimentoTipo } from './MovimentoMetaDialog'
 
 interface GoalCardProps {
   goal: ExistingGoal
@@ -23,6 +25,7 @@ function deadlineLabel(deadline: string | null): string {
 export function GoalCard({ goal }: GoalCardProps) {
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [movimento, setMovimento] = useState<MovimentoTipo | null>(null)
 
   const hasTarget = goal.targetCents > 0
   const monthly = computeGoalMonthly({
@@ -41,6 +44,11 @@ export function GoalCard({ goal }: GoalCardProps) {
         {/* Header: name + actions */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
+            {goal.icon && (
+              <span className="text-xl leading-none" aria-hidden="true">
+                {goal.icon}
+              </span>
+            )}
             <h3 className="text-xl font-semibold text-text-primary">{goal.name}</h3>
             {completed && (
               <span className="rounded-full bg-positive/10 px-2 py-0.5 text-xs text-positive">
@@ -109,6 +117,25 @@ export function GoalCard({ goal }: GoalCardProps) {
           </span>{' '}
           por mês para chegar em {deadlineLabel(goal.deadline)}
         </p>
+
+        {/* Ações: Aportar / Retirar (≥44px) */}
+        <div className="flex gap-2">
+          <Button
+            variant="default"
+            onClick={() => setMovimento('APORTE')}
+            className="min-h-[44px] flex-1"
+          >
+            Aportar
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setMovimento('RETIRADA')}
+            disabled={goal.savedCents === 0}
+            className="min-h-[44px] flex-1"
+          >
+            Retirar
+          </Button>
+        </div>
       </div>
 
       <GoalSheet open={editing} onClose={() => setEditing(false)} goal={goal} />
@@ -119,6 +146,16 @@ export function GoalCard({ goal }: GoalCardProps) {
         id={goal.id}
         name={goal.name}
       />
+      {movimento !== null && (
+        <MovimentoMetaDialog
+          open={movimento !== null}
+          onClose={() => setMovimento(null)}
+          goalId={goal.id}
+          goalName={goal.name}
+          savedCents={goal.savedCents}
+          tipo={movimento}
+        />
+      )}
     </>
   )
 }

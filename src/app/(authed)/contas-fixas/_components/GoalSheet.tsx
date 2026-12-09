@@ -46,7 +46,7 @@ export function GoalSheet({ open, onClose, goal }: GoalSheetProps) {
     setError,
   } = useForm<GoalFormData>({
     resolver: zodResolver(goalSchema),
-    defaultValues: { name: '', targetCents: 0, savedCents: 0, deadline: undefined },
+    defaultValues: { name: '', targetCents: 0, savedCents: 0, deadline: undefined, icon: '' },
   })
 
   useEffect(() => {
@@ -57,9 +57,10 @@ export function GoalSheet({ open, onClose, goal }: GoalSheetProps) {
           targetCents: goal.targetCents,
           savedCents: goal.savedCents,
           deadline: goal.deadline ?? undefined,
+          icon: goal.icon ?? '',
         })
       } else {
-        reset({ name: '', targetCents: 0, savedCents: 0, deadline: undefined })
+        reset({ name: '', targetCents: 0, savedCents: 0, deadline: undefined, icon: '' })
       }
     }
   }, [open, goal, reset])
@@ -74,6 +75,8 @@ export function GoalSheet({ open, onClose, goal }: GoalSheetProps) {
     const payload: GoalFormData = {
       ...data,
       deadline: data.deadline && data.deadline.length > 0 ? data.deadline : undefined,
+      // Normaliza string vazia para undefined (não grava '' em Goal.icon).
+      icon: data.icon && data.icon.trim().length > 0 ? data.icon.trim() : undefined,
     }
     startTransition(async () => {
       const result = isEditing
@@ -100,6 +103,20 @@ export function GoalSheet({ open, onClose, goal }: GoalSheetProps) {
         {errors.name && (
           <p className="text-sm text-destructive" role="alert">{errors.name.message}</p>
         )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="goal-icon" className="text-sm font-medium text-text-primary">
+          Emoji (opcional)
+        </Label>
+        <Input
+          id="goal-icon"
+          type="text"
+          maxLength={4}
+          placeholder="🏖️"
+          className="min-h-[44px] w-20 text-center text-xl"
+          {...register('icon')}
+        />
       </div>
 
       <div className="space-y-1.5">
