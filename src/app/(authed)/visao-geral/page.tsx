@@ -48,19 +48,18 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
 
   const isCasa = empresaIdContexto === null
 
-  // Preserva o contexto de mês/empresa nos atalhos para a aba de edição em
-  // Lançamentos (links de navegação — permitidos na Visão Geral, UI-SPEC).
+  // Preserva o contexto de mês/empresa nos atalhos (links de navegação —
+  // permitidos na Visão Geral, UI-SPEC). Contas fixas e Limites agora são páginas
+  // próprias (quick 261209-dg9): deep-link direto, sem ?aba=, só preservando o mês.
   const contextParams = new URLSearchParams()
   if (month) contextParams.set('month', month)
   if (empresaId) contextParams.set('empresaId', empresaId)
   const contextSuffix = contextParams.toString()
-    ? `&${contextParams.toString()}`
+    ? `?${contextParams.toString()}`
     : ''
-  const editarContasFixasHref = `/lancamentos?aba=contas-fixas${contextSuffix}`
-  // Contrato de deep-link renomeado (UI-SPEC §3): a aba passa a se chamar
-  // "limites" em 12-03; ambos os planos usam a mesma string ?aba=limites.
-  const definirLimitesHref = `/lancamentos?aba=limites${contextSuffix}`
-  const verMetasHref = `/metas${contextSuffix ? `?${contextSuffix.slice(1)}` : ''}`
+  const editarContasFixasHref = `/contas-fixas${contextSuffix}`
+  const definirLimitesHref = `/limites${contextSuffix}`
+  const verMetasHref = `/metas${contextSuffix}`
 
   // A renda familiar por origem é um conceito da Casa (D-04): só carrega e só
   // renderiza no contexto Casa; no contexto de empresa a Visão Geral mostra o

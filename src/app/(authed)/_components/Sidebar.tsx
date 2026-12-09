@@ -13,6 +13,8 @@ import { useState } from 'react'
 import {
   LayoutDashboard,
   ArrowLeftRight,
+  Receipt,
+  Gauge,
   Target,
   Calendar,
   FileText,
@@ -33,6 +35,8 @@ const navItems: NavItem[] = [
   { label: 'Visão geral', href: '/visao-geral', icon: LayoutDashboard, group: 'Principal' },
   { label: 'Lançamentos', href: '/lancamentos', icon: ArrowLeftRight, group: 'Principal' },
   // CASA
+  { label: 'Contas fixas', href: '/contas-fixas', icon: Receipt, group: 'CASA' },
+  { label: 'Limites', href: '/limites', icon: Gauge, group: 'CASA' },
   { label: 'Metas', href: '/metas', icon: Target, group: 'CASA' },
   // GERAL
   { label: 'Calendário', href: '/calendario', icon: Calendar, group: 'GERAL' },
