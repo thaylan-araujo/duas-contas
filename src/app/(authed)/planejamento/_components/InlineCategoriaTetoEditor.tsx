@@ -6,8 +6,10 @@
 // Fase 12: vocabulário "limite" (não "teto") — "Definir limite de <categoria>"
 // quando sem limite; "Limite R$ X" quando definido.
 import { useState, useTransition } from 'react'
+import { X } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatBRL } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import {
   saveCategoriaTetoAction,
   clearCategoriaTetoAction,
@@ -60,18 +62,52 @@ export function InlineCategoriaTetoEditor({
   }
 
   if (!editing) {
+    // Classe base de pill (coesa com o app): alvo ≥44px, só tokens, dark-safe.
+    const pillBase =
+      'min-h-[44px] inline-flex items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors'
+
+    // SEM limite: pill discreto que entra em edição.
+    if (limitCents === null) {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(true)
+            setRawValue('')
+          }}
+          className={cn(pillBase, 'text-text-secondary hover:border-casa hover:text-casa')}
+        >
+          {`Definir limite de ${categoryName}`}
+        </button>
+      )
+    }
+
+    // COM limite: pill de edição inline + botão de remover ao lado.
     return (
-      <button
-        onClick={() => {
-          setEditing(true)
-          setRawValue('')
-        }}
-        className="min-h-[44px] cursor-pointer border-none bg-transparent p-0 font-mono text-sm font-medium text-text-secondary hover:underline"
-      >
-        {limitCents !== null
-          ? `Limite ${formatBRL(limitCents)}`
-          : `Definir limite de ${categoryName}`}
-      </button>
+      <div className="inline-flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(true)
+            setRawValue('')
+          }}
+          className={cn(pillBase, 'font-mono text-casa hover:border-casa')}
+        >
+          {`Limite ${formatBRL(limitCents)}`}
+        </button>
+        <button
+          type="button"
+          aria-label={`Remover limite de ${categoryName}`}
+          onClick={() => {
+            startTransition(async () => {
+              await clearCategoriaTetoAction(month, categoryId)
+            })
+          }}
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-destructive/10 hover:text-destructive"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
     )
   }
 
