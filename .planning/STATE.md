@@ -155,8 +155,9 @@ None.
 | 261209-lui | Limites: botão "Remover" visível + revalidar /limites + botões (pills) mais bonitos | 2026-12-09 | 4caadc5 | [261209-lui-limites-botao-remover-limite-revalidar-l](./quick/261209-lui-limites-botao-remover-limite-revalidar-l/) |
 | 261209-m3e | Limites: prefixar "gastei" no valor quando sem limite (clareza gasto × limite) | 2026-12-09 | 895670e | [261209-m3e-limites-prefixar-gastei-no-valor-quando-](./quick/261209-m3e-limites-prefixar-gastei-no-valor-quando-/) |
 | 261209-mjo | Relatório: comparativo mês atual × mês anterior (receita/despesa/saldo + variação por categoria) | 2026-12-09 | d062d88 | [261209-mjo-relatorio-bloco-de-comparacao-mes-atual-](./quick/261209-mjo-relatorio-bloco-de-comparacao-mes-atual-/) |
+| 261209-nvq | Calendário de vencimentos (Casa): grade do mês + detalhe do dia + marcar pago | 2026-12-09 | 904b2f3 | [261209-nvq-calendario-de-vencimentos-grade-do-mes-c](./quick/261209-nvq-calendario-de-vencimentos-grade-do-mes-c/) |
 
-*Last activity: 2026-12-09 — Relatório: comparativo mês anterior (quick 261209-mjo, verificado)*
+*Last activity: 2026-12-09 — Calendário de vencimentos (quick 261209-nvq, verificado)*
 
 ---
 
