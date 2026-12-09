@@ -691,7 +691,9 @@ Plans:
   2. No escuro, fundo, cartões, texto e bordas trocam para a paleta escura mantendo contraste legível
   3. As cores de contexto Casa (azul) e Empresa (laranja) e as semânticas (positivo/atenção/despesa) continuam distinguíveis no escuro
 
-**Plans**: TBD
+**Plans**: 2 plans
+- [ ] 37-01-PLAN.md — refatorar globals.css p/ :root/.dark + @theme inline via var() + paleta dark (claro inalterado)
+- [ ] 37-02-PLAN.md — ThemeToggle sol/lua na TopBar + persistência (localStorage) + script no-flash no layout
 **UI hint**: yes
 
 ### Phase 24: Relatórios dedicados da Casa
