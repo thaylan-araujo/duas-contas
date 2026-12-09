@@ -28,6 +28,14 @@ import { MaioresGastosCard } from '@/app/(authed)/visao-geral/_components/Maiore
 import { getEvolucaoMensal } from './_lib/service'
 import { EntradasSaidasChart } from './_components/EntradasSaidasChart'
 import { EvolucaoMensalChart } from './_components/EvolucaoMensalChart'
+// Comparação mês atual × mês anterior (quick 261209-mjo).
+import { montarMesesAte, rotuloMesAno } from './_lib/evolucao'
+import { compararValores } from './_lib/comparativo'
+import {
+  ComparativoMesAnteriorCard,
+  type LinhaComparacao,
+  type CategoriaVariacao,
+} from './_components/ComparativoMesAnteriorCard'
 
 // Cores semânticas por hex (tokens do globals.css) — usadas no style inline do
 // Resumo (texto), onde classes dinâmicas não são práticas. Cor nunca é o único
@@ -50,17 +58,97 @@ export default async function RelatorioPage({ searchParams }: PageProps) {
   const userId = user!.id
   const currentMonth = month ?? new Date().toISOString().slice(0, 7)
 
+  // Mês anterior: montarMesesAte valida 'YYYY-MM' e trata a virada de ano via
+  // date-fns — [0] é o anterior, [1] o atual (T-mjo-01). Sem hand-roll de mês/ano.
+  const mesAnterior = montarMesesAte(currentMonth, 2)[0]
+
   // Carrega os dados em paralelo — Casa-only (empresaId default null), por userId.
-  const [entradasCents, despesasCents, categorySpending, evolucao] =
-    await Promise.all([
-      getTotalEntradas(userId, currentMonth),
-      getTotalSpent(userId, currentMonth),
-      getCategorySpending(userId, currentMonth),
-      getEvolucaoMensal(userId, 6, currentMonth),
-    ])
+  // Inclui o mês anterior reusando as MESMAS funções (sem agregação nova, T-mjo-02).
+  const [
+    entradasCents,
+    despesasCents,
+    categorySpending,
+    evolucao,
+    entradasAntCents,
+    despesasAntCents,
+    categorySpendingAnterior,
+  ] = await Promise.all([
+    getTotalEntradas(userId, currentMonth),
+    getTotalSpent(userId, currentMonth),
+    getCategorySpending(userId, currentMonth),
+    getEvolucaoMensal(userId, 6, currentMonth),
+    getTotalEntradas(userId, mesAnterior),
+    getTotalSpent(userId, mesAnterior),
+    getCategorySpending(userId, mesAnterior),
+  ])
 
   const saldoCents = entradasCents - despesasCents
   const positivo = saldoCents >= 0
+
+  // Derivações em memória do bloco de comparação (quick 261209-mjo).
+  const saldoAnteriorCents = entradasAntCents - despesasAntCents
+
+  const linhasComparacao: LinhaComparacao[] = [
+    {
+      tipo: 'receita',
+      rotulo: 'Receita',
+      atualCents: entradasCents,
+      comparacao: compararValores(entradasCents, entradasAntCents),
+    },
+    {
+      tipo: 'despesa',
+      rotulo: 'Despesa',
+      atualCents: despesasCents,
+      comparacao: compararValores(despesasCents, despesasAntCents),
+    },
+    {
+      tipo: 'saldo',
+      rotulo: 'Saldo',
+      atualCents: saldoCents,
+      comparacao: compararValores(saldoCents, saldoAnteriorCents),
+    },
+  ]
+
+  // Full-join das categorias (atual × anterior) por categoryId — categorias
+  // presentes só em um dos meses contam 0 do outro. Ordena por |delta| desc, top 4.
+  const mapaCategorias = new Map<
+    string,
+    { name: string; atual: number; anterior: number }
+  >()
+  for (const c of categorySpending) {
+    mapaCategorias.set(c.categoryId, {
+      name: c.name,
+      atual: c.totalCents,
+      anterior: 0,
+    })
+  }
+  for (const c of categorySpendingAnterior) {
+    const existente = mapaCategorias.get(c.categoryId)
+    if (existente) {
+      existente.anterior = c.totalCents
+    } else {
+      // Só no mês anterior → usa o name do anterior.
+      mapaCategorias.set(c.categoryId, {
+        name: c.name,
+        atual: 0,
+        anterior: c.totalCents,
+      })
+    }
+  }
+  const categoriasVariacao: CategoriaVariacao[] = Array.from(
+    mapaCategorias.entries()
+  )
+    .map(([categoryId, v]) => ({
+      categoryId,
+      name: v.name,
+      deltaCents: v.atual - v.anterior,
+    }))
+    .filter((c) => c.deltaCents !== 0)
+    .sort((a, b) => Math.abs(b.deltaCents) - Math.abs(a.deltaCents))
+    .slice(0, 4)
+
+  const mesAnteriorSemDados = entradasAntCents === 0 && despesasAntCents === 0
+  const rotuloAnterior = rotuloMesAno(mesAnterior)
 
   return (
     <div className="flex flex-col gap-6">
@@ -121,6 +209,15 @@ export default async function RelatorioPage({ searchParams }: PageProps) {
             </div>
           </dl>
         </section>
+
+        {/* Bloco "Comparado a <mês anterior>" (quick 261209-mjo) — logo após o
+            Resumo. Dados do mês anterior carregados no mesmo Promise.all. */}
+        <ComparativoMesAnteriorCard
+          rotuloMesAnterior={rotuloAnterior}
+          linhas={linhasComparacao}
+          categorias={categoriasVariacao}
+          mesAnteriorSemDados={mesAnteriorSemDados}
+        />
 
         {/* Bloco 2 — Entradas × Saídas (gráfico de barras, client). */}
         <EntradasSaidasChart
