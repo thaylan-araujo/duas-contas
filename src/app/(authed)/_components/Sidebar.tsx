@@ -18,6 +18,7 @@ import {
   Target,
   Calendar,
   FileText,
+  Wallet,
   PanelLeftClose,
   PanelLeft,
 } from 'lucide-react'
@@ -36,6 +37,7 @@ const navItems: NavItem[] = [
   { label: 'Lançamentos', href: '/lancamentos', icon: ArrowLeftRight, group: 'Principal' },
   // CASA
   { label: 'Contas fixas', href: '/contas-fixas', icon: Receipt, group: 'CASA' },
+  { label: 'A pagar', href: '/a-pagar', icon: Wallet, group: 'CASA' },
   { label: 'Limites', href: '/limites', icon: Gauge, group: 'CASA' },
   { label: 'Metas', href: '/metas', icon: Target, group: 'CASA' },
   // GERAL

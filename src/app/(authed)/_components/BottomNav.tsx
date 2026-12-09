@@ -13,6 +13,7 @@ import {
   FileText,
   Receipt,
   Gauge,
+  Wallet,
 } from 'lucide-react'
 import {
   Sheet,
@@ -37,6 +38,7 @@ const primaryItems: NavItem[] = [
 // CASA que não estão na barra (Contas fixas, Limites) + os GERAIS.
 const sheetItems: NavItem[] = [
   { label: 'Contas fixas', href: '/contas-fixas', icon: Receipt },
+  { label: 'A pagar', href: '/a-pagar', icon: Wallet },
   { label: 'Limites', href: '/limites', icon: Gauge },
   { label: 'Calendário', href: '/calendario', icon: Calendar },
   { label: 'Relatório mensal', href: '/relatorio', icon: FileText },

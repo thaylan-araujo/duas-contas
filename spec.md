@@ -65,6 +65,7 @@ São 9 telas. Um menu lateral fixo agrupa as telas em Visão geral, Casa, Empres
 
 - Botão no topo para alternar entre **Casa** e **Empresa**.
 - **Casa:** cartões com teto do mês, total planejado, folga e gasto até hoje. Mostra também barras de para onde vai o dinheiro, por categoria, e um gráfico de gasto semana a semana.
+- **A pagar (Casa):** tela dedicada que mostra "quanto já paguei × quanto falta pagar neste mês" e lista o que falta, ordenado por vencimento, com destaque de vencido e "marcar pago" por linha. Rota `/a-pagar`, acessível pelo menu.
 - **Empresa:** cartões com faturamento, DAS do mês, parcelas de dívidas e sobra para pró-labore. Mostra o "caminho do dinheiro" (faturamento → impostos → dívidas → caixa → pró-labore para a casa) e uma tabela de compromissos.
 - Botão "+ Novo lançamento" sempre visível.
 
