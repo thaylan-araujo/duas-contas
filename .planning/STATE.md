@@ -152,8 +152,9 @@ None.
 | 261209-j5u | Tela "A pagar" (Casa): pago × a pagar no mês + lista por vencimento + item de menu | 2026-12-09 | 9152f49 | [261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l](./quick/261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l/) |
 | 261209-jj4 | Alertas de limite: cor nas categorias (80%/100%) + card "Atenção aos limites" na Visão Geral | 2026-12-09 | 74d7430 | [261209-jj4-alertas-de-limite-cor-nas-categorias-80-](./quick/261209-jj4-alertas-de-limite-cor-nas-categorias-80-/) |
 | 261209-ju7 | Projeção de fechamento do mês: card "Projeção do mês" na Visão Geral (Casa) | 2026-12-09 | 55a5327 | [261209-ju7-projecao-de-fechamento-do-mes-card-na-vi](./quick/261209-ju7-projecao-de-fechamento-do-mes-card-na-vi/) |
+| 261209-lui | Limites: botão "Remover" visível + revalidar /limites + botões (pills) mais bonitos | 2026-12-09 | 4caadc5 | [261209-lui-limites-botao-remover-limite-revalidar-l](./quick/261209-lui-limites-botao-remover-limite-revalidar-l/) |
 
-*Last activity: 2026-12-09 — Concluída a Projeção de fechamento (quick 261209-ju7, verificada)*
+*Last activity: 2026-12-09 — Limites: botão Remover + pills (quick 261209-lui)*
 
 ---
 
