@@ -99,7 +99,15 @@ export function LoginForm() {
           width={179}
           height={36}
           priority
-          className="h-9 w-auto"
+          className="logo-claro h-9 w-auto"
+        />
+        <Image
+          src="/brand/Logo_Colorida_Fundo_Escuro.png"
+          alt="Organiza+"
+          width={179}
+          height={36}
+          priority
+          className="logo-escuro h-9 w-auto"
         />
         <p className="text-sm text-text-secondary mt-2">
           Sua vida financeira em ordem.

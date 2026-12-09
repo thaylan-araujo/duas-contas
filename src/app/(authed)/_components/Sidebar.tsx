@@ -108,7 +108,15 @@ export function Sidebar({ email }: SidebarProps) {
               width={139}
               height={28}
               priority
-              className="h-7 w-auto"
+              className="logo-claro h-7 w-auto"
+            />
+            <Image
+              src="/brand/Logo_Colorida_Fundo_Escuro.png"
+              alt="Organiza+"
+              width={139}
+              height={28}
+              priority
+              className="logo-escuro h-7 w-auto"
             />
           </Link>
         )}

@@ -198,3 +198,15 @@
   --radius-control: 12px;  /* botões e campos → rounded-control */
   --radius-badge: 8px;     /* selos pequenos → rounded-badge */
 }
+
+/* Fase 37 — Logo por tema: versão colorida (texto navy) no claro; versão de
+   fundo escuro (texto claro) no escuro. Evita o wordmark navy sumir no dark. */
+.logo-escuro {
+  display: none;
+}
+.dark .logo-claro {
+  display: none;
+}
+.dark .logo-escuro {
+  display: inline-block;
+}
