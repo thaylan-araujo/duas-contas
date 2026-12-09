@@ -154,8 +154,9 @@ None.
 | 261209-ju7 | Projeção de fechamento do mês: card "Projeção do mês" na Visão Geral (Casa) | 2026-12-09 | 55a5327 | [261209-ju7-projecao-de-fechamento-do-mes-card-na-vi](./quick/261209-ju7-projecao-de-fechamento-do-mes-card-na-vi/) |
 | 261209-lui | Limites: botão "Remover" visível + revalidar /limites + botões (pills) mais bonitos | 2026-12-09 | 4caadc5 | [261209-lui-limites-botao-remover-limite-revalidar-l](./quick/261209-lui-limites-botao-remover-limite-revalidar-l/) |
 | 261209-m3e | Limites: prefixar "gastei" no valor quando sem limite (clareza gasto × limite) | 2026-12-09 | 895670e | [261209-m3e-limites-prefixar-gastei-no-valor-quando-](./quick/261209-m3e-limites-prefixar-gastei-no-valor-quando-/) |
+| 261209-mjo | Relatório: comparativo mês atual × mês anterior (receita/despesa/saldo + variação por categoria) | 2026-12-09 | d062d88 | [261209-mjo-relatorio-bloco-de-comparacao-mes-atual-](./quick/261209-mjo-relatorio-bloco-de-comparacao-mes-atual-/) |
 
-*Last activity: 2026-12-09 — Limites: rótulo "gastei" quando sem limite (quick 261209-m3e)*
+*Last activity: 2026-12-09 — Relatório: comparativo mês anterior (quick 261209-mjo, verificado)*
 
 ---
 
