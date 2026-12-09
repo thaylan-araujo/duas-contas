@@ -1,60 +1,185 @@
 /* src/app/globals.css */
 @import "tailwindcss";
 
-@theme inline {
-  /* Design tokens — paleta Organiza+ (manual da marca, pág. 4).
-     Mesmos nomes de token do projeto; só os valores mudaram. */
-  --color-bg: #FAF8F4;          /* off-white */
-  --color-card: #FFFFFF;
-  --color-border: #E7E1D6;      /* borda levemente quente, separa card do off-white */
-  --color-text-primary: #0B1F4B; /* azul profundo */
-  --color-text-secondary: #5B6675;
-  --color-casa: #0F4DB6;        /* azul principal */
-  --color-casa-light: #DEEAFF;  /* tinta clara do azul */
-  --color-empresa: #B45309;
-  --color-empresa-light: #FDEBD8;
-  --color-positive: #0F766E;
-  --color-warning: #8A3A06;
+/* ============================================================
+   Tokens crus — padrão tema claro/escuro por classe (UI-SPEC §1).
+   Os valores de COR vivem em :root (claro) e .dark (escuro) como
+   variáveis cruas SEM o prefixo --color-. O @theme inline (abaixo)
+   só referencia essas vars via var(), para que a classe .dark no
+   <html> troque TODA a UI de uma vez, sem dark: em cada componente.
+   ============================================================ */
+
+/* ---------- TEMA CLARO (valores atuais — NÃO mudar) ----------
+   paleta Organiza+ (manual da marca, pág. 4). */
+:root {
+  --bg: #FAF8F4;          /* off-white */
+  --card: #FFFFFF;
+  --border: #E7E1D6;      /* borda levemente quente, separa card do off-white */
+  --text-primary: #0B1F4B; /* azul profundo */
+  --text-secondary: #5B6675;
+  --casa: #0F4DB6;        /* azul principal */
+  --casa-light: #DEEAFF;  /* tinta clara do azul */
+  --empresa: #B45309;
+  --empresa-light: #FDEBD8;
+  --positive: #0F766E;
+  --warning: #8A3A06;
 
   /* Destaque dourado — SÓ para realces visuais, NUNCA em status (manual pág. 7). */
-  --color-dourado: #E2B86F;
-  --color-dourado-light: #F5E7CC;
+  --dourado: #E2B86F;
+  --dourado-light: #F5E7CC;
   /* Neutro extra (uso futuro) */
-  --color-areia: #F5EDE3;
+  --areia: #F5EDE3;
 
   /* Paleta fixa de cores de empresa (UI-SPEC §Color). O par "laranja" reutiliza
-     os tokens --color-empresa / --color-empresa-light acima. */
-  --color-empresa-verde: #0F766E;
-  --color-empresa-verde-light: #D7EFE9;
-  --color-empresa-roxo: #6D28D9;
-  --color-empresa-roxo-light: #EDE4FD;
-  --color-empresa-rosa: #BE185D;
-  --color-empresa-rosa-light: #FBE0ED;
-  --color-empresa-ambar: #A16207;
-  --color-empresa-ambar-light: #FBEFD0;
-  --color-empresa-cinza: #475569;
-  --color-empresa-cinza-light: #E2E8F0;
+     os tokens --empresa / --empresa-light acima. */
+  --empresa-verde: #0F766E;
+  --empresa-verde-light: #D7EFE9;
+  --empresa-roxo: #6D28D9;
+  --empresa-roxo-light: #EDE4FD;
+  --empresa-rosa: #BE185D;
+  --empresa-rosa-light: #FBE0ED;
+  --empresa-ambar: #A16207;
+  --empresa-ambar-light: #FBEFD0;
+  --empresa-cinza: #475569;
+  --empresa-cinza-light: #E2E8F0;
 
   /* Aliases dos tokens padrão do shadcn/ui, mapeados para a paleta do projeto.
      Sem eles, componentes de painel (Sheet, Dialog, DropdownMenu, Select) ficam
      com fundo transparente sobre a cortina preta — aparecendo "tudo preto". */
-  --color-background: #FFFFFF;
-  --color-foreground: #0B1F4B;
-  --color-card-foreground: #0B1F4B;
-  --color-popover: #FFFFFF;
-  --color-popover-foreground: #0B1F4B;
-  --color-primary: #0F4DB6;
-  --color-primary-foreground: #FFFFFF;
-  --color-secondary: #FAF8F4;
-  --color-secondary-foreground: #0B1F4B;
-  --color-muted: #FAF8F4;
-  --color-muted-foreground: #5B6675;
-  --color-accent: #FAF8F4;
-  --color-accent-foreground: #0B1F4B;
-  --color-destructive: #DC2626;
-  --color-destructive-foreground: #FFFFFF;
-  --color-input: #E7E1D6;
-  --color-ring: #0F4DB6;
+  --background: #FFFFFF;
+  --foreground: #0B1F4B;
+  --card-foreground: #0B1F4B;
+  --popover: #FFFFFF;
+  --popover-foreground: #0B1F4B;
+  --primary: #0F4DB6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FAF8F4;
+  --secondary-foreground: #0B1F4B;
+  --muted: #FAF8F4;
+  --muted-foreground: #5B6675;
+  --accent: #FAF8F4;
+  --accent-foreground: #0B1F4B;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --input: #E7E1D6;
+  --ring: #0F4DB6;
+}
+
+/* ---------- TEMA ESCURO (UI-SPEC §2 — ativado por .dark no <html>) ----------
+   O toggle vem na Fatia 37-02; aqui só definimos os valores escuros.
+   Mesmas vars cruas do :root, agora com a paleta escura. */
+.dark {
+  --bg: #0B1220;          /* canvas escuro */
+  --card: #141C2E;        /* superfície de card */
+  --border: #243049;
+  --text-primary: #EEF2F8;
+  --text-secondary: #94A3B8;
+  --casa: #4F8EEB;        /* azul suave */
+  --casa-light: #1C2A47;  /* pílula/realce ativo no escuro */
+  /* Empresa está oculta no app Casa-only. Versões escuras equivalentes
+     (tons mais claros/dessaturados sobre fundo escuro) p/ manter contraste. */
+  --empresa: #F0923E;
+  --empresa-light: #3A2A14;
+  --positive: #34D399;
+  --warning: #FBBF24;
+
+  /* Dourado mantém o tom da marca; o "light" vira superfície âmbar ESCURA
+     (não usar o #F5E7CC claro no escuro). */
+  --dourado: #E2B86F;
+  --dourado-light: #3A2E18;
+  /* Neutro extra: superfície secundária escura. */
+  --areia: #1A2338;
+
+  /* Paleta de empresa no escuro: cor do traço mais clara, "light" = superfície escura. */
+  --empresa-verde: #34D399;
+  --empresa-verde-light: #10251F;
+  --empresa-roxo: #A78BFA;
+  --empresa-roxo-light: #241B3A;
+  --empresa-rosa: #F472B6;
+  --empresa-rosa-light: #351424;
+  --empresa-ambar: #FBBF24;
+  --empresa-ambar-light: #30260F;
+  --empresa-cinza: #94A3B8;
+  --empresa-cinza-light: #1E2A3D;
+
+  /* Aliases shadcn no escuro (UI-SPEC §2):
+     background/popover = card; foreground/*-foreground = text-primary;
+     primary/ring = casa; input/border = border; secondary/muted/accent = #1A2338. */
+  --background: #141C2E;
+  --foreground: #EEF2F8;
+  --card-foreground: #EEF2F8;
+  --popover: #141C2E;
+  --popover-foreground: #EEF2F8;
+  --primary: #4F8EEB;
+  --primary-foreground: #0B1220;   /* texto escuro sobre o azul suave (contraste AA) */
+  --secondary: #1A2338;
+  --secondary-foreground: #EEF2F8;
+  --muted: #1A2338;
+  --muted-foreground: #94A3B8;
+  --accent: #1A2338;
+  --accent-foreground: #EEF2F8;
+  --destructive: #F87171;
+  --destructive-foreground: #0B1220;
+  --input: #243049;
+  --ring: #4F8EEB;
+}
+
+@theme inline {
+  /* Mapeia cada token --color-* (nomes INALTERADOS — não quebrar componentes)
+     para a var crua correspondente de :root/.dark. Como o @theme inline INLINA
+     o resultado, usar var() aqui faz a utility compilar para var(--<raw>),
+     e a classe .dark troca os valores em tempo real. */
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-casa: var(--casa);
+  --color-casa-light: var(--casa-light);
+  --color-empresa: var(--empresa);
+  --color-empresa-light: var(--empresa-light);
+  --color-positive: var(--positive);
+  --color-warning: var(--warning);
+
+  /* Destaque dourado — SÓ para realces visuais, NUNCA em status (manual pág. 7). */
+  --color-dourado: var(--dourado);
+  --color-dourado-light: var(--dourado-light);
+  /* Neutro extra (uso futuro) */
+  --color-areia: var(--areia);
+
+  /* Paleta fixa de cores de empresa (UI-SPEC §Color). O par "laranja" reutiliza
+     os tokens --color-empresa / --color-empresa-light acima. */
+  --color-empresa-verde: var(--empresa-verde);
+  --color-empresa-verde-light: var(--empresa-verde-light);
+  --color-empresa-roxo: var(--empresa-roxo);
+  --color-empresa-roxo-light: var(--empresa-roxo-light);
+  --color-empresa-rosa: var(--empresa-rosa);
+  --color-empresa-rosa-light: var(--empresa-rosa-light);
+  --color-empresa-ambar: var(--empresa-ambar);
+  --color-empresa-ambar-light: var(--empresa-ambar-light);
+  --color-empresa-cinza: var(--empresa-cinza);
+  --color-empresa-cinza-light: var(--empresa-cinza-light);
+
+  /* Aliases dos tokens padrão do shadcn/ui, mapeados para a paleta do projeto.
+     Sem eles, componentes de painel (Sheet, Dialog, DropdownMenu, Select) ficam
+     com fundo transparente sobre a cortina preta — aparecendo "tudo preto". */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
   /* Fonts wired from next/font CSS variables (Organiza+: Inter).
      Inter em tudo (manual pág. 6 — aplicação digital): interface, números
