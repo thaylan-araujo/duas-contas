@@ -32,6 +32,14 @@ import {
   type EmpresaInfo,
   type LinhaRendaPorOrigem,
 } from './renda-familiar'
+// Projeção de fechamento (Casa-only, Quick 261209-ju7): reaproveita a função de
+// "falta pagar" da tela "A pagar" (sem query de gasto nova) e a função pura.
+import { getFaltaPagarCasa } from '@/app/(authed)/a-pagar/_lib/service'
+import { somaFaltaPagar, type LinhaAPagar } from '@/app/(authed)/a-pagar/_lib/a-pagar'
+import {
+  projetarFechamento,
+  type ResultadoProjecao,
+} from './projecao-fechamento'
 
 /**
  * Orchestrates all dashboard data fetches in parallel.
@@ -85,6 +93,7 @@ export async function loadDashboardData(
     contasPagoCents,
     variavelSpending,
     budgets,
+    faltaPagarLinhas,
   ] = isCasa
     ? await Promise.all([
         getEmAbertoCasa(userId, month),
@@ -93,6 +102,9 @@ export async function loadDashboardData(
         getContaCategorySpending(userId, month),
         getVariavelCategorySpending(userId, month),
         getCategoryBudgets(userId, month),
+        // "Falta pagar" (saídas EM_ABERTO da Casa) — função já escopada por userId
+        // da tela "A pagar"; NÃO cria query de gasto nova.
+        getFaltaPagarCasa(userId, month),
       ])
     : [
         [] as EmAbertoLinha[],
@@ -101,6 +113,7 @@ export async function loadDashboardData(
         0,
         [] as Array<{ categoryId: string; name: string; totalCents: number }>,
         new Map<string, number>(),
+        [] as LinhaAPagar[],
       ]
 
   // comprometido = gasto real PAGO (totalSpent) + em aberto (valor certo ou
@@ -170,6 +183,27 @@ export async function loadDashboardData(
   // O botão "gerar contas do mês" só é útil quando o usuário tem fixas cadastradas.
   const temFixasCadastradas = isCasa && fixedAccounts.length > 0
 
+  // Projeção de fechamento (Casa-only, Quick 261209-ju7). "hoje"/diasDecorridos/
+  // mesEhAtual usam o relógio LOCAL (new Date()) — NÃO as datas @db.Date (que
+  // vêm em UTC e "pulariam um dia" no Brasil). diasNoMes vem do month selecionado.
+  const [anoSel, mesSel] = month.split('-').map(Number)
+  const hoje = new Date()
+  const diasNoMes = new Date(anoSel, mesSel, 0).getDate()
+  const mesEhAtual =
+    hoje.getFullYear() === anoSel && hoje.getMonth() + 1 === mesSel
+  const diasDecorridos = mesEhAtual ? hoje.getDate() : diasNoMes
+  const projecao: ResultadoProjecao | null = isCasa
+    ? projetarFechamento({
+        dinheiroMesCents,
+        jaPagoCents: totalSpentCents,
+        variavelPagoCents,
+        faltaPagarCents: somaFaltaPagar(faltaPagarLinhas),
+        diasDecorridos,
+        diasNoMes,
+        mesEhAtual,
+      })
+    : null
+
   return {
     dinheiroMesCents,
     totalSpentCents,
@@ -187,6 +221,10 @@ export async function loadDashboardData(
     temFixasCadastradas,
     // Bloco "Variável" (Fase 12): só categorias VARIAVEL com status vs. teto.
     variavelCategorias,
+    // Projeção de fechamento (Casa-only). No contexto empresa projecao = null.
+    projecao,
+    mesEhAtual,
+    diasDecorridos,
   }
 }
 

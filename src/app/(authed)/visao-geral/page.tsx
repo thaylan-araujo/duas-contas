@@ -30,6 +30,8 @@ import { ResumoMesBar } from './_components/ResumoMesBar'
 import { CardColapsavel } from './_components/CardColapsavel'
 import { MaioresGastosCard } from './_components/MaioresGastosCard'
 import { OcultarValoresProvider } from './_components/OcultarValoresContext'
+// 📈 Projeção do mês (Casa-only, Quick 261209-ju7) — card abaixo do "Posso gastar".
+import { ProjecaoFechamentoCard } from './_components/ProjecaoFechamentoCard'
 
 interface PageProps {
   searchParams: Promise<{ month?: string; empresaId?: string }>
@@ -87,6 +89,9 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
       contasFixasLinhas,
       temFixasCadastradas,
       variavelCategorias,
+      projecao,
+      mesEhAtual,
+      diasDecorridos,
     },
     rendaFamiliar,
     acompanhamento,
@@ -148,6 +153,13 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
   // gastar" (decisão travada 08/12). "Maiores gastos" (MaioresGastosCard) já usa
   // o CardColapsavel internamente — não embrulhar de novo. Nenhuma lógica/dado
   // dos filhos é alterada.
+  // Mês por extenso (ex.: "dezembro") para a frase da Projeção do mês — date-fns
+  // + ptBR já importados no topo. O card é Casa-only (projecao != null).
+  const [anoMes, mesMes] = currentMonth.split('-').map(Number)
+  const mesPorExtenso = format(new Date(anoMes, mesMes - 1, 1), 'MMMM', {
+    locale: ptBR,
+  })
+
   return (
     <OcultarValoresProvider>
       <div className="flex flex-col gap-6">
@@ -188,6 +200,18 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
               />
             </CardColapsavel>
           </div>
+
+          {/* Projeção do mês — logo abaixo do "Posso gastar" (Casa-only). */}
+          {projecao && (
+            <div className="mb-6 break-inside-avoid">
+              <ProjecaoFechamentoCard
+                projecaoFechamentoCents={projecao.projecaoFechamentoCents}
+                mesEhAtual={mesEhAtual}
+                diasDecorridos={diasDecorridos}
+                mesPorExtenso={mesPorExtenso}
+              />
+            </div>
+          )}
 
           {/* Maiores gastos — rosca + lista (já é um CardColapsavel). */}
           <div className="mb-6 break-inside-avoid">
