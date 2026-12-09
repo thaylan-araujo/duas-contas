@@ -150,8 +150,9 @@ None.
 | 261208-ief | Visão Geral: contas fixas vira prévia + "Ver todas" em modal | 2026-12-08 | 1e491d1 | [261208-ief-contas-fixas-na-visao-geral-previa-ver-m](./quick/261208-ief-contas-fixas-na-visao-geral-previa-ver-m/) |
 | 261208-ls5 | Rebrand Organiza+ (paleta, fontes Inter/Montserrat, logo, ícones, nome) | 2026-12-08 | 1313c35 | [261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom](./quick/261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom/) |
 | 261209-j5u | Tela "A pagar" (Casa): pago × a pagar no mês + lista por vencimento + item de menu | 2026-12-09 | 9152f49 | [261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l](./quick/261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l/) |
+| 261209-jj4 | Alertas de limite: cor nas categorias (80%/100%) + card "Atenção aos limites" na Visão Geral | 2026-12-09 | 74d7430 | [261209-jj4-alertas-de-limite-cor-nas-categorias-80-](./quick/261209-jj4-alertas-de-limite-cor-nas-categorias-80-/) |
 
-*Last activity: 2026-12-09 — Concluída a tela "A pagar" (quick 261209-j5u, verificada)*
+*Last activity: 2026-12-09 — Concluídos Alertas de limite (quick 261209-jj4, verificada)*
 
 ---
 
