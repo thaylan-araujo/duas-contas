@@ -6,7 +6,7 @@ current_phase: 28
 current_phase_name: Organizze
 status: In Progress
 stopped_at: Completed 28-02-PLAN.md (filtros em chip bar único) — falta 28-03
-last_updated: "2026-12-09T16:59:51.327Z"
+last_updated: "2026-12-09T18:28:27.573Z"
 last_activity: 2026-12-08
 last_activity_desc: Executada a Fatia 2 da Fase 28 (FilterBar como chip bar único)
 progress:
@@ -113,7 +113,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T16:59:46.368Z
+**Last session:** 2026-12-09T18:28:27.543Z
 **Stopped at:** Roadmap v3.0 criado (Fases 27–31 apendadas; VISFID-01..05 mapeados)
 **Resume file:** None
 
@@ -151,8 +151,9 @@ None.
 | 261208-ls5 | Rebrand Organiza+ (paleta, fontes Inter/Montserrat, logo, ícones, nome) | 2026-12-08 | 1313c35 | [261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom](./quick/261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom/) |
 | 261209-j5u | Tela "A pagar" (Casa): pago × a pagar no mês + lista por vencimento + item de menu | 2026-12-09 | 9152f49 | [261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l](./quick/261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l/) |
 | 261209-jj4 | Alertas de limite: cor nas categorias (80%/100%) + card "Atenção aos limites" na Visão Geral | 2026-12-09 | 74d7430 | [261209-jj4-alertas-de-limite-cor-nas-categorias-80-](./quick/261209-jj4-alertas-de-limite-cor-nas-categorias-80-/) |
+| 261209-ju7 | Projeção de fechamento do mês: card "Projeção do mês" na Visão Geral (Casa) | 2026-12-09 | 55a5327 | [261209-ju7-projecao-de-fechamento-do-mes-card-na-vi](./quick/261209-ju7-projecao-de-fechamento-do-mes-card-na-vi/) |
 
-*Last activity: 2026-12-09 — Concluídos Alertas de limite (quick 261209-jj4, verificada)*
+*Last activity: 2026-12-09 — Concluída a Projeção de fechamento (quick 261209-ju7, verificada)*
 
 ---
 
