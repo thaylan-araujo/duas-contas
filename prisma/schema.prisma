@@ -253,9 +253,34 @@ model Goal {
   user        User     @relation(fields: [userId], references: [id])
   name        String
   targetCents Int      @default(0)
+  // savedCents = saldo em caixa da meta (total cacheado): aumenta no aporte,
+  // diminui na retirada, atualizado atomicamente junto com o GoalMovement.
   savedCents  Int      @default(0)
   deadline    String? // 'YYYY-MM' nullable (seed sem prazo)
+  icon        String? // Fase 36 — emoji opcional da meta (apresentação)
+  movements   GoalMovement[] // Fase 36 — histórico de aportes/retiradas
   createdAt   DateTime @default(now())
+}
+
+// Fase 36 — Movimento de meta/reserva (aporte ou retirada). Histórico; o saldo
+// (Goal.savedCents) é o total cacheado, atualizado junto na mesma transação.
+enum GoalMovementTipo {
+  APORTE
+  RETIRADA
+}
+
+model GoalMovement {
+  id          String           @id @default(cuid())
+  goal        Goal             @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goalId      String
+  userId      String
+  tipo        GoalMovementTipo
+  amountCents Int
+  date        DateTime         @db.Date
+  note        String?
+  createdAt   DateTime         @default(now())
+
+  @@index([goalId])
 }
 
 // ─── Assistente de WhatsApp (Fase 9 · Fatia 1) ───────────────────────────────
