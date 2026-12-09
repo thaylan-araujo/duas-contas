@@ -1,6 +1,6 @@
 'use client'
 // src/app/(authed)/lancamentos/_components/TransactionSheet.tsx
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -42,6 +42,7 @@ import {
   createTagAction,
 } from '../_lib/actions'
 import { corDaTag } from '../_lib/tag-visual'
+import { valoresReinicioSheet } from '../_lib/sheet-reset'
 import { cn } from '@/lib/utils'
 import type { Category, Tag } from '@prisma/client'
 
@@ -134,6 +135,12 @@ export function TransactionSheet({
   const [newTagError, setNewTagError] = useState('')
   const [isCreatingTag, startTagTransition] = useTransition()
 
+  // Sinaliza a intenção "Salvar e criar outra" lida pelo onSubmit no ramo de
+  // criação com sucesso: true = mantém o modal aberto e reinicia; false =
+  // comportamento normal (fecha + destaque ?novo=). Ref (não estado) porque é
+  // lido dentro do mesmo tick do submit, sem causar re-render.
+  const criarOutraRef = useRef(false)
+
   const {
     register,
     handleSubmit,
@@ -141,6 +148,7 @@ export function TransactionSheet({
     reset,
     watch,
     setValue,
+    setFocus,
     formState: { errors },
     setError,
     clearErrors,
@@ -385,6 +393,30 @@ export function TransactionSheet({
       if (result.success) {
         // Toast de sucesso no client (Fase 35, Fatia 1) — editar vs criar.
         toast.success(isEditing ? 'Alterações salvas' : 'Lançamento adicionado')
+
+        // "Salvar e criar outra" (Fase 35, Fatia 2) — só na CRIAÇÃO: mantém o
+        // modal aberto, reinicia preservando tipo+data (helper puro testado,
+        // zera inclusive categoria e tags) e foca a descrição para o próximo.
+        if (!isEditing && criarOutraRef.current) {
+          criarOutraRef.current = false
+          reset(
+            valoresReinicioSheet({
+              date: data.date,
+              type: data.type,
+              empresaId: empresaIdContexto,
+            })
+          )
+          // Limpa os estados locais de UI que não vivem no RHF.
+          setShowNewCategoryInput(false)
+          setNewCategoryName('')
+          setNewCategoryError('')
+          setNewTagName('')
+          setNewTagError('')
+          // Foca a descrição após o reset (próximo tick, já com o DOM limpo).
+          requestAnimationFrame(() => setFocus('description'))
+          return
+        }
+
         onClose()
         reset()
         // Destaque da linha recém-criada: só na CRIAÇÃO e quando há id novo.
@@ -395,9 +427,20 @@ export function TransactionSheet({
           router.push(`${pathname}?${params.toString()}`)
         }
       } else {
+        // Erro: comporta-se como o salvar normal (mantém aberto, mostra erro).
+        // Garante que a intenção "criar outra" não fica presa para o próximo submit.
+        criarOutraRef.current = false
         setError('root', { message: result.error ?? 'Erro desconhecido.' })
       }
     })
+  }
+
+  // "Salvar e criar outra" (Fase 35, Fatia 2): marca a intenção no ref e dispara
+  // o MESMO handleSubmit(onSubmit) — toda a validação/categoria inline/tags é
+  // reusada. O onSubmit lê criarOutraRef no sucesso da criação.
+  function handleSalvarECriarOutra() {
+    criarOutraRef.current = true
+    handleSubmit(onSubmit)()
   }
 
   // Read-only mode for paired (pró-labore) transactions
@@ -479,6 +522,7 @@ export function TransactionSheet({
     newTagError,
     isCreatingTag,
     handleAddTag,
+    handleSalvarECriarOutra,
   }
 
   return (
@@ -545,6 +589,7 @@ interface SheetFormContentProps {
   newTagError: string
   isCreatingTag: boolean
   handleAddTag: () => void
+  handleSalvarECriarOutra: () => void
 }
 
 function SheetFormContent({
@@ -579,6 +624,7 @@ function SheetFormContent({
   newTagError,
   isCreatingTag,
   handleAddTag,
+  handleSalvarECriarOutra,
 }: SheetFormContentProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -921,7 +967,23 @@ function SheetFormContent({
           fiel ao print 06. Estado "salvando" via aria-busy/disabled. Dispara o
           MESMO handleSubmit(onSubmit). O aria-label dá o texto acessível
           equivalente aos antigos rótulos. */}
-      <div className="flex justify-center pt-2">
+      <div className="flex items-center justify-center gap-3 pt-2">
+        {/* "Salvar e criar outra" (Fase 35, Fatia 2) — SÓ no modo criar (não no
+            editar nem no pró-labore). Dispara o MESMO submit marcando a intenção;
+            no sucesso o modal fica aberto e o form reinicia preservando tipo+data.
+            Secundário (outline), ≥44px, pt-BR. */}
+        {!isEditing && !isProLabore && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            aria-busy={isPending}
+            onClick={handleSalvarECriarOutra}
+            className="min-h-[44px]"
+          >
+            Salvar e criar outra
+          </Button>
+        )}
         <button
           type="submit"
           disabled={isPending}
