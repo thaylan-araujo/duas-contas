@@ -33,6 +33,8 @@ export const FILTROS_NEUTROS: FiltrosLista = {
   status: 'TODOS',
   q: '',
   tagId: 'TODAS',
+  dataInicio: '',
+  dataFim: '',
 }
 
 /** Verdadeiro se algum critério está ativo (q com texto ou algum select ≠ neutro). */
@@ -42,7 +44,9 @@ export function temFiltroAtivo(f: FiltrosLista): boolean {
     f.tipo !== 'TODOS' ||
     f.categoriaId !== 'TODAS' ||
     f.status !== 'TODOS' ||
-    f.tagId !== 'TODAS'
+    f.tagId !== 'TODAS' ||
+    f.dataInicio !== '' ||
+    f.dataFim !== ''
   )
 }
 
@@ -154,6 +158,37 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
           ))}
         </SelectContent>
       </Select>
+
+      {/* Período (De–Até) — dois inputs de data discretos, no estilo do chip bar.
+          '' = neutro; preenchidos filtram por intervalo fechado (dia local). */}
+      <div
+        className={cn(
+          'flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3',
+          (filtros.dataInicio !== '' || filtros.dataFim !== '') &&
+            'font-medium text-casa'
+        )}
+      >
+        <span className="text-sm text-text-secondary">Período</span>
+        <input
+          type="date"
+          value={filtros.dataInicio}
+          max={filtros.dataFim || undefined}
+          onChange={(e) => onChange({ ...filtros, dataInicio: e.target.value })}
+          aria-label="Filtrar a partir da data"
+          className="min-h-[44px] rounded-full bg-transparent px-1 text-sm text-text-primary"
+        />
+        <span aria-hidden="true" className="text-sm text-text-secondary">
+          –
+        </span>
+        <input
+          type="date"
+          value={filtros.dataFim}
+          min={filtros.dataInicio || undefined}
+          onChange={(e) => onChange({ ...filtros, dataFim: e.target.value })}
+          aria-label="Filtrar até a data"
+          className="min-h-[44px] rounded-full bg-transparent px-1 text-sm text-text-primary"
+        />
+      </div>
 
       {/* Limpar — só quando há filtro ativo (discreto) */}
       {ativo && (

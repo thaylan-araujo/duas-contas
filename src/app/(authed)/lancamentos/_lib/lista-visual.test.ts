@@ -207,6 +207,8 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
     status: 'TODOS' as const,
     q: '',
     tagId: 'TODAS',
+    dataInicio: '',
+    dataFim: '',
   }
 
   it('Test A (tipo): SAIDA devolve só saídas; TODOS devolve tudo', () => {
@@ -268,6 +270,8 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
       status: 'PAGO',
       q: 'luz',
       tagId: 'TODAS',
+      dataInicio: '',
+      dataFim: '',
     })
     expect(r.map((i) => i.id)).toEqual(['2'])
   })
@@ -280,6 +284,8 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
       status: 'TODOS',
       q: '',
       tagId: 'TODAS',
+      dataInicio: '',
+      dataFim: '',
     })
     expect(r).toEqual([])
   })
@@ -293,6 +299,94 @@ describe('filtrarLancamentos — tipo/categoria/status/busca, E lógico, neutro 
     expect(itens).toEqual(antes)
     itens.forEach((item, idx) => expect(item).toBe(antes[idx]))
     // Resultado é um array novo (não a mesma referência)
+    expect(r).not.toBe(itens)
+  })
+})
+
+describe('filtrarLancamentos — filtro por intervalo de datas (de–até); vazio é o neutro', () => {
+  // Base: quatro dias consecutivos de janeiro/2026, com hora LOCAL variada para
+  // provar que a comparação é por dia local (sem drift de fuso), não por UTC.
+  function base() {
+    return [
+      linha({ id: '1', date: new Date(2026, 0, 10, 0, 30) }),
+      linha({ id: '2', date: new Date(2026, 0, 11, 12, 0) }),
+      linha({ id: '3', date: new Date(2026, 0, 12, 23, 59) }),
+      linha({ id: '4', date: new Date(2026, 0, 13, 9, 0) }),
+    ]
+  }
+
+  const neutro = {
+    tipo: 'TODOS' as const,
+    categoriaId: 'TODAS',
+    status: 'TODOS' as const,
+    q: '',
+    tagId: 'TODAS',
+    dataInicio: '',
+    dataFim: '',
+  }
+
+  it('Test P0 (neutro): sem datas devolve tudo (não filtra)', () => {
+    const itens = base()
+    const r = filtrarLancamentos(itens, neutro)
+    expect(r.map((i) => i.id)).toEqual(['1', '2', '3', '4'])
+  })
+
+  it('Test P1 (só início): mantém só os dias ≥ dataInicio (inclusivo)', () => {
+    const itens = base()
+    const r = filtrarLancamentos(itens, { ...neutro, dataInicio: '2026-01-11' })
+    expect(r.map((i) => i.id)).toEqual(['2', '3', '4'])
+  })
+
+  it('Test P2 (só fim): mantém só os dias ≤ dataFim (inclusivo)', () => {
+    const itens = base()
+    const r = filtrarLancamentos(itens, { ...neutro, dataFim: '2026-01-12' })
+    expect(r.map((i) => i.id)).toEqual(['1', '2', '3'])
+  })
+
+  it('Test P3 (intervalo fechado): mantém só os dias dentro de [início, fim]', () => {
+    const itens = base()
+    const r = filtrarLancamentos(itens, {
+      ...neutro,
+      dataInicio: '2026-01-11',
+      dataFim: '2026-01-12',
+    })
+    expect(r.map((i) => i.id)).toEqual(['2', '3'])
+  })
+
+  it('Test P4 (comparação por dia local, hora ignorada): 23:59 do dia ainda casa o próprio dia', () => {
+    const itens = base()
+    // id '3' é 12/jan 23:59 local — deve casar um intervalo que termina no dia 12.
+    const r = filtrarLancamentos(itens, {
+      ...neutro,
+      dataInicio: '2026-01-12',
+      dataFim: '2026-01-12',
+    })
+    expect(r.map((i) => i.id)).toEqual(['3'])
+  })
+
+  it('Test P5 (combinação E lógico): intervalo + outro filtro ao mesmo tempo', () => {
+    const itens = [
+      linha({ id: '1', date: new Date(2026, 0, 10), type: 'ENTRADA' }),
+      linha({ id: '2', date: new Date(2026, 0, 11), type: 'SAIDA' }),
+      linha({ id: '3', date: new Date(2026, 0, 12), type: 'SAIDA' }),
+      linha({ id: '4', date: new Date(2026, 0, 15), type: 'SAIDA' }),
+    ]
+    // Intervalo 10–12 + tipo SAIDA → só os ids '2' e '3' (id '1' é ENTRADA; '4' fora).
+    const r = filtrarLancamentos(itens, {
+      ...neutro,
+      dataInicio: '2026-01-10',
+      dataFim: '2026-01-12',
+      tipo: 'SAIDA',
+    })
+    expect(r.map((i) => i.id)).toEqual(['2', '3'])
+  })
+
+  it('Test P6 (pureza): filtro por intervalo não muta a entrada', () => {
+    const itens = base()
+    const antes = itens.slice()
+    const r = filtrarLancamentos(itens, { ...neutro, dataInicio: '2026-01-11' })
+    expect(itens).toEqual(antes)
+    itens.forEach((item, idx) => expect(item).toBe(antes[idx]))
     expect(r).not.toBe(itens)
   })
 })
@@ -359,6 +453,8 @@ describe('filtrarLancamentos — filtro por tag (single-tag, MVP); TODAS é o ne
     status: 'TODOS' as const,
     q: '',
     tagId: 'TODAS',
+    dataInicio: '',
+    dataFim: '',
   }
 
   it('Test T1 (neutro): tagId TODAS devolve tudo (não filtra)', () => {

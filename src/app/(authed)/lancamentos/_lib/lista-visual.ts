@@ -102,7 +102,9 @@ export function calcularTotais(
 /**
  * Filtros da barra da lista. Cada campo tem um valor NEUTRO que não filtra:
  * tipo/status = 'TODOS', categoriaId = 'TODAS', q = '' (ou só espaços),
- * tagId = 'TODAS'.
+ * tagId = 'TODAS'. Intervalo de datas: dataInicio/dataFim = '' (vazio) = neutro;
+ * quando preenchidos, usam o formato 'YYYY-MM-DD' (dia local), comparável por
+ * string com a chave de dia derivada de item.date (ver `chaveDia`).
  */
 export interface FiltrosLista {
   tipo: 'TODOS' | 'ENTRADA' | 'SAIDA'
@@ -110,6 +112,8 @@ export interface FiltrosLista {
   status: 'TODOS' | 'PAGO' | 'EM_ABERTO'
   q: string
   tagId: string
+  dataInicio: string
+  dataFim: string
 }
 
 /**
@@ -119,11 +123,14 @@ export interface FiltrosLista {
  * tag é single-tag (MVP): com `tagId` ativo (≠ 'TODAS') mantém só os itens cujo
  * array `tags` contém uma tag com esse id; item sem tags nunca casa um tagId
  * ativo. O item aceita `tags?: { id: string }[]` de forma OPCIONAL — a forma
- * mínima, sem acoplar ao Prisma. Pura: devolve um novo array (via filter) e não
+ * mínima, sem acoplar ao Prisma. O intervalo de datas compara o DIA LOCAL do
+ * item (chave 'YYYY-MM-DD' via `chaveDia`, sem drift de fuso) com dataInicio/
+ * dataFim: passa se (dataInicio vazio OU diaDoItem ≥ dataInicio) E (dataFim
+ * vazio OU diaDoItem ≤ dataFim). Pura: devolve um novo array (via filter) e não
  * muta a entrada.
  */
 export function filtrarLancamentos<
-  T extends Pick<LinhaLista, 'type' | 'status' | 'categoryId'> & {
+  T extends Pick<LinhaLista, 'type' | 'status' | 'categoryId' | 'date'> & {
     description: string
     tags?: { id: string }[]
   },
@@ -135,6 +142,11 @@ export function filtrarLancamentos<
     if (f.status !== 'TODOS' && item.status !== f.status) return false
     if (termo !== '' && !item.description.toLowerCase().includes(termo)) return false
     if (f.tagId !== 'TODAS' && !item.tags?.some((t) => t.id === f.tagId)) return false
+    if (f.dataInicio !== '' || f.dataFim !== '') {
+      const dia = chaveDia(item.date)
+      if (f.dataInicio !== '' && dia < f.dataInicio) return false
+      if (f.dataFim !== '' && dia > f.dataFim) return false
+    }
     return true
   })
 }
