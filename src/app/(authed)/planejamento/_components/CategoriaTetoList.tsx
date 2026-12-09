@@ -8,6 +8,7 @@
 // Já vem ordenada por gasto desc do loader.
 // Fase 31: só apresentação — nenhuma lógica/cálculo/dado muda.
 import { formatBRL } from '@/lib/format'
+import { faixaLimite } from '../_lib/acompanhamento'
 import { InlineCategoriaTetoEditor } from './InlineCategoriaTetoEditor'
 import { CategoriaIcone } from '../../lancamentos/_components/CategoriaIcone'
 import type { CategoriaAcompanhamento } from '../_lib/loader'
@@ -46,10 +47,20 @@ export function CategoriaTetoList({
         <ul className="flex flex-col gap-7">
           {categorias.map((cat) => {
             const { status } = cat
-            const estourou =
-              status.temTeto &&
-              status.restanteCents !== null &&
-              status.restanteCents < 0
+            // Faixa unificada (amarelo >=80% / vermelho >=100%) — só referência.
+            const faixa = faixaLimite(status)
+            const corValor =
+              faixa === 'estourou'
+                ? 'text-destructive'
+                : faixa === 'alerta'
+                  ? 'text-warning'
+                  : 'text-text-primary'
+            const corBarra =
+              faixa === 'estourou'
+                ? 'bg-destructive'
+                : faixa === 'alerta'
+                  ? 'bg-warning'
+                  : 'bg-casa'
             const comLimite = status.temTeto && cat.limitCents !== null
 
             return (
@@ -65,11 +76,7 @@ export function CategoriaTetoList({
 
                   <div className="flex items-center gap-4">
                     {comLimite ? (
-                      <span
-                        className={`font-mono text-sm ${
-                          estourou ? 'text-warning' : 'text-text-primary'
-                        }`}
-                      >
+                      <span className={`font-mono text-sm ${corValor}`}>
                         {`gastei ${formatBRL(cat.gastoCents)} de ${formatBRL(cat.limitCents as number)}`}
                       </span>
                     ) : (
@@ -93,9 +100,7 @@ export function CategoriaTetoList({
                 {comLimite && (
                   <div className="h-2 w-full overflow-hidden rounded-full bg-border">
                     <div
-                      className={`h-full rounded-full ${
-                        estourou ? 'bg-warning' : 'bg-casa'
-                      }`}
+                      className={`h-full rounded-full ${corBarra}`}
                       style={{ width: `${status.pct ?? 0}%` }}
                     />
                   </div>

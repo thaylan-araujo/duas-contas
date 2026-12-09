@@ -20,16 +20,19 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { formatBRL } from '@/lib/format'
-import { classifyVariavelPace, type VariavelPace } from '../_lib/variavel-pace'
+import {
+  faixaLimite,
+  type FaixaLimite,
+} from '@/app/(authed)/planejamento/_lib/acompanhamento'
 import type { CategoriaAcompanhamento } from '@/app/(authed)/planejamento/_lib/loader'
 
-/** Cores por ritmo, mapeadas nos tokens do projeto (globals.css). */
-// Cores por ritmo via tokens do tema (adaptam claro/escuro automaticamente).
-const PACE_FILL: Record<VariavelPace, string> = {
-  verde: 'var(--color-casa)',
-  ambar: 'var(--color-warning)',
-  vermelho: 'var(--color-destructive)',
-  'sem-limite': 'var(--color-casa)', // neutro; só mostra o gasto
+/** Cores por faixa de alerta, mapeadas nos tokens do projeto (globals.css). */
+// Via tokens do tema (adaptam claro/escuro automaticamente). Mesma faixa da
+// lista de Limites (faixaLimite) — fonte única da cor.
+const FAIXA_FILL: Record<FaixaLimite, string> = {
+  ok: 'var(--color-casa)', // tranquilo / sem teto → azul neutro
+  alerta: 'var(--color-warning)', // >=80% → amarelo de atenção
+  estourou: 'var(--color-destructive)', // >=100% → vermelho
 }
 
 interface VariavelCategoryChartProps {
@@ -41,7 +44,7 @@ interface Row {
   name: string
   gastoCents: number
   limitCents: number | null
-  pace: VariavelPace
+  faixa: FaixaLimite
 }
 
 export function VariavelCategoryChart({
@@ -52,7 +55,7 @@ export function VariavelCategoryChart({
     name: cat.name,
     gastoCents: cat.gastoCents,
     limitCents: cat.limitCents,
-    pace: classifyVariavelPace(cat.gastoCents, cat.limitCents),
+    faixa: faixaLimite(cat.status),
   }))
 
   // Barra se estende até o maior dos dois (gasto ou limite) para a linha de
@@ -127,7 +130,7 @@ export function VariavelCategoryChart({
               )}
               <Bar dataKey="gastoCents" radius={[0, 4, 4, 0]} barSize={20}>
                 {rows.map((row) => (
-                  <Cell key={row.categoryId} fill={PACE_FILL[row.pace]} />
+                  <Cell key={row.categoryId} fill={FAIXA_FILL[row.faixa]} />
                 ))}
                 <LabelList
                   dataKey="gastoCents"
@@ -155,7 +158,7 @@ export function VariavelCategoryChart({
                   <span
                     aria-hidden
                     className="inline-block h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: PACE_FILL[row.pace] }}
+                    style={{ backgroundColor: FAIXA_FILL[row.faixa] }}
                   />
                   {row.name}
                 </span>
