@@ -57,6 +57,31 @@ export function computeCategoriaStatus({
   return { temTeto: true, restanteCents, pct }
 }
 
+/** Faixa de alerta de uma categoria contra seu teto (derivada do pct). */
+export type FaixaLimite = 'ok' | 'alerta' | 'estourou'
+
+/**
+ * Limiar (inclusivo) em % do teto gasto a partir do qual a categoria entra em
+ * 'alerta' (amarelo). Igual ou acima → atenção; abaixo → tranquilo.
+ */
+export const LIMIAR_ALERTA = 80
+
+/**
+ * Classifica a faixa de alerta de uma categoria a partir do `status` JÁ
+ * produzido por `computeCategoriaStatus` (reuso — NÃO recalcula o pct, que já
+ * vem capado em 100). É SÓ referência visual — NUNCA bloqueia um lançamento.
+ * - sem teto (ou pct null) → 'ok' (sem teto nunca alerta).
+ * - pct >= 100 → 'estourou' (vermelho).
+ * - pct >= LIMIAR_ALERTA (80) → 'alerta' (amarelo).
+ * - caso contrário → 'ok' (tranquilo).
+ */
+export function faixaLimite(status: CategoriaStatus): FaixaLimite {
+  if (!status.temTeto || status.pct === null) return 'ok'
+  if (status.pct >= 100) return 'estourou'
+  if (status.pct >= LIMIAR_ALERTA) return 'alerta'
+  return 'ok'
+}
+
 // ---------------------------------------------------------------------------
 // D-04 — Gasto semanal automático por categoria
 // ---------------------------------------------------------------------------
