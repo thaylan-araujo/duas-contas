@@ -43,6 +43,7 @@ export async function saveCategoriaTetoAction(
     await upsertCategoryBudgetService(userId, month, categoryId, limitCents)
     revalidatePath('/planejamento')
     revalidatePath('/visao-geral')
+    revalidatePath('/limites')
     return { success: true }
   } catch {
     return {
@@ -72,6 +73,7 @@ export async function clearCategoriaTetoAction(
     await deleteCategoryBudgetService(userId, month, categoryId)
     revalidatePath('/planejamento')
     revalidatePath('/visao-geral')
+    revalidatePath('/limites')
     return { success: true }
   } catch {
     return {
