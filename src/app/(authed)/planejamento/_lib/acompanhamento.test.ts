@@ -5,6 +5,8 @@ import {
   computeRestanteMes,
   computeCategoriaStatus,
   groupWeeklyByCategory,
+  faixaLimite,
+  LIMIAR_ALERTA,
   type WeeklyTransactionInput,
 } from './acompanhamento'
 
@@ -60,6 +62,31 @@ describe('computeCategoriaStatus (D-03)', () => {
   it('arredonda o pct para o inteiro mais próximo', () => {
     // 100 de 300 → 33.33% → 33
     expect(computeCategoriaStatus({ gastoCents: 10_000, limitCents: 30_000 }).pct).toBe(33)
+  })
+})
+
+describe('faixaLimite (alertas de limite)', () => {
+  it('sem teto nunca alerta → ok', () => {
+    expect(faixaLimite({ temTeto: false, restanteCents: null, pct: null })).toBe('ok')
+  })
+
+  it('tranquilo (abaixo de 80%) → ok', () => {
+    expect(faixaLimite({ temTeto: true, restanteCents: 60_000, pct: 60 })).toBe('ok')
+  })
+
+  it('limiar exatamente 80% (inclusivo) → alerta', () => {
+    expect(LIMIAR_ALERTA).toBe(80)
+    expect(faixaLimite({ temTeto: true, restanteCents: 30_000, pct: 80 })).toBe('alerta')
+  })
+
+  it('perto do teto (80–99%) → alerta', () => {
+    expect(faixaLimite({ temTeto: true, restanteCents: 7_500, pct: 95 })).toBe('alerta')
+  })
+
+  it('estourou (>=100%) → estourou (restante zero ou negativo)', () => {
+    expect(faixaLimite({ temTeto: true, restanteCents: 0, pct: 100 })).toBe('estourou')
+    // gastou mais que o teto; pct vem capado em 100 de computeCategoriaStatus
+    expect(faixaLimite({ temTeto: true, restanteCents: -5_000, pct: 100 })).toBe('estourou')
   })
 })
 
