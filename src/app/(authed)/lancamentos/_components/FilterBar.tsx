@@ -12,7 +12,8 @@
 // (dropdowns com chevron) à esquerda e a busca (lupa) à direita; "Limpar" surge
 // discreto só com filtro ativo. SÓ a apresentação mudou — contrato de props,
 // opções, FILTROS_NEUTROS e temFiltroAtivo seguem inalterados.
-import { Search } from 'lucide-react'
+import { useState } from 'react'
+import { Calendar, ChevronDown, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,8 +24,36 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import type { FiltrosLista } from '../_lib/lista-visual'
+import {
+  PRESET_LABELS,
+  intervaloPreset,
+  presetDoIntervalo,
+  rotuloIntervalo,
+  type DataPreset,
+} from '../_lib/data-presets'
 import type { Category, Tag } from '@prisma/client'
+
+// Ordem dos atalhos no menu "Data".
+const PRESETS_ORDEM: DataPreset[] = ['hoje', 'ontem', '7d', '14d', '30d']
+
+/**
+ * Rótulo do chip "Data": "Data" quando neutro; se o intervalo casar com um
+ * atalho, o nome do atalho; senão, o intervalo "dd/mm–dd/mm" (personalizado).
+ */
+function rotuloChipData(dataInicio: string, dataFim: string): string {
+  if (dataInicio === '' && dataFim === '') return 'Data'
+  const preset = presetDoIntervalo(dataInicio, dataFim, new Date())
+  if (preset) return PRESET_LABELS[preset]
+  return rotuloIntervalo(dataInicio, dataFim) || 'Data'
+}
 
 // Estado neutro padrão: nenhum critério ativo (idêntico ao sem-filtro da Fase 16).
 export const FILTROS_NEUTROS: FiltrosLista = {
@@ -74,6 +103,16 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
   // Só categorias da Casa (empresaId === null) montam as opções do select.
   const categoriasCasa = categorias.filter((c) => c.empresaId === null)
   const ativo = temFiltroAtivo(filtros)
+
+  // Estado só de apresentação do dropdown "Data":
+  // - `menuAberto`: controla o DropdownMenu (precisamos mantê-lo aberto ao mexer
+  //   nos inputs de "Personalizado", que ficam dentro do content).
+  // - `personalizado`: revela os dois inputs De/Até dentro do menu.
+  const [menuAberto, setMenuAberto] = useState(false)
+  const temData = filtros.dataInicio !== '' || filtros.dataFim !== ''
+  const [personalizado, setPersonalizado] = useState(
+    temData && presetDoIntervalo(filtros.dataInicio, filtros.dataFim, new Date()) === null
+  )
 
   return (
     <div className="flex items-center gap-2 overflow-x-auto rounded-full bg-bg px-2 py-1.5">
@@ -159,43 +198,111 @@ export function FilterBar({ filtros, onChange, categorias, tags }: FilterBarProp
         </SelectContent>
       </Select>
 
-      {/* Período (De–Até) — dois inputs de data discretos, no estilo do chip bar.
-          '' = neutro; preenchidos filtram por intervalo fechado (dia local). */}
-      <div
-        className={cn(
-          'flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3',
-          (filtros.dataInicio !== '' || filtros.dataFim !== '') &&
-            'font-medium text-casa'
-        )}
-      >
-        <span className="text-sm text-text-secondary">Período</span>
-        <input
-          type="date"
-          value={filtros.dataInicio}
-          max={filtros.dataFim || undefined}
-          onChange={(e) => onChange({ ...filtros, dataInicio: e.target.value })}
-          aria-label="Filtrar a partir da data"
-          className="min-h-[44px] rounded-full bg-transparent px-1 text-sm text-text-primary"
-        />
-        <span aria-hidden="true" className="text-sm text-text-secondary">
-          –
-        </span>
-        <input
-          type="date"
-          value={filtros.dataFim}
-          min={filtros.dataInicio || undefined}
-          onChange={(e) => onChange({ ...filtros, dataFim: e.target.value })}
-          aria-label="Filtrar até a data"
-          className="min-h-[44px] rounded-full bg-transparent px-1 text-sm text-text-primary"
-        />
-      </div>
+      {/* Data (chip + dropdown de atalhos) — substitui os dois inputs soltos de
+          "Período". Os atalhos só PREENCHEM dataInicio/dataFim (a lista segue
+          mensal; p/ outro mês, use o seletor de cima). '' = neutro. */}
+      <DropdownMenu open={menuAberto} onOpenChange={setMenuAberto}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Filtrar por data"
+            className={chipTriggerClass(temData)}
+          >
+            <Calendar size={16} aria-hidden="true" />
+            <span className="text-sm">
+              {rotuloChipData(filtros.dataInicio, filtros.dataFim)}
+            </span>
+            <ChevronDown size={16} aria-hidden="true" className="opacity-60" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="min-w-[14rem]">
+          {PRESETS_ORDEM.map((p) => (
+            <DropdownMenuItem
+              key={p}
+              className="min-h-[44px]"
+              onSelect={() => {
+                setPersonalizado(false)
+                onChange({ ...filtros, ...intervaloPreset(p, new Date()) })
+              }}
+            >
+              {PRESET_LABELS[p]}
+            </DropdownMenuItem>
+          ))}
+
+          <DropdownMenuSeparator />
+
+          {/* Personalizado — revela os dois inputs De/Até DENTRO do menu.
+              onSelect com preventDefault p/ o menu não fechar ao abrir. */}
+          <DropdownMenuItem
+            className="min-h-[44px]"
+            onSelect={(e) => {
+              e.preventDefault()
+              setPersonalizado(true)
+            }}
+          >
+            Personalizado
+          </DropdownMenuItem>
+
+          {personalizado && (
+            // onSelect dos inputs não existe; o container evita que cliques
+            // fechem o menu. pt-BR; ≥44px; min/max cruzados.
+            <div
+              className="flex flex-col gap-2 px-2 py-2"
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <label className="flex items-center justify-between gap-2 text-sm text-text-secondary">
+                <span>De</span>
+                <input
+                  type="date"
+                  value={filtros.dataInicio}
+                  max={filtros.dataFim || undefined}
+                  onChange={(e) =>
+                    onChange({ ...filtros, dataInicio: e.target.value })
+                  }
+                  aria-label="Filtrar a partir da data"
+                  className="min-h-[44px] rounded-md border border-border bg-card px-2 text-sm text-text-primary"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 text-sm text-text-secondary">
+                <span>Até</span>
+                <input
+                  type="date"
+                  value={filtros.dataFim}
+                  min={filtros.dataInicio || undefined}
+                  onChange={(e) =>
+                    onChange({ ...filtros, dataFim: e.target.value })
+                  }
+                  aria-label="Filtrar até a data"
+                  className="min-h-[44px] rounded-md border border-border bg-card px-2 text-sm text-text-primary"
+                />
+              </label>
+            </div>
+          )}
+
+          <DropdownMenuSeparator />
+
+          {/* Todo o mês — zera o intervalo (volta ao neutro mensal). */}
+          <DropdownMenuItem
+            className="min-h-[44px]"
+            onSelect={() => {
+              setPersonalizado(false)
+              onChange({ ...filtros, dataInicio: '', dataFim: '' })
+            }}
+          >
+            Todo o mês
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       {/* Limpar — só quando há filtro ativo (discreto) */}
       {ativo && (
         <Button
           type="button"
           variant="ghost"
-          onClick={() => onChange(FILTROS_NEUTROS)}
+          onClick={() => {
+            setPersonalizado(false)
+            onChange(FILTROS_NEUTROS)
+          }}
           className="min-h-[44px] shrink-0 rounded-full px-3 text-text-secondary"
         >
           Limpar
