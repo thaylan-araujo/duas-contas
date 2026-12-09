@@ -3,6 +3,7 @@
 // Pure display calc (computeAnnualMonthly / computeGoalMonthly) carry the
 // correction risk (FIXA-02 / META-01) and are unit-tested without Prisma.
 import { differenceInCalendarMonths, parse } from 'date-fns'
+import { GoalMovementTipo } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import type {
   FixedAccountFormData,
@@ -215,4 +216,107 @@ export async function deleteGoalService(id: string, userId: string) {
   const record = await prisma.goal.findFirst({ where: { id, userId } })
   if (!record) throw new Error('Meta não encontrada.')
   return prisma.goal.delete({ where: { id } })
+}
+
+// ---------------------------------------------------------------------------
+// GoalMovement — aporte/retirada (Fase 36, META-01) — ownership-guarded (IDOR)
+// ---------------------------------------------------------------------------
+// savedCents é o saldo cacheado da meta: movimento + saldo são atualizados
+// atomicamente numa única prisma.$transaction (T-36-03). Aportes/retiradas NÃO
+// criam nenhum Transaction nem afetam o "posso gastar".
+
+/** Converte 'yyyy-MM-dd' para Date de forma determinística (sem drift de fuso). */
+function parseMovementDate(date: string): Date {
+  return parse(date, 'yyyy-MM-dd', new Date())
+}
+
+interface GoalMovementServiceInput {
+  goalId: string
+  userId: string
+  amountCents: number
+  date: string // 'yyyy-MM-dd'
+  note?: string
+}
+
+/**
+ * Lista os movimentos da meta, do mais recente ao mais antigo. Confirma posse
+ * por {id, userId} (T-36-01) — meta de outro usuário lança 'Meta não encontrada.'
+ */
+export async function getGoalMovements(goalId: string, userId: string) {
+  const record = await prisma.goal.findFirst({ where: { id: goalId, userId } })
+  if (!record) throw new Error('Meta não encontrada.')
+  return prisma.goalMovement.findMany({
+    where: { goalId, userId },
+    orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+  })
+}
+
+/**
+ * Aporte: cria um GoalMovement APORTE e soma amountCents em Goal.savedCents numa
+ * única transação. userId vem SEMPRE da sessão (nunca do input) + guard de posse.
+ */
+export async function aportarMeta({
+  goalId,
+  userId,
+  amountCents,
+  date,
+  note,
+}: GoalMovementServiceInput) {
+  const record = await prisma.goal.findFirst({ where: { id: goalId, userId } })
+  if (!record) throw new Error('Meta não encontrada.')
+
+  return prisma.$transaction([
+    prisma.goalMovement.create({
+      data: {
+        goalId,
+        userId,
+        tipo: GoalMovementTipo.APORTE,
+        amountCents,
+        date: parseMovementDate(date),
+        note: note || null,
+      },
+    }),
+    prisma.goal.update({
+      where: { id: goalId },
+      data: { savedCents: { increment: amountCents } },
+    }),
+  ])
+}
+
+/**
+ * Retirada: valida amountCents ≤ savedCents via podeRetirar (saldo nunca
+ * negativa — T-36-02); se falhar, lança 'Valor maior que o saldo da meta.'.
+ * Em sucesso, cria um GoalMovement RETIRADA e subtrai de savedCents numa única
+ * transação. userId SEMPRE da sessão + guard de posse.
+ */
+export async function retirarMeta({
+  goalId,
+  userId,
+  amountCents,
+  date,
+  note,
+}: GoalMovementServiceInput) {
+  const record = await prisma.goal.findFirst({ where: { id: goalId, userId } })
+  if (!record) throw new Error('Meta não encontrada.')
+
+  if (!podeRetirar(amountCents, record.savedCents)) {
+    throw new Error('Valor maior que o saldo da meta.')
+  }
+
+  return prisma.$transaction([
+    prisma.goalMovement.create({
+      data: {
+        goalId,
+        userId,
+        tipo: GoalMovementTipo.RETIRADA,
+        amountCents,
+        date: parseMovementDate(date),
+        note: note || null,
+      },
+    }),
+    prisma.goal.update({
+      where: { id: goalId },
+      data: { savedCents: { decrement: amountCents } },
+    }),
+  ])
 }

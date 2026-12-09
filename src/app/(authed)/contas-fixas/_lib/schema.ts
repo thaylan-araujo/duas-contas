@@ -125,3 +125,16 @@ export const updateGoalSchema = goalBase
   .refine(savedNotGreaterThanTarget, savedRefineOpts)
 
 export type UpdateGoalFormData = z.infer<typeof updateGoalSchema>
+
+// --- Movimento de meta: aporte/retirada (Fase 36 — META-01) ---
+// O `tipo` (APORTE/RETIRADA) NÃO entra aqui: é definido pela action
+// (aportarMetaAction/retirarMetaAction), nunca pelo input do cliente.
+export const goalMovementSchema = z.object({
+  goalId: z.string().min(1, 'ID obrigatório'),
+  amountCents: z.number().int().positive('Digite um valor maior que zero.'),
+  // data no formato ISO 'yyyy-MM-dd' (o service converte para Date sem drift de fuso).
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe uma data válida.'),
+  note: z.string().optional(),
+})
+
+export type GoalMovementFormData = z.infer<typeof goalMovementSchema>
