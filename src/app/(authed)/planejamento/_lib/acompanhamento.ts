@@ -3,7 +3,7 @@
 // D-02: barra "dinheiro do mês"; D-03: teto por categoria (referência); D-04:
 // gasto semanal automático por categoria. As faixas de semana vêm de @/lib/weeks
 // (fonte única — não reimplementar).
-import { weekIndexForDay, weekDateRange } from '@/lib/weeks'
+import { weekIndexForDay, weekDateRange, weekCount } from '@/lib/weeks'
 
 // ---------------------------------------------------------------------------
 // D-02 — Dinheiro do mês
@@ -76,34 +76,32 @@ export interface CategoriaSemana {
   totalCents: number
 }
 
-/** Uma das 4 semanas, com seu intervalo de dias e os totais por categoria. */
+/** Uma das N semanas, com seu intervalo de dias e os totais por categoria. */
 export interface SemanaCategoria {
-  weekIndex: 0 | 1 | 2 | 3
+  weekIndex: number
   label: string // "Semana N"
   dayRange: { startDay: number; endDay: number }
   categorias: CategoriaSemana[]
 }
 
-const WEEK_INDEXES: Array<0 | 1 | 2 | 3> = [0, 1, 2, 3]
-
 /**
- * Agrupa os lançamentos (Casa SAIDA) do mês em 4 semanas (D-04), somando por
- * categoria dentro de cada semana. Zero digitação — derivado dos lançamentos.
- * O bucket da semana vem de `weekIndexForDay` e o intervalo de dias de
- * `weekDateRange` (fonte única das faixas — @/lib/weeks). Lista vazia devolve
- * 4 semanas com `categorias: []`.
+ * Agrupa os lançamentos (Casa SAIDA) do mês em N semanas dinâmicas (D-04),
+ * somando por categoria dentro de cada semana. Zero digitação — derivado dos
+ * lançamentos. O bucket da semana vem de `weekIndexForDay`, o intervalo de dias
+ * de `weekDateRange` e o número de semanas de `weekCount` (fonte única das
+ * faixas — @/lib/weeks; 4 ou 5 semanas conforme o mês). Lista vazia devolve N
+ * semanas com `categorias: []`.
  */
 export function groupWeeklyByCategory(
   transactions: WeeklyTransactionInput[],
   month: string
 ): SemanaCategoria[] {
+  const count = weekCount(month)
   // Acumula por semana → por categoria.
-  const totalsByWeek: Array<Map<string, CategoriaSemana>> = [
-    new Map(),
-    new Map(),
-    new Map(),
-    new Map(),
-  ]
+  const totalsByWeek: Array<Map<string, CategoriaSemana>> = Array.from(
+    { length: count },
+    () => new Map()
+  )
 
   for (const tx of transactions) {
     const day = new Date(tx.date).getDate()
@@ -121,7 +119,7 @@ export function groupWeeklyByCategory(
     }
   }
 
-  return WEEK_INDEXES.map((weekIndex) => {
+  return Array.from({ length: count }, (_, weekIndex) => {
     const { start, end } = weekDateRange(month, weekIndex)
     return {
       weekIndex,

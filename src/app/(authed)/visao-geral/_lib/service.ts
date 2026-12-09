@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { weekIndexForDay } from '@/lib/weeks'
+import { weekCount, weekIndexForDay } from '@/lib/weeks'
 import type { EmAbertoLinha } from '@/app/(authed)/planejamento/_lib/comprometido'
 
 const monthRegex = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -265,7 +265,8 @@ export async function getContaCategorySpending(
 
 /**
  * Returns weekly spending buckets for CASA SAIDA transactions in a month.
- * Week buckets: day 1-7 → Sem 1, 8-14 → Sem 2, 15-21 → Sem 3, 22+ → Sem 4.
+ * Week buckets: blocos de 7 dias a partir do dia 1 (1-7 → Sem 1, 8-14 → Sem 2,
+ * …), número de semanas DINÂMICO (4 ou 5 conforme o mês; última parcial).
  * Fase 12/261207-sb1: o semanal conta SÓ o gasto variável (category tipo=VARIAVEL).
  * Contas fixas (tipo=CONTA — aluguel/água/luz/parcelas) não entram no semanal; elas
  * aparecem no bloco Contas e no total do mês (hero "Já pago" / "Gasto até hoje").
@@ -292,12 +293,10 @@ export async function getWeeklySpending(
     select: { date: true, amountCents: true },
   })
 
-  const buckets = [
-    { week: 'Sem 1', totalCents: 0 },
-    { week: 'Sem 2', totalCents: 0 },
-    { week: 'Sem 3', totalCents: 0 },
-    { week: 'Sem 4', totalCents: 0 },
-  ]
+  const buckets = Array.from({ length: weekCount(month) }, (_, i) => ({
+    week: 'Sem ' + (i + 1),
+    totalCents: 0,
+  }))
 
   for (const tx of transactions) {
     const day = new Date(tx.date).getDate()

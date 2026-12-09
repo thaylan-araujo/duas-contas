@@ -81,7 +81,7 @@ São 9 telas. Um menu lateral fixo agrupa as telas em Visão geral, Casa, Empres
 > **Novo modelo:**
 > - **Barra "Dinheiro do mês":** valor que o usuário define manualmente a cada mês (com base nas receitas lançadas, ex.: R$ 8.500); diminui a cada despesa e mostra quanto resta.
 > - **Teto mensal por categoria variável** (Alimentação, gasolina, refeição livre…): mostra "gastei X de Y" como **referência** (não trava nada).
-> - **Gasto semanal 100% automático:** somado dos lançamentos reais por semana (1–7 / 8–14 / 15–21 / 22–fim) e por categoria. Sem digitação manual.
+> - **Gasto semanal 100% automático:** somado dos lançamentos reais por semana — blocos de 7 dias a partir do dia 1 (1–7 / 8–14 / 15–21 / 22–28 / 29–fim), número de semanas dinâmico (4 ou 5 conforme o mês; a última é parcial) — e por categoria. Sem digitação manual.
 > - **Gráfico semanal = só gasto variável** (atualizado 07/12/2026): o gráfico de gasto semana a semana conta apenas categorias de **tipo Variável**. As **contas fixas** (tipo Conta — aluguel, água, luz, parcelas, "Despesas mãe") **não entram no semanal**; elas aparecem no bloco Contas e no total do mês (hero "Já pago" / card "Gasto até hoje").
 > - **Removido:** itens de plano manuais (valor × vezes × semanas), marcação de semanas, "Gastei R$ por semana" digitado, os 4 cartões semanais de planejado-vs-gastei, e qualquer trava de teto.
 >
@@ -150,7 +150,7 @@ Relatório da Casa no padrão Organiza+ (não mistura a Empresa). No topo, o **s
 - **Total planejado por gasto** = valor por vez × número de vezes no mês.
 - **Folga** = teto do mês − soma do planejado. Se for negativa, mostrar "Passou do teto em R$ X".
 - **Planejado da semana** = soma dos gastos que caem naquela semana. Restante da semana = planejado − gasto.
-- **Semanas do mês:** semana 1 = dias 1–7, semana 2 = 8–14, semana 3 = 15–21, semana 4 = 22 até o fim do mês.
+- **Semanas do mês** (atualizado 09/12/2026): blocos de **exatamente 7 dias a partir do dia 1** — semana 1 = dias 1–7, semana 2 = 8–14, semana 3 = 15–21, semana 4 = 22–28, semana 5 = 29 até o fim (parcial). A última semana é parcial (1–6 dias) e o **número de semanas varia** por mês: 4 semanas em fevereiro não bissexto (28 dias) e 5 semanas nos demais meses (29/30/31 dias).
 - **Lucro do canal** = comissões − anúncios. **Retorno** = comissões ÷ anúncios (por exemplo, 2,0× significa que cada R$ 1 em anúncio voltou R$ 2).
 - **Saldo final do mês** (fluxo de caixa) = saldo inicial + entradas previstas − todas as saídas previstas. O saldo final vira o saldo inicial do mês seguinte.
 - **Guardar por mês para um gasto anual** = valor no ano ÷ 12.

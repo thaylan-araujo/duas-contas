@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { weekDateRange, weekIndexForDay } from './weeks'
+import { weekCount, weekDateRange, weekIndexForDay } from './weeks'
 
 describe('weekIndexForDay', () => {
-  // Faixas fixas do mês (spec §Cálculos):
-  // semana 1 = 1–7, 2 = 8–14, 3 = 15–21, 4 = 22 até o fim do mês.
+  // Blocos de 7 dias a partir do dia 1 (spec §Cálculos — 261209-dzm):
+  // 1–7→0, 8–14→1, 15–21→2, 22–28→3, 29–31→4.
   it('mapeia os dias de borda para o índice de semana correto', () => {
     expect(weekIndexForDay(1)).toBe(0)
     expect(weekIndexForDay(7)).toBe(0)
@@ -13,14 +13,34 @@ describe('weekIndexForDay', () => {
     expect(weekIndexForDay(21)).toBe(2)
     expect(weekIndexForDay(22)).toBe(3)
     expect(weekIndexForDay(28)).toBe(3)
-    expect(weekIndexForDay(31)).toBe(3)
+    expect(weekIndexForDay(29)).toBe(4)
+    expect(weekIndexForDay(31)).toBe(4)
   })
 
-  it('cobre todos os dias 1..31 retornando sempre 0|1|2|3', () => {
+  it('cobre todos os dias 1..31 retornando sempre 0..4', () => {
     for (let day = 1; day <= 31; day++) {
       const idx = weekIndexForDay(day)
-      expect([0, 1, 2, 3]).toContain(idx)
+      expect(idx).toBeGreaterThanOrEqual(0)
+      expect(idx).toBeLessThanOrEqual(4)
     }
+  })
+})
+
+describe('weekCount', () => {
+  it('fevereiro não bissexto (28d) → 4 semanas', () => {
+    expect(weekCount('2026-02')).toBe(4)
+  })
+
+  it('fevereiro bissexto (29d) → 5 semanas', () => {
+    expect(weekCount('2024-02')).toBe(5)
+  })
+
+  it('mês de 30 dias (novembro) → 5 semanas', () => {
+    expect(weekCount('2026-11')).toBe(5)
+  })
+
+  it('mês de 31 dias (dezembro) → 5 semanas', () => {
+    expect(weekCount('2026-12')).toBe(5)
   })
 })
 
@@ -45,37 +65,36 @@ describe('weekDateRange', () => {
     expect(end.getDate()).toBe(21)
   })
 
-  it('semana 4 (índice 3) começa no dia 22', () => {
-    const { start } = weekDateRange('2026-01', 3)
+  it('semana 4 (índice 3) → dias 22..28', () => {
+    const { start, end } = weekDateRange('2026-01', 3)
     expect(start.getDate()).toBe(22)
-  })
-
-  // A semana 4 termina no ÚLTIMO dia do mês — a borda de maior risco.
-  it('semana 4 termina em 31 num mês de 31 dias (janeiro)', () => {
-    const { end } = weekDateRange('2026-01', 3)
-    expect(end.getDate()).toBe(31)
-  })
-
-  it('semana 4 termina em 30 num mês de 30 dias (abril)', () => {
-    const { end } = weekDateRange('2026-04', 3)
-    expect(end.getDate()).toBe(30)
-  })
-
-  it('semana 4 termina em 28 em fevereiro de ano não bissexto (2026)', () => {
-    const { end } = weekDateRange('2026-02', 3)
-    expect(end.getMonth()).toBe(1) // fevereiro = 1
     expect(end.getDate()).toBe(28)
   })
 
-  it('semana 4 termina em 29 em fevereiro de ano bissexto (2024)', () => {
-    const { end } = weekDateRange('2024-02', 3)
-    expect(end.getMonth()).toBe(1)
+  // A última semana (parcial) termina no ÚLTIMO dia do mês — a borda de maior risco.
+  it('semana 5 (índice 4) em dezembro (31d) → dias 29..31', () => {
+    const { start, end } = weekDateRange('2026-12', 4)
+    expect(start.getDate()).toBe(29)
+    expect(end.getDate()).toBe(31)
+  })
+
+  it('semana 5 (índice 4) em abril (30d) → dias 29..30', () => {
+    const { start, end } = weekDateRange('2026-04', 4)
+    expect(start.getDate()).toBe(29)
+    expect(end.getDate()).toBe(30)
+  })
+
+  it('semana 5 (índice 4) em fevereiro bissexto (2024) → dia 29', () => {
+    const { start, end } = weekDateRange('2024-02', 4)
+    expect(start.getDate()).toBe(29)
+    expect(end.getMonth()).toBe(1) // fevereiro = 1
     expect(end.getDate()).toBe(29)
   })
 
   it('start e end caem sempre no mês informado', () => {
-    for (const month of ['2026-02', '2024-02', '2026-04', '2026-01']) {
-      for (const idx of [0, 1, 2, 3] as const) {
+    for (const month of ['2026-02', '2024-02', '2026-04', '2026-01', '2026-12']) {
+      const count = weekCount(month)
+      for (let idx = 0; idx < count; idx++) {
         const { start, end } = weekDateRange(month, idx)
         const [y, m] = month.split('-').map(Number)
         expect(start.getFullYear()).toBe(y)

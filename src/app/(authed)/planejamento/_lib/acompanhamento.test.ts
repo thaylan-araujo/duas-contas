@@ -64,24 +64,31 @@ describe('computeCategoriaStatus (D-03)', () => {
 })
 
 describe('groupWeeklyByCategory (D-04)', () => {
-  const month = '2026-11' // novembro tem 30 dias
+  const month = '2026-11' // novembro tem 30 dias → 5 semanas (blocos de 7)
 
-  it('lista vazia: 4 semanas com categorias vazias', () => {
+  it('lista vazia: 5 semanas dinâmicas com categorias vazias', () => {
     const semanas = groupWeeklyByCategory([], month)
-    expect(semanas).toHaveLength(4)
-    for (let i = 0; i < 4; i++) {
+    expect(semanas).toHaveLength(5)
+    for (let i = 0; i < 5; i++) {
       expect(semanas[i].weekIndex).toBe(i)
       expect(semanas[i].label).toBe(`Semana ${i + 1}`)
       expect(semanas[i].categorias).toEqual([])
     }
   })
 
-  it('dayRange de cada semana via weekDateRange (1–7 / 8–14 / 15–21 / 22–30)', () => {
+  it('fevereiro não bissexto (28d) devolve 4 semanas', () => {
+    const semanas = groupWeeklyByCategory([], '2026-02')
+    expect(semanas).toHaveLength(4)
+    expect(semanas[3].dayRange).toEqual({ startDay: 22, endDay: 28 })
+  })
+
+  it('dayRange de cada semana via weekDateRange (1–7 / 8–14 / 15–21 / 22–28 / 29–30)', () => {
     const semanas = groupWeeklyByCategory([], month)
     expect(semanas[0].dayRange).toEqual({ startDay: 1, endDay: 7 })
     expect(semanas[1].dayRange).toEqual({ startDay: 8, endDay: 14 })
     expect(semanas[2].dayRange).toEqual({ startDay: 15, endDay: 21 })
-    expect(semanas[3].dayRange).toEqual({ startDay: 22, endDay: 30 })
+    expect(semanas[3].dayRange).toEqual({ startDay: 22, endDay: 28 })
+    expect(semanas[4].dayRange).toEqual({ startDay: 29, endDay: 30 })
   })
 
   it('agrupa por semana e soma por categoria dentro da semana', () => {
@@ -92,7 +99,7 @@ describe('groupWeeklyByCategory (D-04)', () => {
       { date: new Date(2026, 10, 6), amountCents: 2_000, categoryId: 'c2', categoryName: 'Gasolina' },
       // Semana 2 (dias 8–14)
       { date: new Date(2026, 10, 10), amountCents: 3_000, categoryId: 'c2', categoryName: 'Gasolina' },
-      // Semana 4 (dias 22–30)
+      // Semana 4 (dias 22–28)
       { date: new Date(2026, 10, 28), amountCents: 7_000, categoryId: 'c1', categoryName: 'Alimentação' },
     ]
     const semanas = groupWeeklyByCategory(txs, month)
