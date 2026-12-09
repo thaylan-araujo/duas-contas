@@ -2,11 +2,12 @@
 // src/app/(authed)/_components/TopBar.tsx
 // Barra superior fiel ao Organizze (print 92), em azul/branco do Organiza+:
 // à esquerda a saudação por hora + o primeiro nome, um separador discreto, e o
-// "Período atual: <Mês Ano>" (mês por extenso pt-BR). À direita, espaço
-// RESERVADO (vazio) para o controle de modo escuro que vem na Trilha D — não há
-// controle agora. É Client Component porque lê o relógio e o store do navegador.
+// "Período atual: <Mês Ano>" (mês por extenso pt-BR). À direita, o botão de
+// modo escuro (ThemeToggle, Fase 37). É Client Component porque lê o relógio e
+// o store do navegador.
 import { useContaStore } from '@/store/conta'
 import { saudacaoPorHora, obterPrimeiroNome, rotuloMesAno } from '../_lib/shell'
+import { ThemeToggle } from './ThemeToggle'
 
 interface TopBarProps {
   email: string | null | undefined
@@ -35,8 +36,10 @@ export function TopBar({ email }: TopBarProps) {
         <span className="truncate text-sm text-text-secondary">{periodo}</span>
       </div>
 
-      {/* Direita: espaço reservado para o modo escuro (Trilha D). Sem controle agora. */}
-      <div className="shrink-0" aria-hidden="true" />
+      {/* Direita: controle de modo escuro (Fase 37). */}
+      <div className="shrink-0">
+        <ThemeToggle />
+      </div>
     </div>
   )
 }
