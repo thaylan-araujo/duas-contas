@@ -81,7 +81,7 @@ export function CategoriaTetoList({
                       </span>
                     ) : (
                       <span className="font-mono text-sm text-text-primary">
-                        {formatBRL(cat.gastoCents)}
+                        {`gastei ${formatBRL(cat.gastoCents)}`}
                       </span>
                     )}
 
