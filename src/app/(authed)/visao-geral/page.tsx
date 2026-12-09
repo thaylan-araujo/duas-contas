@@ -14,6 +14,7 @@ import type { LinhaRendaPorOrigem } from './_lib/renda-familiar'
 // texto (CategoriaTetoList / GastoSemanalAuto) viraram gráficos aqui.
 import { loadAcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader'
 import { VariavelCategoryChart } from './_components/VariavelCategoryChart'
+import { AvisoLimites } from './_components/AvisoLimites'
 import { WeeklyBarChart } from './_components/WeeklyBarChart'
 import type { AcompanhamentoData } from '@/app/(authed)/planejamento/_lib/loader'
 // 🎯 Metas — goals carregadas pelo mesmo loader de /metas.
@@ -168,6 +169,11 @@ export default async function VisaoGeralPage({ searchParams }: PageProps) {
             (DOM) preserva a leitura no mobile: Posso gastar primeiro. */}
         <div className="columns-1 gap-6 lg:columns-2">
           {/* ── Coluna esquerda ─────────────────────────────────────────── */}
+
+          {/* Atenção aos limites — some sozinho quando não há alerta (null). */}
+          <div className="mb-6 break-inside-avoid">
+            <AvisoLimites categorias={variavelCategorias} />
+          </div>
 
           {/* Posso gastar — 1º card (hero azul dentro do CardColapsavel). */}
           <div className="mb-6 break-inside-avoid">
