@@ -21,8 +21,8 @@ import { formatBRL } from '@/lib/format'
 
 // Cores semânticas por hex (recharts não lê classes Tailwind) — tokens do
 // globals.css, nenhum token de cor novo.
-const VERDE = '#0F766E' // --color-positive (entrou)
-const VERMELHO = '#DC2626' // --color-destructive (saiu)
+const VERDE = 'var(--color-positive)' // entrou (adapta claro/escuro)
+const VERMELHO = 'var(--color-destructive)' // saiu
 
 interface EntradasSaidasChartProps {
   entradasCents: number
@@ -60,19 +60,24 @@ export function EntradasSaidasChart({
             <BarChart data={dados} margin={{ top: 4, right: 8, bottom: 4, left: 8 }}>
               <XAxis
                 dataKey="nome"
-                tick={{ fontFamily: 'var(--font-sans)', fontSize: 12 }}
+                tick={{ fontFamily: 'var(--font-sans)', fontSize: 12, fill: 'var(--color-text-secondary)' }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
                 tickFormatter={(v: number) => formatBRL(v)}
-                tick={{ fontFamily: 'var(--font-sans)', fontSize: 11 }}
+                tick={{ fontFamily: 'var(--font-sans)', fontSize: 11, fill: 'var(--color-text-secondary)' }}
                 width={90}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(15,118,110,0.06)' }}
+                cursor={{ fill: 'var(--color-casa-light)' }}
                 formatter={(v) => [formatBRL(Number(v ?? 0)), '']}
-                contentStyle={{ fontFamily: 'var(--font-mono)' }}
+                contentStyle={{
+                  fontFamily: 'var(--font-mono)',
+                  background: 'var(--color-card)',
+                  border: '1px solid var(--color-border)',
+                  color: 'var(--color-text-primary)',
+                }}
               />
               <Bar dataKey="valor" radius={[4, 4, 0, 0]}>
                 {dados.map((d) => (

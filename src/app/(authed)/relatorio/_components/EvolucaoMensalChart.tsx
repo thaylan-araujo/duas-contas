@@ -23,8 +23,8 @@ import { rotuloMesAno, type PontoEvolucao } from '../_lib/evolucao'
 
 // Cores semânticas por hex (recharts não lê classes Tailwind) — tokens do
 // globals.css, nenhum token de cor novo.
-const VERDE = '#0F766E' // --color-positive (receita)
-const VERMELHO = '#DC2626' // --color-destructive (despesa)
+const VERDE = 'var(--color-positive)' // receita (adapta claro/escuro)
+const VERMELHO = 'var(--color-destructive)' // despesa
 
 interface EvolucaoMensalChartProps {
   pontos: PontoEvolucao[]
@@ -52,18 +52,23 @@ export function EvolucaoMensalChart({ pontos }: EvolucaoMensalChartProps) {
           <BarChart data={dados} margin={{ top: 4, right: 8, bottom: 4, left: 8 }}>
             <XAxis
               dataKey="label"
-              tick={{ fontFamily: 'var(--font-sans)', fontSize: 12 }}
+              tick={{ fontFamily: 'var(--font-sans)', fontSize: 12, fill: 'var(--color-text-secondary)' }}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               tickFormatter={(v: number) => formatBRL(v)}
-              tick={{ fontFamily: 'var(--font-sans)', fontSize: 11 }}
+              tick={{ fontFamily: 'var(--font-sans)', fontSize: 11, fill: 'var(--color-text-secondary)' }}
               width={90}
             />
             <Tooltip
               formatter={(v, nome) => [formatBRL(Number(v ?? 0)), String(nome)]}
-              contentStyle={{ fontFamily: 'var(--font-mono)' }}
+              contentStyle={{
+                fontFamily: 'var(--font-mono)',
+                background: 'var(--color-card)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-text-primary)',
+              }}
             />
             <Legend
               wrapperStyle={{ fontFamily: 'var(--font-sans)', fontSize: 12 }}

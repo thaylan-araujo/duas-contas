@@ -32,17 +32,22 @@ export function WeeklyBarChart({ data }: WeeklyBarChartProps) {
       ) : (
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={data}>
-            <XAxis dataKey="week" tick={{ fontFamily: 'var(--font-sans)', fontSize: 12 }} />
+            <XAxis dataKey="week" tick={{ fontFamily: 'var(--font-sans)', fontSize: 12, fill: 'var(--color-text-secondary)' }} />
             <YAxis
               tickFormatter={(v: number) => formatBRL(v)}
-              tick={{ fontFamily: 'var(--font-sans)', fontSize: 11 }}
+              tick={{ fontFamily: 'var(--font-sans)', fontSize: 11, fill: 'var(--color-text-secondary)' }}
               width={90}
             />
             <Tooltip
               formatter={(v) => [formatBRL(Number(v ?? 0)), 'Gasto']}
-              contentStyle={{ fontFamily: 'var(--font-mono)' }}
+              contentStyle={{
+                fontFamily: 'var(--font-mono)',
+                background: 'var(--color-card)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-text-primary)',
+              }}
             />
-            <Bar dataKey="totalCents" fill="#1D4ED8" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="totalCents" fill="var(--color-casa)" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       )}

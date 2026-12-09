@@ -24,11 +24,12 @@ import { classifyVariavelPace, type VariavelPace } from '../_lib/variavel-pace'
 import type { CategoriaAcompanhamento } from '@/app/(authed)/planejamento/_lib/loader'
 
 /** Cores por ritmo, mapeadas nos tokens do projeto (globals.css). */
+// Cores por ritmo via tokens do tema (adaptam claro/escuro automaticamente).
 const PACE_FILL: Record<VariavelPace, string> = {
-  verde: '#1D4ED8', // --color-casa
-  ambar: '#A16207', // --color-empresa-ambar
-  vermelho: '#DC2626', // --color-destructive
-  'sem-limite': '#1D4ED8', // --color-casa (neutro; só mostra o gasto)
+  verde: 'var(--color-casa)',
+  ambar: 'var(--color-warning)',
+  vermelho: 'var(--color-destructive)',
+  'sem-limite': 'var(--color-casa)', // neutro; só mostra o gasto
 }
 
 interface VariavelCategoryChartProps {
@@ -90,12 +91,12 @@ export function VariavelCategoryChart({
                 type="category"
                 dataKey="name"
                 width={96}
-                tick={{ fontFamily: 'var(--font-sans)', fontSize: 12 }}
+                tick={{ fontFamily: 'var(--font-sans)', fontSize: 12, fill: 'var(--color-text-secondary)' }}
                 tickLine={false}
                 axisLine={false}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(29,78,216,0.06)' }}
+                cursor={{ fill: 'var(--color-casa-light)' }}
                 formatter={(v) => [formatBRL(Number(v ?? 0)), 'Gasto']}
                 labelFormatter={(label, payload) => {
                   const row = payload?.[0]?.payload as Row | undefined
@@ -104,7 +105,12 @@ export function VariavelCategoryChart({
                   }
                   return `${label} — sem limite`
                 }}
-                contentStyle={{ fontFamily: 'var(--font-mono)' }}
+                contentStyle={{
+                  fontFamily: 'var(--font-mono)',
+                  background: 'var(--color-card)',
+                  border: '1px solid var(--color-border)',
+                  color: 'var(--color-text-primary)',
+                }}
               />
               {/* Linha de referência por limite via barras individuais não é
                   nativa no Recharts; usamos ReferenceLine por categoria através
@@ -114,7 +120,7 @@ export function VariavelCategoryChart({
               {maiorLimite > 0 && (
                 <ReferenceLine
                   x={maiorLimite}
-                  stroke="#5B6675"
+                  stroke="var(--color-text-secondary)"
                   strokeDasharray="4 3"
                   ifOverflow="extendDomain"
                 />
