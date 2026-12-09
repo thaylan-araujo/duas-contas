@@ -6,8 +6,10 @@
 // vencimento mostra marcador(es) por status + CONTADOR de itens; "hoje"
 // destacado. Cores via TOKENS (casa / positive / destructive), sem hex novo;
 // a cor NUNCA é canal único — há contador por dia e legenda. Dias clicáveis
-// ≥44px abrem o detalhe (DiaDetalhe). Mobile-first; em lg: grade + detalhe lado
-// a lado. pt-BR.
+// ≥44px abrem o detalhe (DiaDetalhe). Mobile-first; sem dia selecionado o
+// calendário ocupa a largura total do conteúdo e a coluna do detalhe só surge
+// ao selecionar um dia; no desktop as células crescem para preencher a vertical.
+// pt-BR.
 import { useState } from 'react'
 import {
   montarGradeMes,
@@ -16,6 +18,7 @@ import {
 } from '../_lib/calendario'
 import { DiaDetalhe } from './DiaDetalhe'
 import type { LinhaAPagar } from '@/app/(authed)/a-pagar/_lib/a-pagar'
+import { cn } from '@/lib/utils'
 
 interface CalendarioMesProps {
   /** Vencimentos (SAIDA Casa) do mês, crus — agrupados aqui no cliente. */
@@ -42,7 +45,13 @@ export function CalendarioMes({ vencimentos, month }: CalendarioMesProps) {
     diaSelecionado !== null ? (porDia[diaSelecionado]?.itens ?? []) : []
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+    <div
+      className={cn(
+        'grid gap-6',
+        diaSelecionado !== null &&
+          'lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]',
+      )}
+    >
       <section className="rounded-card border border-border bg-card p-4 sm:p-6">
         {/* Legenda — a cor nunca é o único canal (pontos + texto). */}
         <ul className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
@@ -76,7 +85,12 @@ export function CalendarioMes({ vencimentos, month }: CalendarioMesProps) {
         <div className="grid grid-cols-7 gap-1">
           {semanas.flat().map((celula, i) => {
             if (celula.dia === null) {
-              return <div key={`vazio-${i}`} className="min-h-[44px]" />
+              return (
+                <div
+                  key={`vazio-${i}`}
+                  className="min-h-[44px] sm:min-h-[88px] lg:min-h-[104px]"
+                />
+              )
             }
             const dia = celula.dia
             const grupo: DiaAgrupado | undefined = porDia[dia]
@@ -89,13 +103,13 @@ export function CalendarioMes({ vencimentos, month }: CalendarioMesProps) {
                 type="button"
                 onClick={() => setDiaSelecionado(dia)}
                 aria-pressed={selecionado}
-                className={`flex min-h-[44px] flex-col items-center justify-start gap-1 rounded-control p-1.5 text-sm transition-colors hover:bg-bg ${
+                className={`flex min-h-[44px] flex-col items-start justify-between gap-1 rounded-control p-1.5 text-sm transition-colors hover:bg-bg sm:min-h-[88px] lg:min-h-[104px] ${
                   selecionado ? 'ring-2 ring-casa' : ''
                 } ${ehHoje ? 'border-2 border-casa font-semibold text-casa' : 'border border-border text-text-primary'}`}
               >
                 <span className="leading-none">{dia}</span>
                 {grupo && (
-                  <span className="flex flex-col items-center gap-0.5">
+                  <span className="flex flex-col items-start gap-0.5">
                     <span className="flex items-center gap-0.5" aria-hidden="true">
                       {grupo.temVencido && (
                         <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive" />
