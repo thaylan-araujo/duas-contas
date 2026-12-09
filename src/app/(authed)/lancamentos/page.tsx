@@ -10,6 +10,7 @@ import { TransactionList } from './_components/TransactionList'
 import { LancamentosTabs } from './_components/LancamentosTabs'
 import { ContasFixasTabContent } from './_components/ContasFixasTabContent'
 import { TetosTabContent } from './_components/TetosTabContent'
+import { AtalhosLancamento } from './_components/AtalhosLancamento'
 
 interface PageProps {
   searchParams: Promise<{ month?: string; empresaId?: string; aba?: string }>
@@ -60,6 +61,14 @@ export default async function LancamentosPage({ searchParams }: PageProps) {
 
   return (
     <div className="space-y-6">
+      {/* Atalhos de teclado (Fase 35, Fatia 3): D → Nova despesa, R → Nova receita.
+          Client Component sem UI própria além do Sheet controlado; usa as mesmas
+          categorias já carregadas. SEM T (Casa-only). */}
+      <AtalhosLancamento
+        categories={categories}
+        empresaIdContexto={empresaIdContexto}
+      />
+
       <h1 className="text-xl font-semibold text-text-primary">Lançamentos</h1>
 
       <LancamentosTabs
