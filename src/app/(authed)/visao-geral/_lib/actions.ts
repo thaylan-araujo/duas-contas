@@ -86,6 +86,8 @@ export async function marcarPagoAction(
     revalidatePath('/visao-geral')
     revalidatePath('/planejamento')
     revalidatePath('/lancamentos')
+    revalidatePath('/a-pagar') // quick 261209-j5u: a nova tela "A pagar" reusa esta action
+
     return { success: true }
   } catch (err) {
     if (
