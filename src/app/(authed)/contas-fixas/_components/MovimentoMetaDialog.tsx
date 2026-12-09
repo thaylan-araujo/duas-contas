@@ -21,6 +21,7 @@ import { Label } from '@/components/ui/label'
 import { formatBRL } from '@/lib/format'
 import { parseBRLInput } from '../_lib/money'
 import { aportarMetaAction, retirarMetaAction } from '../_lib/actions'
+import { HistoricoMeta } from './HistoricoMeta'
 
 export type MovimentoTipo = 'APORTE' | 'RETIRADA'
 
@@ -92,7 +93,7 @@ export function MovimentoMetaDialog({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen && !isPending) onClose() }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription asChild>
@@ -155,6 +156,11 @@ export function MovimentoMetaDialog({
             <p className="text-sm text-destructive" role="alert">{errorMsg}</p>
           )}
         </div>
+
+        <section className="space-y-2 border-t border-border pt-4">
+          <h3 className="text-sm font-medium text-text-primary">Histórico</h3>
+          <HistoricoMeta goalId={goalId} />
+        </section>
 
         <DialogFooter className="gap-2 sm:gap-0">
           <Button
