@@ -153,8 +153,9 @@ None.
 | 261209-jj4 | Alertas de limite: cor nas categorias (80%/100%) + card "Atenção aos limites" na Visão Geral | 2026-12-09 | 74d7430 | [261209-jj4-alertas-de-limite-cor-nas-categorias-80-](./quick/261209-jj4-alertas-de-limite-cor-nas-categorias-80-/) |
 | 261209-ju7 | Projeção de fechamento do mês: card "Projeção do mês" na Visão Geral (Casa) | 2026-12-09 | 55a5327 | [261209-ju7-projecao-de-fechamento-do-mes-card-na-vi](./quick/261209-ju7-projecao-de-fechamento-do-mes-card-na-vi/) |
 | 261209-lui | Limites: botão "Remover" visível + revalidar /limites + botões (pills) mais bonitos | 2026-12-09 | 4caadc5 | [261209-lui-limites-botao-remover-limite-revalidar-l](./quick/261209-lui-limites-botao-remover-limite-revalidar-l/) |
+| 261209-m3e | Limites: prefixar "gastei" no valor quando sem limite (clareza gasto × limite) | 2026-12-09 | 895670e | [261209-m3e-limites-prefixar-gastei-no-valor-quando-](./quick/261209-m3e-limites-prefixar-gastei-no-valor-quando-/) |
 
-*Last activity: 2026-12-09 — Limites: botão Remover + pills (quick 261209-lui)*
+*Last activity: 2026-12-09 — Limites: rótulo "gastei" quando sem limite (quick 261209-m3e)*
 
 ---
 
