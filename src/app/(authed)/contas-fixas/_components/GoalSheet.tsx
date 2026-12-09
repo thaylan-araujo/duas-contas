@@ -23,6 +23,7 @@ export interface ExistingGoal {
   targetCents: number
   savedCents: number
   deadline: string | null
+  icon?: string | null
 }
 
 interface GoalSheetProps {

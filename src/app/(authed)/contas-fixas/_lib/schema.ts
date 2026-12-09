@@ -106,6 +106,10 @@ const goalBase = z.object({
     .string()
     .regex(/^\d{4}-\d{2}$/)
     .optional(),
+  // Emoji/ícone opcional da meta (Fase 36 — apresentação). Flui sozinho por
+  // createGoalService/updateGoalService (que espalham `...rest`). String vazia é
+  // normalizada para undefined no GoalSheet antes de chegar aqui.
+  icon: z.string().optional(),
 })
 
 const savedNotGreaterThanTarget = (d: { savedCents: number; targetCents: number }) =>
