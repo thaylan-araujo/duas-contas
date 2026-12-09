@@ -6,7 +6,7 @@ current_phase: 28
 current_phase_name: Organizze
 status: In Progress
 stopped_at: Completed 28-02-PLAN.md (filtros em chip bar único) — falta 28-03
-last_updated: "2026-12-09T01:12:07.410Z"
+last_updated: "2026-12-09T16:59:51.327Z"
 last_activity: 2026-12-08
 last_activity_desc: Executada a Fatia 2 da Fase 28 (FilterBar como chip bar único)
 progress:
@@ -113,7 +113,7 @@ None.
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T13:19:03.551Z
+**Last session:** 2026-12-09T16:59:46.368Z
 **Stopped at:** Roadmap v3.0 criado (Fases 27–31 apendadas; VISFID-01..05 mapeados)
 **Resume file:** None
 
@@ -149,8 +149,9 @@ None.
 | 261208-fbi | Aba Contas fixas vira só cadastro (tira a lista do mês duplicada) | 2026-12-08 | 075e116 | [261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d](./quick/261208-fbi-aba-contas-fixas-s-cadastro-tira-lista-d/) |
 | 261208-ief | Visão Geral: contas fixas vira prévia + "Ver todas" em modal | 2026-12-08 | 1e491d1 | [261208-ief-contas-fixas-na-visao-geral-previa-ver-m](./quick/261208-ief-contas-fixas-na-visao-geral-previa-ver-m/) |
 | 261208-ls5 | Rebrand Organiza+ (paleta, fontes Inter/Montserrat, logo, ícones, nome) | 2026-12-08 | 1313c35 | [261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom](./quick/261208-ls5-rebrand-organiza-cores-fontes-logo-e-nom/) |
+| 261209-j5u | Tela "A pagar" (Casa): pago × a pagar no mês + lista por vencimento + item de menu | 2026-12-09 | 9152f49 | [261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l](./quick/261209-j5u-criar-tela-a-pagar-casa-pago-x-a-pagar-l/) |
 
-*Last activity: 2026-12-08 — Roadmap v3.0 criado (Fases 27–31)*
+*Last activity: 2026-12-09 — Concluída a tela "A pagar" (quick 261209-j5u, verificada)*
 
 ---
 
@@ -165,3 +166,4 @@ None.
 - [Phase 18]: 18-01: memória por estabelecimento SEM IA — categoriaProvavel por contagem de frequência (desempate = primeiro a liderar); getHistoricoCategoriasCasa lê Casa (empresaId null, últimos 6 meses) com select leve
 - [v3.0]: milestone de fidelidade visual (Fases 27–31); 1 requisito VISFID por fase; prints citados em cada fase do ROADMAP como referência direta
 - [Phase 27]: 27-02: recolher do menu lateral (só-ícones, print 95) IMPLEMENTADO via useState (w-60↔w-[72px]) — não era bloqueante; cartão do usuário reutiliza obterIniciais/obterPrimeiroNome da Fatia 1
+- [Phase ?]: Tela /a-pagar (Casa): somaFaltaPagar espelha computeComprometido; marcarPagoAction revalida /a-pagar
