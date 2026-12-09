@@ -32,8 +32,8 @@ import { EvolucaoMensalChart } from './_components/EvolucaoMensalChart'
 // Cores semânticas por hex (tokens do globals.css) — usadas no style inline do
 // Resumo (texto), onde classes dinâmicas não são práticas. Cor nunca é o único
 // canal: as palavras "sobrou"/"faltou" acompanham o saldo.
-const VERDE = '#0F766E' // --color-positive (receita / saldo positivo)
-const VERMELHO = '#DC2626' // --color-destructive (despesa / saldo negativo)
+const VERDE = 'var(--color-positive)' // receita / saldo positivo (adapta claro/escuro)
+const VERMELHO = 'var(--color-destructive)' // despesa / saldo negativo
 
 interface PageProps {
   searchParams: Promise<{ month?: string }>

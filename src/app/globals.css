@@ -73,7 +73,7 @@
   --card: #141C2E;        /* superfície de card */
   --border: #243049;
   --text-primary: #EEF2F8;
-  --text-secondary: #94A3B8;
+  --text-secondary: #AEBACB;
   --casa: #4F8EEB;        /* azul suave */
   --casa-light: #1C2A47;  /* pílula/realce ativo no escuro */
   /* Empresa está oculta no app Casa-only. Versões escuras equivalentes
@@ -115,7 +115,7 @@
   --secondary: #1A2338;
   --secondary-foreground: #EEF2F8;
   --muted: #1A2338;
-  --muted-foreground: #94A3B8;
+  --muted-foreground: #AEBACB;
   --accent: #1A2338;
   --accent-foreground: #EEF2F8;
   --destructive: #F87171;

@@ -24,17 +24,20 @@ export interface LinhaMaiorGasto extends GastoCategoria {
 // Paleta local de hex derivada dos tokens da marca (globals.css): tons de azul p/ os
 // maiores + neutros de apoio. NÃO cria token de cor novo — é array local (mesma técnica
 // do PACE_FILL em VariavelCategoryChart). A cauda "Outros" usa o cinza neutro.
+// Tokens do tema onde há correspondência (adaptam claro/escuro); os demais são
+// tons vivos que funcionam nos dois temas. Os que eram escuros fixos (#0F766E,
+// #A16207, #1D4ED8) viram var() p/ clarear no modo escuro.
 export const PALETA_MAIORES_GASTOS: readonly string[] = [
-  '#1D4ED8', // --color-casa (azul da marca)
+  'var(--color-casa)', // azul da marca (adapta)
   '#60A5FA', // azul claro
-  '#0F766E', // --color-positive (verde-azulado)
-  '#6D28D9', // --color-empresa-roxo
-  '#A16207', // --color-empresa-ambar
-  '#BE185D', // --color-empresa-rosa
+  'var(--color-positive)', // verde (adapta: mais vivo no escuro)
+  '#6D28D9', // roxo
+  'var(--color-dourado)', // dourado da marca (vivo nos dois temas)
+  '#BE185D', // rosa
 ]
 
-/** Cinza neutro p/ a fatia/ponto de "Outros". */
-export const COR_OUTROS = '#5B6675' // --color-text-secondary
+/** Cinza neutro p/ a fatia/ponto de "Outros" (adapta ao tema). */
+export const COR_OUTROS = 'var(--color-text-secondary)'
 
 /** Rótulo pt-BR da cauda agrupada. */
 export const ROTULO_OUTROS = 'Outros'
