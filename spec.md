@@ -105,7 +105,7 @@ São 9 telas. Um menu lateral fixo agrupa as telas em Visão geral, Casa, Empres
 
 - **Contas fixas:** luz, água, internet, celular, streaming. Cada uma tem dia de vencimento, valor e um campo de débito automático (sim/não). O total entra sozinho no planejamento do mês, no grupo Contas fixas.
 - **Gastos do ano ÷ 12:** IPVA e licenciamento do carro (Goiás), manutenção do carro e presentes de fim de ano. Cada um tem valor no ano e mês de vencimento. O sistema calcula quanto guardar por mês.
-- **Metas e reserva:** caixinhas com nome, valor da meta, valor guardado e prazo. Mostra barra de progresso e quanto guardar por mês. Começa com "Reserva de emergência" e "Caixinha do carro".
+- **Metas e reserva:** caixinhas com nome, valor da meta, valor guardado e prazo. Mostra barra de progresso e quanto guardar por mês. Começa com "Reserva de emergência" e "Caixinha do carro". O card ainda mostra quanto falta para a meta (em R$ e em %), um aviso de ritmo em relação ao prazo (no ritmo / adiantada / atrasada, sempre com texto além da cor), deixa o histórico de aportes acessível (último aporte/retirada de relance no card e o histórico completo pelos diálogos de aportar/retirar) e, quando há aportes com ritmo positivo, projeta a data de conclusão ("No seu ritmo, você chega em <mês/ano>"). Quando falta valor ou prazo, o card convida a definir — nunca mostra placeholders crus.
 
 ### 5. Canais e caixa (Empresa)
 
