@@ -206,6 +206,15 @@ enum TipoRecorrencia {
   PARCELADA
 }
 
+// Fase quick-tzf — direção da conta fixa (domínio próprio, separado de
+// TransactionType para não confundir SAIDA/ENTRADA no cadastro):
+// DESPESA = conta fixa a pagar (comportamento atual);
+// RECEITA = receita recorrente que entra já recebida todo mês.
+enum DirecaoFixa {
+  DESPESA
+  RECEITA
+}
+
 model FixedAccount {
   id          String   @id @default(cuid())
   userId      String
@@ -213,6 +222,9 @@ model FixedAccount {
   name        String
   dueDay      Int // 1..31
   amountCents Int
+  // Fase quick-tzf — direção da fixa. DESPESA (default) preserva as fixas
+  // existentes como conta a pagar; RECEITA = receita recorrente já recebida.
+  direcao     DirecaoFixa @default(DESPESA)
   autoDebit   Boolean  @default(false)
   // Fase 10: luz/água têm valor que muda → a geração mensal nasce "a definir"
   // (em aberto sem valor, usando estimativa do mês anterior só pro "posso gastar").
