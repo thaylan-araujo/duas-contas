@@ -12,6 +12,7 @@ import {
   formatarMesAno,
   inicioDaParcelaAtual,
   decidirLinhaDoMes,
+  montarLinhaPorDirecao,
 } from './geracao-mensal'
 
 describe('fixasFaltandoGerar (idempotência — quais fixas ainda não têm linha no mês)', () => {
@@ -257,6 +258,38 @@ describe('decidirLinhaDoMes (gate PARCELADA vs FIXA — STOP após a última, r�
     expect(decidirLinhaDoMes(fixa, '2030-07')).toEqual({
       gera: true,
       description: 'Aluguel',
+    })
+  })
+})
+
+// ---------------------------------------------------------------------------
+// quick-tzf — direção da fixa: DESPESA vira SAIDA/EM_ABERTO (atual),
+// RECEITA vira ENTRADA/PAGO (já recebida). Valor desconhecido = default seguro.
+// ---------------------------------------------------------------------------
+
+describe('montarLinhaPorDirecao (type/status da Transaction conforme a direção da fixa)', () => {
+  it('DESPESA → SAIDA/EM_ABERTO (comportamento atual, byte-idêntico)', () => {
+    expect(montarLinhaPorDirecao('DESPESA')).toEqual({
+      type: 'SAIDA',
+      status: 'EM_ABERTO',
+    })
+  })
+
+  it('RECEITA → ENTRADA/PAGO (receita recorrente entra já recebida)', () => {
+    expect(montarLinhaPorDirecao('RECEITA')).toEqual({
+      type: 'ENTRADA',
+      status: 'PAGO',
+    })
+  })
+
+  it('valor desconhecido / vazio → SAIDA/EM_ABERTO (default seguro p/ fixa antiga)', () => {
+    expect(montarLinhaPorDirecao('')).toEqual({
+      type: 'SAIDA',
+      status: 'EM_ABERTO',
+    })
+    expect(montarLinhaPorDirecao('QUALQUER')).toEqual({
+      type: 'SAIDA',
+      status: 'EM_ABERTO',
     })
   })
 })
