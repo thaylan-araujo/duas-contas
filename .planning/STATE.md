@@ -157,8 +157,9 @@ None.
 | 261209-mjo | Relatório: comparativo mês atual × mês anterior (receita/despesa/saldo + variação por categoria) | 2026-12-09 | d062d88 | [261209-mjo-relatorio-bloco-de-comparacao-mes-atual-](./quick/261209-mjo-relatorio-bloco-de-comparacao-mes-atual-/) |
 | 261209-nvq | Calendário de vencimentos (Casa): grade do mês + detalhe do dia + marcar pago | 2026-12-09 | 904b2f3 | [261209-nvq-calendario-de-vencimentos-grade-do-mes-c](./quick/261209-nvq-calendario-de-vencimentos-grade-do-mes-c/) |
 | 261209-sre | Calendário: preencher a tela (largura total sem seleção + células maiores no desktop) | 2026-12-09 | 6d0f6b8 | [261209-sre-calendario-preencher-a-tela-largura-tota](./quick/261209-sre-calendario-preencher-a-tela-largura-tota/) |
+| 261209-t4t | Metas melhoradas: faltam R$+%, 5 estados, ritmo (no ritmo/atrasada), último movimento, projeção | 2026-12-09 | e0f8067 | [261209-t4t-melhorar-metas-faltam-r-pct-estados-no-r](./quick/261209-t4t-melhorar-metas-faltam-r-pct-estados-no-r/) |
 
-*Last activity: 2026-12-09 — Calendário: layout preenche a tela (quick 261209-sre)*
+*Last activity: 2026-12-09 — Metas melhoradas (quick 261209-t4t, verificado)*
 
 ---
 
