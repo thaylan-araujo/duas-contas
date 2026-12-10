@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { TransactionDrawer } from './TransactionDrawer'
 import { CategoriaIcone } from './CategoriaIcone'
 import { seloEmAberto } from '../_lib/selo'
+import { corValorLancamento } from '../_lib/lista-visual'
 import { marcarPagoAction } from '@/app/(authed)/visao-geral/_lib/actions'
 import { MarcarPagoDialog } from '@/app/(authed)/visao-geral/_components/MarcarPagoDialog'
 import { corDaTag } from '../_lib/tag-visual'
@@ -94,8 +95,13 @@ export function TransactionRow({
       : 'bg-empresa-light'
     : ''
 
-  const isEntrada = transaction.type === 'ENTRADA'
   const emAberto = transaction.status === 'EM_ABERTO'
+  // Cor do valor pela SITUAÇÃO (não pelo tipo): a pagar/receber pendente =
+  // vermelho destaque; despesa paga = cinza; receita recebida = verde.
+  const classeValor = corValorLancamento({
+    type: transaction.type,
+    status: transaction.status,
+  })
   const ehADefinir = emAberto && (transaction.fixedAccount?.isVariableAmount ?? false)
 
   // Um toque: "a definir" abre o dialog que pede o valor real; o comum quita direto.
@@ -273,10 +279,7 @@ export function TransactionRow({
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0 ml-3">
           <span
-            className={cn(
-              'font-mono text-sm font-medium',
-              isEntrada ? 'text-positive' : 'text-red-600'
-            )}
+            className={cn('font-mono text-sm font-medium', classeValor)}
           >
             {formatBRL(transaction.amountCents)}
           </span>
@@ -348,10 +351,7 @@ export function TransactionRow({
         {/* Valor à direita (cor por tipo, mono) */}
         <td className="px-4 py-4 text-right">
           <span
-            className={cn(
-              'font-mono text-sm font-medium',
-              isEntrada ? 'text-positive' : 'text-red-600'
-            )}
+            className={cn('font-mono text-sm font-medium', classeValor)}
           >
             {formatBRL(transaction.amountCents)}
           </span>
