@@ -23,10 +23,10 @@ import { FilterBar, FILTROS_NEUTROS } from './FilterBar'
 import { BatchActionBar } from './BatchActionBar'
 import { RecategorizarDialog } from './RecategorizarDialog'
 import {
-  agruparPorData,
   calcularTotais,
   ehHoje,
   filtrarLancamentos,
+  separarAPagarDoResto,
   type FiltrosLista,
 } from '../_lib/lista-visual'
 import {
@@ -143,7 +143,10 @@ export function TransactionList({
   // o conjunto FILTRADO — funções puras testadas, sem query/serviço/cálculo novo.
   // Sem filtro ativo, `filtradas === transactions` (comportamento idêntico à Fase 16).
   const filtradas = filtrarLancamentos(transactions, filtros)
-  const grupos = agruparPorData(filtradas)
+  // EM_ABERTO sobem para a seção "A pagar" (ordenada por vencimento); os PAGO
+  // ficam em `grupos` (agrupados por dia, como antes). Os totais do rodapé
+  // continuam sobre a lista FILTRADA inteira (cobrem tudo, não só os PAGO).
+  const { aPagar, grupos } = separarAPagarDoResto(filtradas)
   const { saldoCents, previstoCents } = calcularTotais(filtradas)
   const hoje = new Date()
 
@@ -462,9 +465,35 @@ export function TransactionList({
         {barraFiltros}
         <div className="bg-card rounded-card border border-border overflow-hidden">
           {cabecalhoCartao}
-          {semResultadoFiltro
-            ? estadoVazioFiltrado
-            : grupos.map((grupo) => (
+          {semResultadoFiltro ? (
+            estadoVazioFiltrado
+          ) : (
+            <>
+              {/* Seção "A pagar" no topo: só quando há EM_ABERTO (sem cabeçalho
+                  órfão). Itens ordenados por vencimento (null por último). */}
+              {aPagar.length > 0 && (
+                <div>
+                  <div className="border-b border-border bg-bg px-4 py-3">
+                    <span className="text-sm font-semibold text-text-primary">
+                      A pagar
+                    </span>
+                  </div>
+                  {aPagar.map((t) => (
+                    <TransactionRow
+                      key={t.id}
+                      transaction={t}
+                      categories={categories}
+                      tags={tags}
+                      empresaIdContexto={empresaIdContexto}
+                      destacar={t.id === novoId}
+                      modoSelecao={modoSelecao}
+                      selecionado={selecionados.has(t.id)}
+                      onToggleSelecao={handleToggleSelecao}
+                    />
+                  ))}
+                </div>
+              )}
+              {grupos.map((grupo) => (
                 <div key={grupo.dateKey}>
                   <SubcabecalhoDia dateKey={grupo.dateKey} />
                   {grupo.items.map((t) => (
@@ -482,6 +511,8 @@ export function TransactionList({
                   ))}
                 </div>
               ))}
+            </>
+          )}
           {rodapeTotais}
         </div>
       </div>
@@ -499,6 +530,32 @@ export function TransactionList({
               04/21). A linha desktop (TransactionRow) agora tem 4 células
               (Descrição · Data · Valor · Status), então o subcabeçalho de dia
               usa colSpan={4}. Mais respiro vertical entre grupos. */}
+          {/* Seção "A pagar" no topo: só quando há EM_ABERTO (sem cabeçalho
+              órfão). Itens ordenados por vencimento (null por último). */}
+          {aPagar.length > 0 && (
+            <tbody>
+              <tr className="border-b border-border bg-bg">
+                <td colSpan={4} className="px-4 py-3">
+                  <span className="text-sm font-semibold text-text-primary">
+                    A pagar
+                  </span>
+                </td>
+              </tr>
+              {aPagar.map((t) => (
+                <TransactionRow
+                  key={t.id}
+                  transaction={t}
+                  categories={categories}
+                  tags={tags}
+                  empresaIdContexto={empresaIdContexto}
+                  destacar={t.id === novoId}
+                  modoSelecao={modoSelecao}
+                  selecionado={selecionados.has(t.id)}
+                  onToggleSelecao={handleToggleSelecao}
+                />
+              ))}
+            </tbody>
+          )}
           {grupos.map((grupo) => {
             const data = parseISO(grupo.dateKey)
             const hojeMarcado = ehHoje(data, hoje)
