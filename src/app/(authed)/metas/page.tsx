@@ -50,6 +50,15 @@ export default async function MetasPage() {
                 savedCents: goal.savedCents,
                 deadline: goal.deadline,
                 icon: goal.icon,
+                createdAt: goal.createdAt,
+                // Shape mínimo — userId NUNCA cruza para o client (T-t4t-01).
+                movements: goal.movements.map((m) => ({
+                  id: m.id,
+                  tipo: m.tipo,
+                  amountCents: m.amountCents,
+                  date: m.date,
+                  note: m.note,
+                })),
               }}
             />
           ))}

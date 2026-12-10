@@ -17,6 +17,19 @@ import { parseBRLInput } from '../_lib/money'
 import { goalSchema, type GoalFormData } from '../_lib/schema'
 import { createGoalAction, updateGoalAction } from '../_lib/actions'
 
+/**
+ * Shape mínimo de um movimento passado ao card (sem userId — não vaza ao
+ * client; espelha o cuidado de MovimentoMetaView em actions.ts). date e createdAt
+ * são objetos Date do Prisma (serializáveis Server→Client); o card lê com getUTC*.
+ */
+export interface MovimentoMetaCard {
+  id: string
+  tipo: 'APORTE' | 'RETIRADA'
+  amountCents: number
+  date: Date
+  note: string | null
+}
+
 export interface ExistingGoal {
   id: string
   name: string
@@ -24,6 +37,8 @@ export interface ExistingGoal {
   savedCents: number
   deadline: string | null
   icon?: string | null
+  createdAt: Date
+  movements: MovimentoMetaCard[]
 }
 
 interface GoalSheetProps {

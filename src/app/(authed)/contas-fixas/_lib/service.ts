@@ -174,19 +174,37 @@ export const SEED_GOAL_NAMES = [
  * espírito de getOrCreateMonthlyBudget (visao-geral/service.ts).
  */
 export async function getOrSeedGoals(userId: string) {
+  // include.movements herda o escopo `where: { userId }` (sem N+1; IDOR seguro).
+  // Movimentos ordenados do mais recente ao mais antigo (mesmo idioma de
+  // getGoalMovements) para o card mostrar o "último" de relance.
+  const include = {
+    movements: {
+      orderBy: [{ date: 'desc' as const }, { createdAt: 'desc' as const }],
+    },
+  }
+
   const existing = await prisma.goal.findMany({
     where: { userId },
     orderBy: { createdAt: 'asc' },
+    include,
   })
   if (existing.length > 0) return existing
 
-  return prisma.$transaction(
+  // Semeia as duas metas padrão e re-consulta com o MESMO include, garantindo
+  // shape idêntico ao ramo existente (metas recém-criadas → movements: []).
+  await prisma.$transaction(
     SEED_GOAL_NAMES.map((name) =>
       prisma.goal.create({
         data: { userId, name, targetCents: 0, savedCents: 0, deadline: null },
       })
     )
   )
+
+  return prisma.goal.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'asc' },
+    include,
+  })
 }
 
 export async function createGoalService(
