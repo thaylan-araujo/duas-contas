@@ -16,6 +16,10 @@ const fixedAccountBase = z.object({
   amountCents: z.number().int().positive('Digite um valor maior que zero.'),
   autoDebit: z.boolean(),
   isVariableAmount: z.boolean(),
+  // quick-tzf — direção da fixa. .default('DESPESA') mantém retrocompat: input
+  // sem direcao parseia como DESPESA (mesmo idioma de recorrencia). Flui sozinho
+  // pelo service (spread `data`) e pelo action (`...parsed.data`).
+  direcao: z.enum(['DESPESA', 'RECEITA']).default('DESPESA'),
   // Categoria da Casa onde a fixa gerada entra (14-02, C3). Opcional: vazio →
   // fallback "Contas fixas" na geração mensal (14-01). Flui sozinho pelo service
   // (spread `data`) e pelo action (`...parsed.data`). NÃO adicione `parcelaAtual`

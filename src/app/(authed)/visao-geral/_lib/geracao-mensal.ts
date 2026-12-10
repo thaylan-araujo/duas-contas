@@ -155,6 +155,23 @@ export function decidirLinhaDoMes(
   return { gera: true, description: `${conta.name} ${n}/${conta.totalParcelas}` }
 }
 
+/**
+ * quick-tzf — type/status da Transaction gerada conforme a DIREÇÃO da fixa:
+ *  - RECEITA → { type: 'ENTRADA', status: 'PAGO' } (receita recorrente já recebida).
+ *  - qualquer outra coisa (inclusive DESPESA e fixa antiga sem direcao) →
+ *    { type: 'SAIDA', status: 'EM_ABERTO' } (comportamento atual, default seguro).
+ * Função PURA (sem Prisma), testada em geracao-mensal.test.ts.
+ */
+export function montarLinhaPorDirecao(direcao: string): {
+  type: 'SAIDA' | 'ENTRADA'
+  status: 'EM_ABERTO' | 'PAGO'
+} {
+  if (direcao === 'RECEITA') {
+    return { type: 'ENTRADA', status: 'PAGO' }
+  }
+  return { type: 'SAIDA', status: 'EM_ABERTO' }
+}
+
 // ---------------------------------------------------------------------------
 // Acesso Prisma
 // ---------------------------------------------------------------------------
@@ -279,28 +296,49 @@ export async function gerarContasDoMesService(
   // um único $transaction porque a captura de P2002 por linha exige isolamento:
   // uma colisão numa fixa não deve abortar as demais.
   for (const conta of faltantes) {
-    // STOP CONDITION do parcelamento (e rótulo "N/total"). Decidido ANTES de
-    // qualquer trabalho no banco: uma PARCELADA fora da faixa [1..total] é
-    // pulada e NÃO vira linha. FIXA segue inalterada (description = name).
-    const decisao = decidirLinhaDoMes(conta, month)
-    if (!decisao.gera) continue
+    // quick-tzf — type/status derivados da direção da fixa (receita = ENTRADA/PAGO).
+    const { type, status } = montarLinhaPorDirecao(conta.direcao)
+    const ehReceita = conta.direcao === 'RECEITA'
 
-    const estimativaCents = conta.isVariableAmount
-      ? await getEstimativaMesAnterior(userId, conta.id, month)
-      : 0
-    const { amountCents, estimatedCents } = valorLinhaGerada({
-      amountCents: conta.amountCents,
-      isVariableAmount: conta.isVariableAmount,
-      estimativaCents,
-    })
+    // RECEITA: caminho simples e fixo — NÃO parcela, NÃO usa estimativa/"a definir".
+    // Gera todo mês com description = nome da fixa, valor fixo e estimatedCents null.
+    // DESPESA: comportamento atual intacto (STOP CONDITION do parcelamento + "a definir").
+    let description: string
+    let amountCents: number
+    let estimatedCents: number | null
+
+    if (ehReceita) {
+      description = conta.name
+      amountCents = conta.amountCents
+      estimatedCents = null
+    } else {
+      // STOP CONDITION do parcelamento (e rótulo "N/total"). Decidido ANTES de
+      // qualquer trabalho no banco: uma PARCELADA fora da faixa [1..total] é
+      // pulada e NÃO vira linha. FIXA segue inalterada (description = name).
+      const decisao = decidirLinhaDoMes(conta, month)
+      if (!decisao.gera) continue
+
+      const estimativaCents = conta.isVariableAmount
+        ? await getEstimativaMesAnterior(userId, conta.id, month)
+        : 0
+      const valor = valorLinhaGerada({
+        amountCents: conta.amountCents,
+        isVariableAmount: conta.isVariableAmount,
+        estimativaCents,
+      })
+      description = decisao.description
+      amountCents = valor.amountCents
+      estimatedCents = valor.estimatedCents
+    }
+
     const vencimento = dataVencimentoNoMes(month, conta.dueDay)
 
     try {
       await prisma.transaction.create({
         data: {
-          type: 'SAIDA',
-          status: 'EM_ABERTO',
-          description: decisao.description,
+          type,
+          status,
+          description,
           amountCents,
           estimatedCents,
           date: vencimento,
