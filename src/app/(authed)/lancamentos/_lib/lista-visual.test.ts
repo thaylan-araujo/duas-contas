@@ -8,7 +8,9 @@ import {
   ehHoje,
   calcularTotais,
   corDaCategoria,
+  corValorLancamento,
   filtrarLancamentos,
+  separarAPagarDoResto,
   type LinhaLista,
 } from './lista-visual'
 
@@ -516,5 +518,160 @@ describe('filtrarLancamentos — filtro por tag (single-tag, MVP); TODAS é o ne
     expect(itens).toEqual(antes)
     itens.forEach((item, idx) => expect(item).toBe(antes[idx]))
     expect(r).not.toBe(itens)
+  })
+})
+
+describe('corValorLancamento — cor do valor pela SITUAÇÃO (não pelo tipo)', () => {
+  it('EM_ABERTO + SAIDA → vermelho (destructive) em destaque', () => {
+    expect(corValorLancamento({ type: 'SAIDA', status: 'EM_ABERTO' })).toBe(
+      'text-destructive font-semibold'
+    )
+  })
+
+  it('EM_ABERTO + ENTRADA → ainda vermelho (destructive); pendente a receber', () => {
+    expect(corValorLancamento({ type: 'ENTRADA', status: 'EM_ABERTO' })).toBe(
+      'text-destructive font-semibold'
+    )
+  })
+
+  it('PAGO + SAIDA → cinza neutro (text-secondary)', () => {
+    expect(corValorLancamento({ type: 'SAIDA', status: 'PAGO' })).toBe(
+      'text-text-secondary'
+    )
+  })
+
+  it('PAGO + ENTRADA → verde (positive)', () => {
+    expect(corValorLancamento({ type: 'ENTRADA', status: 'PAGO' })).toBe(
+      'text-positive'
+    )
+  })
+
+  it('só usa classes de token estáticas — nunca hex nem text-red-600', () => {
+    const casos = [
+      { type: 'SAIDA', status: 'EM_ABERTO' },
+      { type: 'ENTRADA', status: 'EM_ABERTO' },
+      { type: 'SAIDA', status: 'PAGO' },
+      { type: 'ENTRADA', status: 'PAGO' },
+    ] as const
+    for (const c of casos) {
+      const classe = corValorLancamento(c)
+      expect(classe).not.toMatch(/#/) // sem hex
+      expect(classe).not.toContain('text-red-600')
+    }
+  })
+})
+
+describe('separarAPagarDoResto — EM_ABERTO ordenado por vencimento no topo; PAGO agrupado por dia', () => {
+  // Linha estendida com dueDate (LinhaLista não tem dueDate — os testes passam
+  // date E dueDate explicitamente). Datas @db.Date → meia-noite UTC.
+  type LinhaComVenc = LinhaComDesc & { dueDate?: Date | null }
+
+  function linhaV(
+    over: Partial<LinhaComVenc> & Pick<LinhaLista, 'id' | 'date'>
+  ): LinhaComVenc {
+    return {
+      type: 'SAIDA',
+      status: 'PAGO',
+      amountCents: 0,
+      categoryId: 'cat',
+      description: 'x',
+      ...over,
+    }
+  }
+
+  it('EM_ABERTO vão para aPagar ordenados por vencimento (null por último); PAGO vão para grupos', () => {
+    const itens = [
+      linhaV({
+        id: 'pago-1',
+        date: new Date(Date.UTC(2026, 0, 10)),
+        status: 'PAGO',
+      }),
+      linhaV({
+        id: 'aberto-sem-venc',
+        date: new Date(Date.UTC(2026, 0, 5)),
+        status: 'EM_ABERTO',
+        dueDate: null,
+      }),
+      linhaV({
+        id: 'aberto-tarde',
+        date: new Date(Date.UTC(2026, 0, 6)),
+        status: 'EM_ABERTO',
+        dueDate: new Date(Date.UTC(2026, 0, 25)),
+      }),
+      linhaV({
+        id: 'aberto-cedo',
+        date: new Date(Date.UTC(2026, 0, 7)),
+        status: 'EM_ABERTO',
+        dueDate: new Date(Date.UTC(2026, 0, 12)),
+      }),
+      linhaV({
+        id: 'pago-2',
+        date: new Date(Date.UTC(2026, 0, 11)),
+        status: 'PAGO',
+      }),
+    ]
+    const { aPagar, grupos } = separarAPagarDoResto(itens)
+    // aPagar: só EM_ABERTO, ordem venc asc, null por último
+    expect(aPagar.map((i) => i.id)).toEqual([
+      'aberto-cedo',
+      'aberto-tarde',
+      'aberto-sem-venc',
+    ])
+    // grupos: só os PAGO, agrupados por dia (mais recente primeiro)
+    const idsNosGrupos = grupos.flatMap((g) => g.items.map((i) => i.id))
+    expect(idsNosGrupos.sort()).toEqual(['pago-1', 'pago-2'])
+    expect(grupos.map((g) => g.dateKey)).toEqual(['2026-01-11', '2026-01-10'])
+  })
+
+  it('sem EM_ABERTO → aPagar vazio; todos os PAGO nos grupos', () => {
+    const itens = [
+      linhaV({ id: 'a', date: new Date(Date.UTC(2026, 0, 10)), status: 'PAGO' }),
+      linhaV({ id: 'b', date: new Date(Date.UTC(2026, 0, 10)), status: 'PAGO' }),
+    ]
+    const { aPagar, grupos } = separarAPagarDoResto(itens)
+    expect(aPagar).toEqual([])
+    expect(grupos[0].items.map((i) => i.id)).toEqual(['a', 'b'])
+  })
+
+  it('só EM_ABERTO → grupos vazio; todos em aPagar ordenados', () => {
+    const itens = [
+      linhaV({
+        id: 'tarde',
+        date: new Date(Date.UTC(2026, 0, 7)),
+        status: 'EM_ABERTO',
+        dueDate: new Date(Date.UTC(2026, 0, 20)),
+      }),
+      linhaV({
+        id: 'cedo',
+        date: new Date(Date.UTC(2026, 0, 6)),
+        status: 'EM_ABERTO',
+        dueDate: new Date(Date.UTC(2026, 0, 8)),
+      }),
+    ]
+    const { aPagar, grupos } = separarAPagarDoResto(itens)
+    expect(grupos).toEqual([])
+    expect(aPagar.map((i) => i.id)).toEqual(['cedo', 'tarde'])
+  })
+
+  it('não muta o array de entrada', () => {
+    const itens = [
+      linhaV({
+        id: '1',
+        date: new Date(Date.UTC(2026, 0, 7)),
+        status: 'EM_ABERTO',
+        dueDate: new Date(Date.UTC(2026, 0, 9)),
+      }),
+      linhaV({ id: '2', date: new Date(Date.UTC(2026, 0, 8)), status: 'PAGO' }),
+    ]
+    const antes = itens.slice()
+    separarAPagarDoResto(itens)
+    expect(itens).toHaveLength(antes.length)
+    itens.forEach((item, idx) => expect(item).toBe(antes[idx]))
+  })
+
+  it('lista vazia → aPagar vazio e grupos vazio', () => {
+    const { aPagar, grupos } = separarAPagarDoResto([])
+    expect(aPagar).toEqual([])
+    expect(grupos).toEqual([])
   })
 })

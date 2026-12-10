@@ -178,3 +178,44 @@ export function corDaCategoria(categoryId: string): CorCategoria {
   }
   return PALETA_CATEGORIA[hash]
 }
+
+/**
+ * Cor do VALOR pela SITUAÇÃO de pagamento (não pelo tipo). Classes ESTÁTICAS de
+ * token (nunca hex / nunca text-red-600), para o JIT do Tailwind v4:
+ * - EM_ABERTO (a pagar/a receber pendente), qualquer tipo → vermelho em destaque
+ *   (token destructive). Inclui EM_ABERTO + ENTRADA (ainda pendente).
+ * - PAGO + SAIDA (despesa paga) → cinza neutro (token text-secondary).
+ * - PAGO + ENTRADA (receita recebida) → verde (token positive).
+ * Os tokens destructive/positive/text-secondary já existem no globals.css e são
+ * usados na tela "A pagar" (dark-mode safe).
+ */
+export function corValorLancamento(
+  t: Pick<LinhaLista, 'type' | 'status'>
+): string {
+  if (t.status === 'EM_ABERTO') return 'text-destructive font-semibold'
+  return t.type === 'ENTRADA' ? 'text-positive' : 'text-text-secondary'
+}
+
+/**
+ * Separa a lista exibida em duas regiões de apresentação:
+ * - `aPagar`: itens EM_ABERTO ordenados por vencimento ascendente (vencimento
+ *   mais cedo primeiro); itens sem `dueDate` (null/ausente) vão para o FIM.
+ *   Comparação em UTC via getTime() (ausência = Infinity), replicando a semântica
+ *   de ordenarPorVencimento (a-pagar.ts). Não muta a entrada (spread antes do sort).
+ * - `grupos`: os demais itens (status PAGO) passados por `agruparPorData` (reuso;
+ *   mantém o agrupamento/ordenação por dia atual).
+ */
+export function separarAPagarDoResto<
+  T extends Pick<LinhaLista, 'status'> & { date: Date; dueDate?: Date | null },
+>(lista: readonly T[]): { aPagar: T[]; grupos: GrupoDia<T>[] } {
+  const aPagar = lista
+    .filter((t) => t.status === 'EM_ABERTO')
+    .slice()
+    .sort((a, b) => {
+      const tempoA = a.dueDate ? a.dueDate.getTime() : Infinity
+      const tempoB = b.dueDate ? b.dueDate.getTime() : Infinity
+      return tempoA - tempoB
+    })
+  const pagos = lista.filter((t) => t.status === 'PAGO')
+  return { aPagar, grupos: agruparPorData(pagos) }
+}
