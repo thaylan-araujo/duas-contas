@@ -5,6 +5,8 @@
 // de Lançamentos (com marcar pago). Compõe componentes EXISTENTES:
 // - CRUD de FixedAccount (FixedAccountTable + NewFixedAccountButton) + o botão
 //   standalone GerarContasMesButton (gatilho de gerar o mês, idempotente).
+// - Receitas recorrentes (quick-tzf): mesma infra de fixas, direcao RECEITA —
+//   seção própria; o mesmo "Gerar contas do mês" lança também as receitas.
 // - "Gastos do ano" (AnnualExpenseTable + NewAnnualExpenseButton).
 // NÃO inclui metas (foram para /metas). Não edita nenhum _lib/.
 import { loadDashboardData } from '../../visao-geral/_lib/loader'
@@ -37,7 +39,12 @@ export async function ContasFixasTabContent({
   const { temFixasCadastradas } = dashboard
   const { fixedAccounts, annualExpenses, categories } = contasFixasData
 
-  // Duas seções com título e respiro: Contas fixas cadastradas → Gastos do ano.
+  // quick-tzf — separa por direção. Fixa antiga (sem direcao) e DESPESA vão para
+  // as contas fixas; RECEITA vai para a seção de receitas recorrentes.
+  const despesas = fixedAccounts.filter((f) => f.direcao !== 'RECEITA')
+  const receitas = fixedAccounts.filter((f) => f.direcao === 'RECEITA')
+
+  // Seções com título e respiro: Contas fixas → Receitas recorrentes → Gastos do ano.
   // `gap-8` dá o respiro da aba Lançamentos; cada seção é um cartão
   // `rounded-card border border-border bg-card` sem sombra.
   return (
@@ -60,13 +67,36 @@ export async function ContasFixasTabContent({
             <NewFixedAccountButton categories={categories} />
           </div>
         </div>
-        <FixedAccountTable accounts={fixedAccounts} categories={categories} />
+        <FixedAccountTable accounts={despesas} categories={categories} />
         <p className="mt-3 text-xs text-text-secondary">
           As contas fixas do mês aparecem na Visão Geral e em Lançamentos.
         </p>
       </section>
 
-      {/* 2. Gastos do ano */}
+      {/* 2. Receitas recorrentes (quick-tzf) — entram já recebidas todo mês */}
+      <section className="rounded-card border border-border bg-card p-6">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold text-text-primary">
+              Receitas recorrentes
+            </h2>
+            <p className="text-sm text-text-secondary">
+              Entram sozinhas como recebidas todo mês e somam no dinheiro do mês
+            </p>
+          </div>
+          <NewFixedAccountButton categories={categories} direcao="RECEITA" />
+        </div>
+        <FixedAccountTable
+          accounts={receitas}
+          categories={categories}
+          direcao="RECEITA"
+        />
+        <p className="mt-3 text-xs text-text-secondary">
+          Use o botão “Gerar contas do mês” acima — ele também lança as receitas do mês.
+        </p>
+      </section>
+
+      {/* 3. Gastos do ano */}
       <section className="rounded-card border border-border bg-card p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>

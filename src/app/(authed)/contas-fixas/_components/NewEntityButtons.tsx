@@ -12,20 +12,24 @@ import type { CasaCategory } from '../_lib/loader'
 
 export function NewFixedAccountButton({
   categories,
+  direcao = 'DESPESA',
 }: {
   categories: CasaCategory[]
+  direcao?: 'DESPESA' | 'RECEITA'
 }) {
   const [open, setOpen] = useState(false)
+  const ehReceita = direcao === 'RECEITA'
   return (
     <>
       <Button onClick={() => setOpen(true)} className="min-h-[44px]">
         <Plus size={16} className="mr-2" aria-hidden="true" />
-        Nova conta fixa
+        {ehReceita ? 'Nova receita recorrente' : 'Nova conta fixa'}
       </Button>
       <FixedAccountSheet
         open={open}
         onClose={() => setOpen(false)}
         categories={categories}
+        direcao={direcao}
       />
     </>
   )

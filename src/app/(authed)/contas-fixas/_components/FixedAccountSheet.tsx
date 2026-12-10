@@ -42,6 +42,7 @@ export interface ExistingFixedAccount {
   name: string
   dueDay: number
   amountCents: number
+  direcao: 'DESPESA' | 'RECEITA'
   autoDebit: boolean
   isVariableAmount: boolean
   recorrencia: 'FIXA' | 'PARCELADA'
@@ -66,6 +67,8 @@ interface FixedAccountSheetProps {
   onClose: () => void
   account?: ExistingFixedAccount
   categories: CasaCategory[]
+  /** Direção inicial na CRIAÇÃO (ignorada na edição, que usa a da conta). */
+  direcao?: 'DESPESA' | 'RECEITA'
 }
 
 export function FixedAccountSheet({
@@ -73,6 +76,7 @@ export function FixedAccountSheet({
   onClose,
   account,
   categories,
+  direcao: direcaoInicial = 'DESPESA',
 }: FixedAccountSheetProps) {
   const isEditing = !!account
   const [isPending, startTransition] = useTransition()
@@ -100,6 +104,7 @@ export function FixedAccountSheet({
       name: '',
       dueDay: 1,
       amountCents: 0,
+      direcao: 'DESPESA',
       autoDebit: false,
       isVariableAmount: false,
       recorrencia: 'FIXA',
@@ -118,6 +123,7 @@ export function FixedAccountSheet({
           name: account.name,
           dueDay: account.dueDay,
           amountCents: account.amountCents,
+          direcao: account.direcao,
           autoDebit: account.autoDebit,
           isVariableAmount: account.isVariableAmount,
           recorrencia: account.recorrencia,
@@ -138,6 +144,7 @@ export function FixedAccountSheet({
           name: '',
           dueDay: 1,
           amountCents: 0,
+          direcao: direcaoInicial,
           autoDebit: false,
           isVariableAmount: false,
           recorrencia: 'FIXA',
@@ -149,11 +156,15 @@ export function FixedAccountSheet({
         setParcelaAtual(undefined)
       }
     }
-  }, [open, account, reset, defaultCategoryId])
+  }, [open, account, reset, defaultCategoryId, direcaoInicial])
 
   const watchedAmount = watch('amountCents')
   const watchIsVariable = watch('isVariableAmount')
-  const watchParcelado = watch('recorrencia') === 'PARCELADA'
+  const watchDirecao = watch('direcao')
+  const ehReceita = watchDirecao === 'RECEITA'
+  // Receita nunca parcela nem é "a definir": o Switch de parcelado fica escondido,
+  // então sempre tratamos como não-parcelada quando é receita.
+  const watchParcelado = !ehReceita && watch('recorrencia') === 'PARCELADA'
   const watchTotalParcelas = watch('totalParcelas')
   const amountPreview = watchedAmount > 0 ? formatBRL(watchedAmount) : null
   const totalParcelamento =
@@ -162,6 +173,31 @@ export function FixedAccountSheet({
       : null
 
   function onSubmit(data: FixedAccountFormData) {
+    // RECEITA: caminho simples — nunca grava parcelamento nem "a definir".
+    // Força recorrencia FIXA e isVariableAmount false, descarta campos de parcela.
+    if (data.direcao === 'RECEITA') {
+      const payload: FixedAccountFormData = {
+        ...data,
+        recorrencia: 'FIXA',
+        isVariableAmount: false,
+        totalParcelas: undefined,
+        parcelaInicioMonth: undefined,
+        local: data.local?.trim() ? data.local.trim() : undefined,
+      }
+      startTransition(async () => {
+        const result = isEditing
+          ? await updateFixedAccountAction(null, { ...payload, id: account!.id })
+          : await createFixedAccountAction(null, payload)
+        if (result.success) {
+          onClose()
+          reset()
+        } else {
+          setError('root', { message: result.error ?? 'Erro desconhecido.' })
+        }
+      })
+      return
+    }
+
     // FIXA ignora os campos de parcela; strings vazias viram undefined para não
     // gravar '' no banco (o Prisma trata undefined como "não setar").
     let payload: FixedAccountFormData
@@ -205,10 +241,52 @@ export function FixedAccountSheet({
     })
   }
 
-  const title = isEditing ? 'Editar conta fixa' : 'Nova conta fixa'
+  const title = ehReceita
+    ? isEditing
+      ? 'Editar receita recorrente'
+      : 'Nova receita recorrente'
+    : isEditing
+      ? 'Editar conta fixa'
+      : 'Nova conta fixa'
 
   const formBody = (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pb-6" noValidate>
+      <div className="space-y-1.5">
+        <Label className="text-sm font-medium text-text-primary">Tipo</Label>
+        <Controller
+          name="direcao"
+          control={control}
+          render={({ field }) => (
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo da conta fixa">
+              <button
+                type="button"
+                aria-pressed={field.value !== 'RECEITA'}
+                onClick={() => field.onChange('DESPESA')}
+                className={`min-h-[44px] rounded-lg border px-3 text-sm font-medium transition-colors ${
+                  field.value !== 'RECEITA'
+                    ? 'border-casa bg-casa-light text-casa'
+                    : 'border-border bg-card text-text-secondary hover:bg-bg'
+                }`}
+              >
+                Despesa fixa
+              </button>
+              <button
+                type="button"
+                aria-pressed={field.value === 'RECEITA'}
+                onClick={() => field.onChange('RECEITA')}
+                className={`min-h-[44px] rounded-lg border px-3 text-sm font-medium transition-colors ${
+                  field.value === 'RECEITA'
+                    ? 'border-casa bg-casa-light text-casa'
+                    : 'border-border bg-card text-text-secondary hover:bg-bg'
+                }`}
+              >
+                Receita recorrente
+              </button>
+            </div>
+          )}
+        />
+      </div>
+
       <div className="space-y-1.5">
         <Label htmlFor="fa-name" className="text-sm font-medium text-text-primary">
           Nome
@@ -248,7 +326,7 @@ export function FixedAccountSheet({
 
       <div className="space-y-1.5">
         <Label htmlFor="fa-dueDay" className="text-sm font-medium text-text-primary">
-          Dia de vencimento
+          {ehReceita ? 'Dia que recebe' : 'Dia de vencimento'}
         </Label>
         <Input
           id="fa-dueDay"
@@ -347,86 +425,94 @@ export function FixedAccountSheet({
         </>
       )}
 
-      <div className="space-y-1.5">
-        <Label htmlFor="fa-local" className="text-sm font-medium text-text-primary">
-          Onde (opcional)
-        </Label>
-        <Input
-          id="fa-local"
-          type="text"
-          placeholder="ex.: cartão do sogro"
-          className="min-h-[44px]"
-          {...register('local')}
-        />
-        {errors.local && (
-          <p className="text-sm text-destructive" role="alert">{errors.local.message}</p>
-        )}
-      </div>
-
-      <div className="flex items-center justify-between min-h-[44px]">
-        <Label htmlFor="fa-parcelado" className="text-sm font-medium text-text-primary">
-          É parcelado?
-        </Label>
-        <Controller
-          name="recorrencia"
-          control={control}
-          render={({ field }) => (
-            <span className="inline-flex min-h-[44px] items-center">
-              <Switch
-                id="fa-parcelado"
-                checked={field.value === 'PARCELADA'}
-                onCheckedChange={(v) => {
-                  field.onChange(v ? 'PARCELADA' : 'FIXA')
-                  // Ao ligar, inicializa a parcela atual com 1 (o mês da 1ª parcela
-                  // é derivado só no submit via inicioDaParcelaAtual — não setamos
-                  // mais parcelaInicioMonth diretamente aqui).
-                  if (v && parcelaAtual === undefined) {
-                    setParcelaAtual(1)
-                  }
-                }}
-              />
-            </span>
+      {!ehReceita && (
+        <div className="space-y-1.5">
+          <Label htmlFor="fa-local" className="text-sm font-medium text-text-primary">
+            Onde (opcional)
+          </Label>
+          <Input
+            id="fa-local"
+            type="text"
+            placeholder="ex.: cartão do sogro"
+            className="min-h-[44px]"
+            {...register('local')}
+          />
+          {errors.local && (
+            <p className="text-sm text-destructive" role="alert">{errors.local.message}</p>
           )}
-        />
-      </div>
+        </div>
+      )}
 
-      <div className="flex items-center justify-between min-h-[44px]">
-        <Label htmlFor="fa-isVariable" className="text-sm font-medium text-text-primary">
-          Valor variável (a definir)
-        </Label>
-        <Controller
-          name="isVariableAmount"
-          control={control}
-          render={({ field }) => (
-            <span className="inline-flex min-h-[44px] items-center">
-              <Switch
-                id="fa-isVariable"
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </span>
-          )}
-        />
-      </div>
+      {!ehReceita && (
+        <div className="flex items-center justify-between min-h-[44px]">
+          <Label htmlFor="fa-parcelado" className="text-sm font-medium text-text-primary">
+            É parcelado?
+          </Label>
+          <Controller
+            name="recorrencia"
+            control={control}
+            render={({ field }) => (
+              <span className="inline-flex min-h-[44px] items-center">
+                <Switch
+                  id="fa-parcelado"
+                  checked={field.value === 'PARCELADA'}
+                  onCheckedChange={(v) => {
+                    field.onChange(v ? 'PARCELADA' : 'FIXA')
+                    // Ao ligar, inicializa a parcela atual com 1 (o mês da 1ª parcela
+                    // é derivado só no submit via inicioDaParcelaAtual — não setamos
+                    // mais parcelaInicioMonth diretamente aqui).
+                    if (v && parcelaAtual === undefined) {
+                      setParcelaAtual(1)
+                    }
+                  }}
+                />
+              </span>
+            )}
+          />
+        </div>
+      )}
 
-      <div className="flex items-center justify-between min-h-[44px]">
-        <Label htmlFor="fa-autoDebit" className="text-sm font-medium text-text-primary">
-          Débito automático
-        </Label>
-        <Controller
-          name="autoDebit"
-          control={control}
-          render={({ field }) => (
-            <span className="inline-flex min-h-[44px] items-center">
-              <Switch
-                id="fa-autoDebit"
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </span>
-          )}
-        />
-      </div>
+      {!ehReceita && (
+        <div className="flex items-center justify-between min-h-[44px]">
+          <Label htmlFor="fa-isVariable" className="text-sm font-medium text-text-primary">
+            Valor variável (a definir)
+          </Label>
+          <Controller
+            name="isVariableAmount"
+            control={control}
+            render={({ field }) => (
+              <span className="inline-flex min-h-[44px] items-center">
+                <Switch
+                  id="fa-isVariable"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </span>
+            )}
+          />
+        </div>
+      )}
+
+      {!ehReceita && (
+        <div className="flex items-center justify-between min-h-[44px]">
+          <Label htmlFor="fa-autoDebit" className="text-sm font-medium text-text-primary">
+            Débito automático
+          </Label>
+          <Controller
+            name="autoDebit"
+            control={control}
+            render={({ field }) => (
+              <span className="inline-flex min-h-[44px] items-center">
+                <Switch
+                  id="fa-autoDebit"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </span>
+            )}
+          />
+        </div>
+      )}
 
       {errors.root && (
         <p role="alert" aria-live="polite" className="text-sm text-destructive">

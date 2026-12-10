@@ -16,9 +16,16 @@ import type { CasaCategory } from '../_lib/loader'
 interface FixedAccountTableProps {
   accounts: ExistingFixedAccount[]
   categories: CasaCategory[]
+  /** Ajusta rótulos/selos quando a lista é de receitas recorrentes. */
+  direcao?: 'DESPESA' | 'RECEITA'
 }
 
-export function FixedAccountTable({ accounts, categories }: FixedAccountTableProps) {
+export function FixedAccountTable({
+  accounts,
+  categories,
+  direcao = 'DESPESA',
+}: FixedAccountTableProps) {
+  const ehReceita = direcao === 'RECEITA'
   const [editing, setEditing] = useState<ExistingFixedAccount | null>(null)
   const [deleting, setDeleting] = useState<ExistingFixedAccount | null>(null)
 
@@ -26,10 +33,14 @@ export function FixedAccountTable({ accounts, categories }: FixedAccountTablePro
     return (
       <div className="rounded-xl border border-border bg-bg/40 p-6 text-center">
         <p className="text-base font-semibold text-text-primary">
-          Nenhuma conta fixa cadastrada
+          {ehReceita
+            ? 'Nenhuma receita recorrente cadastrada'
+            : 'Nenhuma conta fixa cadastrada'}
         </p>
         <p className="mt-1 text-sm text-text-secondary">
-          Cadastre luz, água, internet e outras contas que se repetem todo mês.
+          {ehReceita
+            ? 'Cadastre salário, aluguel que recebe e outras rendas que entram todo mês.'
+            : 'Cadastre luz, água, internet e outras contas que se repetem todo mês.'}
         </p>
       </div>
     )
@@ -49,9 +60,9 @@ export function FixedAccountTable({ accounts, categories }: FixedAccountTablePro
               </p>
               <div className="mt-0.5 flex flex-wrap items-center gap-2">
                 <span className="text-sm text-text-secondary">
-                  Vence dia {acc.dueDay}
+                  {ehReceita ? `Recebe dia ${acc.dueDay}` : `Vence dia ${acc.dueDay}`}
                 </span>
-                {acc.autoDebit && (
+                {!ehReceita && acc.autoDebit && (
                   <span className="inline-flex items-center rounded-full bg-casa-light px-2 py-0.5 text-xs font-medium text-casa">
                     Débito automático
                   </span>
